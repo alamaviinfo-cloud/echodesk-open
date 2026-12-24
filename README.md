@@ -12,6 +12,10 @@ Install it on your own server. The data stays with your organisation.
 
 MIT licensed · Django, FastAPI and Nuxt · English, Turkish, Arabic
 
+<img src="docs/images/photo-import-review.png" width="860" alt="A photographed household form on the left, the values read from it on the right. One year of birth is marked unsure and highlighted on the page.">
+
+<sub>A paper form becomes a draft. A person checks it against the page, and nothing is saved while a value is still unsure.<br>The form and the family are invented, and this draft was prepared for the picture. It is not a measured AI result.</sub>
+
 </div>
 
 > [!NOTE]
@@ -23,7 +27,7 @@ MIT licensed · Django, FastAPI and Nuxt · English, Turkish, Arabic
 | Backend | Available, first version |
 | Web app | Available, first version |
 | Demo data | Available, invented people and places |
-| Screenshots and sample paper forms | Planned |
+| Sample paper forms | Planned |
 | Reading accuracy on synthetic forms | Not measured yet |
 
 The larger product is in an internal trial. We have not published field results, and this page will say so until we do.
@@ -46,6 +50,41 @@ EchoDesk Open closes both gaps. It gets paper into structured records quickly, a
 | **4. Find** | Ready-made filters answer practical questions, such as which children need support or which households need monthly food. |
 | **5. Follow up** | Home visits, a wellbeing check and tasks keep each child in view after the first contact. |
 | **6. Protect** | A worry about a child's safety goes into a sealed record that only protection officers can open. |
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/assessments-need-filter.png" alt="A list of children waiting for sponsorship or education support, grouped by household"><br><sub><b>Find.</b> Which children wait for support, household by household.</sub></td>
+<td width="50%" valign="top"><img src="docs/images/child-file.png" alt="A child's file with its status, next step, programme dates and priority score"><br><sub><b>Follow up.</b> One child's file, with the next step on top.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/wellbeing-check.png" alt="The wellbeing form of a home visit with six areas rated from serious problem to good"><br><sub><b>Visit.</b> Six areas of wellbeing. A serious problem opens an urgent task.</sub></td>
+<td width="50%" valign="top"><img src="docs/images/child-file-arabic.png" alt="The same child's file in Arabic, laid out from right to left"><br><sub><b>Three languages.</b> The same file in Arabic, right to left.</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/images/assessment-phone-offline.png" alt="The assessment form on a phone without a connection"><br><sub><b>Collect.</b> No signal: the answers wait on the phone.</sub></td>
+<td width="33%" valign="top"><img src="docs/images/child-file-phone.png" alt="A child's file on a phone"><br><sub>The child's file on the same phone.</sub></td>
+<td valign="top"><sub>All pictures show invented people and places. Apart from the paper form at the top, they come from the demo data in this repository, so you can open most of these screens yourself.</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More screens</b></summary>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/home.png" alt="The start page with four tasks waiting, one of them late"><br><sub>The start page: what waits for you today.</sub></td>
+<td width="50%" valign="top"><img src="docs/images/assessment-detail.png" alt="One household assessment with its sections and its versions"><br><sub>One household visit as a structured record.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/tasks.png" alt="A task list grouped into overdue, this week and later"><br><sub>Tasks, by date.</sub></td>
+<td width="50%" valign="top"><img src="docs/images/roles.png" alt="Suggested roles and what the protection officer role opens"><br><sub>Roles, and what each one opens.</sub></td>
+</tr>
+</table>
+
+</details>
 
 ### Modules in the first release
 
@@ -99,6 +138,13 @@ It does not score children, accept or refuse them, recognise faces, or read prot
 | Consent is missing or out of date | The assessment form refuses identity and health answers without consent. In a child file, consent from age 12 only counts with the child's own assent, and images cannot be shared without it. |
 | A family refuses, but a worker is worried | A protection concern can still be raised without consent. |
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/child-files-locked.png" alt="The child files section, locked, with an Unlock button"><br><sub>Child files lock after 15 minutes without use, for everyone.</sub></td>
+<td width="50%" valign="top"><img src="docs/images/protection-no-access.png" alt="A field worker sees that the protection records are not open to them"><br><sub>A field worker cannot open protection records.</sub></td>
+</tr>
+</table>
+
 Read [`docs/CHILD-DATA.md`](docs/CHILD-DATA.md) before you store real data.
 
 ## Quick start
@@ -148,6 +194,8 @@ cd frontend
 bun install
 bun run dev
 ```
+
+The demo data works here too: `python3 demo/create_demo_data.py --email owner@example.org`.
 
 The API describes itself at `http://localhost:8000/api/v1/docs`.
 
@@ -201,6 +249,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 - While offline, a phone cannot search for a household that is already registered.
 - The assessment asks its disability questions once per household, not per person.
 - The web app is complete in English, Turkish and Arabic. A child protection specialist who reads Arabic has not reviewed the Arabic texts yet. Some e-mails and exports from the server are in English and Turkish only.
+- People who may not open child files are not told which person in the register a household member is. If they change a member's name completely, the form asks whether it is still the same person, but a child with a file is not on that list. A second record of the child can appear, and someone with access has to remove it.
 - A person's general record has an ID number and a disability field. They need a permission, but opening them is not logged as it is in a child file.
 - Photo import currently supports one AI provider. When it is on, page images leave your server.
 
