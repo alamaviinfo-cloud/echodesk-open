@@ -29,6 +29,7 @@ QUIET = frozenset({"sort_order"})
 LABEL_FIELDS = (
     "title",
     "name",
+    "label",
     "display_name",
     "head_name",
     "subject",
@@ -37,6 +38,7 @@ LABEL_FIELDS = (
     "key",
     "email",
     "reference_code",
+    "rule_key",
     "type",
 )
 
@@ -307,5 +309,16 @@ def label_lookups(model) -> tuple[str, ...]:
 def record_label(instance) -> str:
     deferred = instance.get_deferred_fields()
     names = [name for name in label_lookups(type(instance)) if name not in deferred]
-    parts = [str(getattr(instance, name, "") or "") for name in names]
-    return " ".join(p for p in parts if p).strip()[:255]
+    return label_text(getattr(instance, name, "") for name in names)
+
+
+def label_text(parts) -> str:
+    """The parts of a record's name as one line. A text kept in several languages ({"en": …, "tr": …}, a survey's
+    title) gives its English version, else the first one that is written."""
+    words = []
+    for part in parts:
+        if isinstance(part, dict):
+            part = part.get("en") or next((text for _, text in sorted(part.items()) if text), "")
+        if part:
+            words.append(str(part))
+    return " ".join(words).strip()[:255]

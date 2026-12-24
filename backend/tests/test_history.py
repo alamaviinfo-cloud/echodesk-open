@@ -9,11 +9,13 @@ from django.utils import timezone
 from apps.beneficiaries.models import Beneficiary, BeneficiaryFeedback, BeneficiaryHousehold
 from apps.history.models import ChangeLog
 from apps.rbac.models import Role
+from apps.surveys.models import SurveyCollector
 from apps.tasks.models import TaskBoard
 from apps.tenants.models import Charity
 from apps.volunteers.models import Volunteer
 from tests.conftest import auth_headers
 from tests.people import member_with, switch_modules
+from tests.survey_helpers import new_survey
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -53,6 +55,21 @@ async def test_a_change_is_kept_with_who_and_what(client, base, as_owner, owner_
     entry = (await _entries(client, base, as_owner, object_id=board))[0]
     assert (entry["action"], entry["actor"]["id"]) == ("update", str(owner_user.pk))
     assert [(c["field"], c["old"], c["new"]) for c in entry["changes"]] == [("name", "Winter", "Spring")]
+
+
+async def test_every_entry_has_a_readable_name(client, charity, base, as_owner, owner_user, member_user):
+    """A title in several languages gives one of them, a record without a name says what it is."""
+
+    def change():
+        switch_modules(charity, surveys=True)
+        survey = new_survey(charity, owner_user)
+        return survey, SurveyCollector.objects.create(survey=survey, user=member_user)
+
+    survey, collector = await sync_to_async(change)()
+    one = (await _entries(client, base, as_owner, object_id=str(survey.pk)))[0]
+    assert one["object_repr"] == "Household survey"
+    other = (await _entries(client, base, as_owner, object_id=str(collector.pk)))[0]
+    assert (other["object_repr"], other["root"]["repr"]) == ("survey collector", "Household survey")
 
 
 async def test_sensitive_values_are_never_kept(client, charity, base, as_owner):

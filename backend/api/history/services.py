@@ -38,6 +38,12 @@ def _day_start(day: date) -> datetime:
     return timezone.make_aware(datetime.combine(day, time.min))
 
 
+def _kind_name(label: str) -> str:
+    """What a record is ("survey collector"), for one that has no name of its own or one the history does not keep."""
+    spec = spec_for_label(label)
+    return str(spec.model_class._meta.verbose_name) if spec is not None else ""
+
+
 def _unseen_q(label: str, seen) -> Q:
     """Rows of (or filed under) a record of this model that is not among `seen`; a deleted record is not."""
     ids = [str(pk) for pk in seen.values_list("id", flat=True)]
@@ -194,12 +200,16 @@ def entry_out(entry, reverter: Reverter, *, closed: set[str]) -> dict:
         "module": entry.module,
         "model": entry.model_label,
         "object_id": entry.object_id,
-        "object_repr": entry.object_repr,
+        "object_repr": entry.object_repr or _kind_name(entry.model_label),
         "action": entry.action,
         "soft": entry.soft,
         "changes": changes,
         "hidden_fields": hidden,
-        "root": {"model": entry.root_model, "id": entry.root_id, "repr": entry.root_repr},
+        "root": {
+            "model": entry.root_model,
+            "id": entry.root_id,
+            "repr": entry.root_repr or _kind_name(entry.root_model),
+        },
         "revertable": entry.revertable and generic_write_allowed(entry.model_label) and not founds_organization(entry),
         "can_revert": reverter.may_revert(entry) and not names_child and not founds_organization(entry),
         "reverted_at": entry.reverted_at,

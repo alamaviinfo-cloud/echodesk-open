@@ -18,6 +18,7 @@ from apps.history.registry import (
     Tracked,
     check_registry,
     label_lookups,
+    label_text,
     record_label,
     root_model_label,
     spec_for,
@@ -131,7 +132,7 @@ def _locate(spec: Tracked, instance) -> tuple | None:
     charity_id, root_id, *label_parts = row
     if root_id is None:  # an optional parent that isn't set: the record stands on its own
         return (charity_id, model._meta.label, str(instance.pk), record_label(instance))
-    root_repr = " ".join(str(p) for p in label_parts if p).strip()[:255]
+    root_repr = label_text(label_parts)
     return (charity_id, root_model_label(spec), str(root_id), root_repr)
 
 
@@ -145,7 +146,7 @@ def _add_reference_labels(model, changes: dict) -> None:
         ids = [v for v in (change["old"], change["new"]) if v]
         lookups = label_lookups(field.related_model)
         rows = field.related_model._base_manager.filter(pk__in=ids).values_list("pk", *lookups)
-        labels = {str(pk): " ".join(str(p) for p in parts if p) for pk, *parts in rows}
+        labels = {str(pk): label_text(parts) for pk, *parts in rows}
         change["old_label"] = labels.get(change["old"] or "", "")
         change["new_label"] = labels.get(change["new"] or "", "")
 
