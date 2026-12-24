@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 @pytest.fixture
 def system_team(charity):
     seed_default_teams(charity)
-    return Team.objects.get(charity=charity, slug="finance")
+    return Team.objects.get(charity=charity, slug="operations")
 
 
 def test_the_default_teams_are_made_once(charity):
@@ -23,18 +23,20 @@ def test_the_default_teams_are_made_once(charity):
     assert seed_default_teams(charity) == len(DEFAULT_TEAMS)
     assert seed_default_teams(charity) == 0
     assert Team.objects.filter(charity=charity, is_system=True).count() == len(DEFAULT_TEAMS)
+    # No team for work this release has no module for.
+    assert not Team.objects.filter(charity=charity, slug__in=("finance", "fundraising")).exists()
 
 
 async def test_a_team_is_made_renamed_and_deleted_a_system_team_stays(client, charity, owner_user, system_team):
     headers = auth_headers(owner_user)
     made = await client.post(url(charity, "/teams"), json={"name": "Press Office"}, headers=headers)
     assert made.status_code == 201 and (made.json()["slug"], made.json()["is_system"]) == ("press-office", False)
-    taken = await client.post(url(charity, "/teams"), json={"name": "Money", "slug": "finance"}, headers=headers)
+    taken = await client.post(url(charity, "/teams"), json={"name": "Field", "slug": "operations"}, headers=headers)
     assert (taken.status_code, taken.json()["detail"]) == (400, "error.team.slug_exists")
 
     path = url(charity, f"/teams/{system_team.id}")
-    renamed = await client.patch(path, json={"name": "Money", "slug": "money"}, headers=headers)
-    assert (renamed.json()["name"], renamed.json()["slug"]) == ("Money", "finance")
+    renamed = await client.patch(path, json={"name": "Field", "slug": "field"}, headers=headers)
+    assert (renamed.json()["name"], renamed.json()["slug"]) == ("Field", "operations")
     kept = await client.delete(path, headers=headers)
     assert (kept.status_code, kept.json()["detail"]) == (400, "error.team.cannot_delete_system")
     gone = await client.delete(url(charity, f"/teams/{made.json()['id']}"), headers=headers)
@@ -55,7 +57,7 @@ async def test_members_join_once_and_leave(client, charity, other_charity, owner
 
     listed = (await client.get(url(charity, "/members"), headers=headers)).json()
     row = next(m for m in listed if m["id"] == str(member_membership.id))
-    assert [t["slug"] for t in row["teams"]] == ["finance"]
+    assert [t["slug"] for t in row["teams"]] == ["operations"]
     left = await client.delete(f"{path}/{joined.json()['members'][0]['id']}", headers=headers)
     assert left.json()["members_count"] == 0 and not await TeamMembership.objects.aexists()
 

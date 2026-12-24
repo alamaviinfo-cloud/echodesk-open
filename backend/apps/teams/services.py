@@ -44,28 +44,12 @@ DEFAULT_TEAMS = [
         "sort_order": 3,
     },
     {
-        "slug": "fundraising",
-        "name": "Fundraising",
-        "description": "Donor relations, campaigns, grant applications, and major gifts.",
-        "icon": "hand-coins",
-        "color": "violet",
-        "sort_order": 4,
-    },
-    {
-        "slug": "finance",
-        "name": "Finance",
-        "description": "Budgets, accounting, reporting, and treasury.",
-        "icon": "wallet",
-        "color": "indigo",
-        "sort_order": 5,
-    },
-    {
         "slug": "volunteer-coordination",
         "name": "Volunteer Coordination",
         "description": "Volunteer onboarding, scheduling, retention, and recognition.",
         "icon": "users",
         "color": "teal",
-        "sort_order": 6,
+        "sort_order": 4,
     },
     {
         "slug": "programs",
@@ -73,7 +57,7 @@ DEFAULT_TEAMS = [
         "description": "Project design, monitoring, evaluation, and impact reporting.",
         "icon": "kanban",
         "color": "cyan",
-        "sort_order": 7,
+        "sort_order": 5,
     },
     {
         "slug": "it-and-data",
@@ -81,7 +65,7 @@ DEFAULT_TEAMS = [
         "description": "Tools, websites, databases, and data analytics.",
         "icon": "server",
         "color": "slate",
-        "sort_order": 8,
+        "sort_order": 6,
     },
     {
         "slug": "administration",
@@ -89,7 +73,7 @@ DEFAULT_TEAMS = [
         "description": "HR, governance, compliance, and office management.",
         "icon": "briefcase",
         "color": "stone",
-        "sort_order": 9,
+        "sort_order": 7,
     },
 ]
 
@@ -104,8 +88,6 @@ TEAM_TEXTS: dict[str, dict[str, tuple[str, str]]] = {
         "communications": ("İletişim", "Kurum içi ve dışı iletişim, basın, bültenler ve hikâye anlatımı."),
         "outreach": ("Saha ve Topluluk", "Topluluk ilişkileri, ortaklıklar ve faydalanıcılarla temas."),
         "operations": ("Operasyon", "Günlük lojistik, depo, dağıtım ve ulaşım."),
-        "fundraising": ("Kaynak Geliştirme", "Bağışçı ilişkileri, kampanyalar, hibe başvuruları ve büyük bağışlar."),
-        "finance": ("Finans", "Bütçe, muhasebe, raporlama ve nakit yönetimi."),
         "volunteer-coordination": (
             "Gönüllü Koordinasyonu",
             "Gönüllülerin katılımı, planlaması, devamlılığı ve takdiri.",
