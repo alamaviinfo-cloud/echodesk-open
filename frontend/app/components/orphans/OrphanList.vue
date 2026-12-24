@@ -4,6 +4,7 @@ import type { DataListColumn } from "~/utils/dataList";
 import type { OrphanRow } from "~/types/orphans";
 import type { RecordPanel } from "~/composables/useRecordPanel";
 import { classWords, statusFamily } from "~/utils/orphans";
+import { ageText } from "~/utils/date";
 
 // The files as a table (cards on phones). A row opens the file beside the list (`?item=`) through `panel`.
 defineProps<{
@@ -21,8 +22,8 @@ const fmt = useFormat();
 
 const columns = computed<DataListColumn<OrphanRow>[]>(() => [
   { key: "full_name", label: t("orphans.fields.child_name"), role: "primary" },
-  { key: "file_number", label: t("orphans.fields.file_number"), role: "secondary", class: "font-mono" },
-  { key: "age", label: t("orphans.fields.age"), numeric: true, value: (r) => (r.age === null ? null : fmt.number(r.age)) },
+  { key: "file_number", label: t("orphans.fields.file_number"), role: "secondary", class: "font-mono whitespace-nowrap" },
+  { key: "age", label: t("orphans.fields.age"), numeric: true, value: (r) => ageText(r.age, r.age_estimated) || null },
   // All the child's groups, so a class filter's matches read right (a double orphan is listed under "paternal" too).
   { key: "orphan_class", label: t("orphans.fields.orphan_class"), value: (r) => classWords(t, r.orphan_class, r.classes) },
   { key: "status", label: t("orphans.list.status") },

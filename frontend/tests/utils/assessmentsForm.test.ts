@@ -3,6 +3,7 @@ import type { AssessmentDetail } from "~/types/assessments";
 import { ALL_FIELDS, CHOICES, SECTIONS, sectionHidden } from "~/utils/assessments/choices";
 import {
   buildPayload, canMakeNewVersion, candidateLabel, emptyForm, emptyMember, errorSection, formFromDetail, formFromPayload, hasAnswersNeedingConsent,
+  memberIn, renamed,
   showsYouthNeeds, toInt, validateForm, type AssessmentFormState,
 } from "~/utils/assessments/form";
 
@@ -210,6 +211,24 @@ describe("a new version from a saved one (formFromDetail)", () => {
     expect(payload.members[0]).toMatchObject({ beneficiary_id: "b-1" });
     expect(state.gps).toBeNull();
     expect(state.signature).toBeNull();
+  });
+
+  it("names no person for a row whose link is not told: the server matches it by name again", () => {
+    const told = DETAIL.members[0]!;
+    const payload = buildPayload(formFromDetail({ ...DETAIL, links_hidden: true, members: [{ ...told, beneficiary_id: null, match_status: null }] }));
+    expect(payload.members[0]).toMatchObject({ given_name: told.given_name, birth_year: told.birth_year });
+    expect(payload.members[0]).not.toHaveProperty("beneficiary_id");
+    expect(payload.members[0]).not.toHaveProperty("create_new");
+  });
+
+  it("notices a changed name on such a row, and never sends the earlier one", () => {
+    const [row] = formFromDetail({ ...DETAIL, links_hidden: true }).members;
+    expect(renamed(row!)).toBe(false);
+    expect(renamed({ ...row!, given_name: " ELIF " })).toBe(false);
+    expect(renamed({ ...row!, given_name: "Marlo" })).toBe(true);
+    expect(memberIn(row!)).not.toHaveProperty("earlier_name");
+    // Where the link is told, the row keeps its person and nothing is asked.
+    expect(renamed({ ...formFromDetail(DETAIL).members[0]!, given_name: "Marlo" })).toBe(false);
   });
 
   it("is refused to a viewer who cannot see every level (a version by them would blank those values)", () => {

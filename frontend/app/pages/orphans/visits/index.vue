@@ -8,7 +8,7 @@ import { addDaysIso, todayIso } from "~/utils/date";
 import OrphanSupervisionList from "~/components/orphans/OrphanSupervisionList.vue";
 import OrphanTaskList from "~/components/orphans/OrphanTaskList.vue";
 
-// Ziyaretler — the supervisor's screen (`orphans.program`): due and overdue visits, files without a recent update,
+// The supervisor's screen (`orphans.program`): due and overdue visits, files without a recent update,
 // intake visits not made, open work, decisions waiting, expiring documents, goals and reassessments due, then the
 // next 30 days' visit plan.
 // "Only my files" narrows everything to the files I am responsible for.

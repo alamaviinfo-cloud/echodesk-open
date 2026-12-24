@@ -10,6 +10,7 @@ import OrphanHouseholdSection from "~/components/orphans/OrphanHouseholdSection.
 import OrphanScorePanel from "~/components/orphans/OrphanScorePanel.vue";
 import OrphanCustomSection from "~/components/orphans/custom/OrphanCustomSection.vue";
 import { useOrphanCustomFields } from "~/composables/useOrphanCustomFields";
+import { ageText } from "~/utils/date";
 
 // The summary: the file and the child at a glance, the identity behind its lock, the household and what is still
 // missing, and the child as a person. Each group has its own edit window.
@@ -30,10 +31,11 @@ const fileFacts = computed<OrphanFact[]>(() => {
   const facts: OrphanFact[] = [
     { label: t("orphans.fields.file_number"), value: o.file_number, testid: "fact-file-number" },
     { label: t("orphans.fields.orphan_class"), value: cls, testid: "fact-class" },
-    { label: t("orphans.fields.legacy_code"), value: o.legacy_code },
-    { label: t("orphans.fields.source_partner"), value: o.source_partner, testid: "fact-source-partner" },
-    { label: t("orphans.fields.source_period"), value: o.source_period, testid: "fact-source-period" },
   ];
+  // Only a file that came from an older list has these.
+  if (o.legacy_code) facts.push({ label: t("orphans.fields.legacy_code"), value: o.legacy_code });
+  if (o.source_partner) facts.push({ label: t("orphans.fields.source_partner"), value: o.source_partner, testid: "fact-source-partner" });
+  if (o.source_period) facts.push({ label: t("orphans.fields.source_period"), value: o.source_period, testid: "fact-source-period" });
   if (o.fiqh_orphan !== null) facts.push({ label: t("orphans.summary.fiqh"), value: `${t(o.fiqh_orphan ? "common.yes" : "common.no")} · ${o.fiqh_note}`, wide: true });
   return facts;
 });
@@ -55,7 +57,7 @@ const programFacts = computed<OrphanFact[]>(() => {
 const childFacts = computed<OrphanFact[]>(() => {
   const o = props.orphan;
   const birth = o.birth_date ? `${date(o.birth_date)}${o.birth_date_estimated ? ` (${t("orphans.summary.estimated")})` : ""}` : "";
-  const age = o.age === null ? "" : t("orphans.new.age", { n: o.age }) + (o.age_in_intake_range === false ? ` (${t("orphans.summary.outsideIntake")})` : "");
+  const age = o.age === null ? "" : t("orphans.new.age", { n: ageText(o.age, o.age_estimated) }) + (o.age_in_intake_range === false ? ` (${t("orphans.summary.outsideIntake")})` : "");
   return [
     { label: t("orphans.fields.child_name"), value: o.full_name },
     { label: t("orphans.fields.child_gender"), value: word("orphans.genders", o.gender) },

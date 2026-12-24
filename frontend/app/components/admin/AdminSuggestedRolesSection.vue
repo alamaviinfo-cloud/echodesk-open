@@ -135,6 +135,7 @@ async function onCreate(item: SuggestedRoleItem) {
     v-if="suggested.items.value.length"
     :title="t('roles.suggested.title')"
     :description="t('roles.suggested.subtitle')"
+    flush
     class="mb-v2-24"
     data-testid="suggested-roles-section"
   >

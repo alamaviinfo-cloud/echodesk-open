@@ -123,7 +123,7 @@ async function submit(state: AssessmentFormState) {
     <template v-if="view === 'form'">
       <AssessmentCollectNotice v-if="elsewhere" kind="elsewhere" />
       <AssessmentCollectForm :key="formKey" :initial="initial" :rounds="formRounds" :online="online" :submitting="submitting" :server-error="serverError" @submit="submit" @dirty="dirty = $event" />
-      <UiButton variant="ghost" class="w-full" data-testid="assessment-cancel" @click="cancel">{{ t("assessments.collect.cancel") }}</UiButton>
+      <UiButton variant="ghost" class="relative z-20 w-full" data-testid="assessment-cancel" @click="cancel">{{ t("assessments.collect.cancel") }}</UiButton>
     </template>
 
     <AssessmentCollectDone v-else-if="view === 'done'" :queued="waiting" @another="startNew" @back="view = 'list'" />

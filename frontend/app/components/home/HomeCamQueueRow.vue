@@ -16,7 +16,7 @@ const late = computed(() => !!props.task.due_date && props.task.due_date < today
 const word = computed(() => {
   const due = props.task.due_date;
   if (!due) return t("home.cam.waiting");
-  if (late.value) return t("home.waiting.daysLate", { days: daysBetween(due, todayIso()) });
+  if (late.value) return t("home.waiting.daysLate", { days: daysBetween(due, todayIso()) }, daysBetween(due, todayIso()));
   return due === todayIso() ? t("home.waiting.dueToday") : fmt.date(due);
 });
 </script>

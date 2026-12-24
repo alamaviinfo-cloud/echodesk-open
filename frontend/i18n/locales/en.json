@@ -1426,7 +1426,8 @@
         "system_role_restricted": "System roles cannot be fully modified",
         "cannot_delete_system": "System roles cannot be deleted",
         "hierarchy_violation": "You cannot assign a role at or above your own level",
-        "name_taken": "A role with this name already exists."
+        "name_taken": "A role with this name already exists.",
+        "unknown_permission": "One of the permissions is unknown. Reload the page and try again."
       },
       "membership": {
         "not_found": "Member not found",
@@ -2116,7 +2117,7 @@
     "waiting": {
       "more": "{count} more",
       "dueToday": "Today",
-      "daysLate": "{days} days late",
+      "daysLate": "{days} day late | {days} days late",
       "seeAllTasks": "All my tasks"
     },
     "quick": {
@@ -6299,7 +6300,7 @@
       "country": "Country"
     },
     "list": {
-      "search": "Search by code or head of household",
+      "search": "Code or head of household",
       "round": "Round",
       "allRounds": "All rounds",
       "intervention": "Intervention",
@@ -6408,7 +6409,11 @@
       "createNew": "Create a new person",
       "candidateN": "Candidate {n}",
       "linked": "Person linked.",
-      "created": "New person created."
+      "created": "New person created.",
+      "linksHidden": "Child files are kept in this organization and are not open to you, so the app does not show which person in the register each member is.",
+      "samePerson": "Same person as…",
+      "samePersonHint": "The name was changed. If this is still the same person, pick them; otherwise choose “Someone new”. You can also leave it empty.",
+      "someoneNew": "Someone new"
     },
     "detail": {
       "newVersion": "New version",
@@ -6974,7 +6979,7 @@
       "reject": "Reject",
       "delete": "Delete",
       "block": {
-        "unsure": "{n} 'Unsure' field(s) not confirmed or cleared yet.",
+        "unsure": "Fields marked 'Unsure' still to confirm or clear: {n}",
         "hidden": "A field you cannot see is waiting for confirmation; someone allowed to see it must confirm it.",
         "errors": "Fix the problems marked in red first.",
         "empty": "There is nothing to approve."

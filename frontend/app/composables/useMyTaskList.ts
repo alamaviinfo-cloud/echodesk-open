@@ -38,7 +38,7 @@ export function useMyTaskList() {
 
   /** After the first load the list stays on screen (dimmed) while it refreshes. */
   async function refresh() {
-    if (!charityId.value) return;
+    if (!charityId.value || !charity.hasPermission("tasks.view")) return;
     const mine = ++request;
     loading.value = true;
     loadFailed.value = false;

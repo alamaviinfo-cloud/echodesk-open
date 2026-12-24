@@ -7,7 +7,7 @@ import { useOrphanMonitoring } from "~/composables/useOrphanMonitoring";
 import { visitFamily, wellbeingShown } from "~/utils/orphanVisits";
 import OrphanTaskList from "~/components/orphans/OrphanTaskList.vue";
 
-// Ziyaretler: the next visit, the visits made or not made (with their coded reason), the wellbeing forms (never part
+// The next visit, the visits made or not made (with their coded reason), the wellbeing forms (never part
 // of the score) and the file's open tasks. New visits are entered on the phone form, offline if need be.
 const props = defineProps<{ orphan: OrphanDetail }>();
 const emit = defineEmits<{ changed: [] }>();

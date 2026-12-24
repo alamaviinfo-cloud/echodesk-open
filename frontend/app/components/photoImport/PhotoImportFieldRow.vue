@@ -97,6 +97,9 @@ function reopen() {
       <span v-if="field.sensitive" class="inline-flex items-center gap-v2-4 text-v2-caption text-v2-muted">
         <Lock class="size-3.5" aria-hidden="true" /> {{ t("photoImport.field.sensitive") }}
       </span>
+      <UiIconButton v-if="!field.hidden" class="ms-auto" size="sm" :label="t('photoImport.field.remove', { field: label })" :disabled="disabled" data-testid="photo-import-remove-field" @click="emit('remove')">
+        <X class="size-4" aria-hidden="true" />
+      </UiIconButton>
     </div>
 
     <UiFormField :label="label" :error="errorText || undefined">
@@ -118,9 +121,6 @@ function reopen() {
       <UiButton size="sm" variant="ghost" data-testid="photo-import-show" @click="emit('select')">
         <Crosshair class="size-4" aria-hidden="true" /> {{ t("photoImport.field.show") }}
       </UiButton>
-      <UiIconButton class="ms-auto" size="sm" :label="t('photoImport.field.remove', { field: label })" :disabled="disabled" data-testid="photo-import-remove-field" @click="emit('remove')">
-        <X class="size-4" aria-hidden="true" />
-      </UiIconButton>
     </div>
   </div>
 </template>

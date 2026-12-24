@@ -10,11 +10,12 @@ const accountLocale = useAccountLocale();
 
 const form = reactive<{ first_name: string; last_name: string; phone: string; locale: AccountLocale }>({ first_name: "", last_name: "", phone: "", locale: "" });
 // Each language by its own name; the first option names the organization's language it follows.
-const NATIVE = { tr: "Türkçe", en: "English" } as const;
+const NATIVE = { tr: "Türkçe", en: "English", ar: "العربية" } as const;
 const localeOptions = computed(() => [
   { value: "", label: t("account.languageFollowOrg", { language: NATIVE[accountLocale.resolve("")] }) },
   { value: "tr", label: NATIVE.tr },
   { value: "en", label: NATIVE.en },
+  { value: "ar", label: NATIVE.ar },
 ]);
 const saving = ref(false);
 const loadFailed = ref(false);

@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import type { OrphanDetail } from "~/types/orphans";
 import { problemFamily, statusFamily } from "~/utils/orphans";
+import { ageText } from "~/utils/date";
 
 // The household (siblings are its other files) and the
 // file's open items: documents that are missing, expired or expiring, and consents still to take.
@@ -30,7 +31,7 @@ const open = computed(() => props.orphan.open_documents.length + props.orphan.op
           {{ s.full_name }} <span class="font-mono text-v2-caption text-v2-muted">{{ s.file_number }}</span>
         </NuxtLink>
         <span class="flex flex-wrap gap-v2-4">
-          <span v-if="s.age !== null" class="text-v2-caption text-v2-muted">{{ t("orphans.new.age", { n: s.age }) }}</span>
+          <span v-if="s.age !== null" class="text-v2-caption text-v2-muted">{{ t("orphans.new.age", { n: ageText(s.age, s.age_estimated) }) }}</span>
           <UiStatusBadge :family="statusFamily(s.status)" :label="t(`orphans.statuses.${s.status}`)" />
         </span>
       </li>

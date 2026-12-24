@@ -52,29 +52,33 @@ async function resolve(member: AssessmentMember, action: "link" | "create", bene
 <template>
   <p v-if="hidden" class="text-sm" data-testid="assessment-hidden-members"><UiHiddenValue :label="t('assessments.detail.hidden.sensitive')" /></p>
   <p v-else-if="!detail.members.length" class="text-sm text-v2-muted">{{ t("assessments.roster.none") }}</p>
-  <ol v-else class="divide-y divide-border rounded-v2-md border border-v2-border" data-testid="assessment-roster-view">
-    <li v-for="member in detail.members" :key="member.id" class="space-y-v2-8 px-v2-12 py-v2-8">
-      <div class="flex flex-wrap items-center gap-v2-8">
-        <NuxtLink v-if="member.beneficiary_id && registry.allowed.value" :to="`/beneficiaries/${member.beneficiary_id}`" class="font-medium underline-offset-2 hover:underline">{{ name(member) }}</NuxtLink>
-        <span v-else class="font-medium">{{ name(member) }}</span>
-        <span class="text-sm text-v2-muted">{{ facts(member) }}</span>
-        <UiStatusBadge class="ms-auto" :family="FAMILY[member.match_status]" :label="t(`assessments.roster.match.${member.match_status}`)" />
-      </div>
-      <p v-if="member.needs.length" class="text-sm">
-        <span class="text-v2-muted">{{ t("assessments.fields.needs") }}:</span>
-        {{ member.needs.map((key) => t(`assessments.choices.empowerment.${key}`)).join(", ") }}<template v-if="member.vocational_field"> ({{ member.vocational_field }})</template>
-      </p>
-      <div v-if="member.match_status === 'review' && canResolve" class="space-y-v2-8 rounded-v2-md bg-v2-subtle p-v2-8" :data-testid="`roster-review-${member.id}`">
-        <p class="text-sm">{{ t("assessments.roster.reviewText") }}</p>
-        <div class="flex flex-wrap gap-v2-8">
-          <UiButton v-for="(id, index) in member.candidate_ids" :key="id" size="sm" variant="outline" :loading="busy === member.id" @click="resolve(member, 'link', id)">
-            <Link2 class="size-4" aria-hidden="true" /> {{ t("assessments.roster.linkTo", { name: candidateName(member, id, index) }) }}
-          </UiButton>
-          <UiButton size="sm" variant="outline" :loading="busy === member.id" @click="resolve(member, 'create')">
-            <UserPlus class="size-4" aria-hidden="true" /> {{ t("assessments.roster.createNew") }}
-          </UiButton>
+  <div v-else class="space-y-v2-8">
+    <!-- The same line for every household, so it says nothing about this one. -->
+    <p v-if="detail.links_hidden" class="text-v2-body-sm text-v2-muted" data-testid="roster-links-hidden">{{ t("assessments.roster.linksHidden") }}</p>
+    <ol class="divide-y divide-border rounded-v2-md border border-v2-border" data-testid="assessment-roster-view">
+      <li v-for="member in detail.members" :key="member.id" class="space-y-v2-8 px-v2-12 py-v2-8">
+        <div class="flex flex-wrap items-center gap-v2-8">
+          <NuxtLink v-if="member.beneficiary_id && registry.allowed.value" :to="`/beneficiaries/${member.beneficiary_id}`" class="font-medium underline-offset-2 hover:underline">{{ name(member) }}</NuxtLink>
+          <span v-else class="font-medium">{{ name(member) }}</span>
+          <span class="text-sm text-v2-muted">{{ facts(member) }}</span>
+          <UiStatusBadge v-if="member.match_status" class="ms-auto" :family="FAMILY[member.match_status]" :label="t(`assessments.roster.match.${member.match_status}`)" />
         </div>
-      </div>
-    </li>
-  </ol>
+        <p v-if="member.needs.length" class="text-sm">
+          <span class="text-v2-muted">{{ t("assessments.fields.needs") }}:</span>
+          {{ member.needs.map((key) => t(`assessments.choices.empowerment.${key}`)).join(", ") }}<template v-if="member.vocational_field"> ({{ member.vocational_field }})</template>
+        </p>
+        <div v-if="member.match_status === 'review' && canResolve" class="space-y-v2-8 rounded-v2-md bg-v2-subtle p-v2-8" :data-testid="`roster-review-${member.id}`">
+          <p class="text-sm">{{ t("assessments.roster.reviewText") }}</p>
+          <div class="flex flex-wrap gap-v2-8">
+            <UiButton v-for="(id, index) in member.candidate_ids" :key="id" size="sm" variant="outline" :loading="busy === member.id" @click="resolve(member, 'link', id)">
+              <Link2 class="size-4" aria-hidden="true" /> {{ t("assessments.roster.linkTo", { name: candidateName(member, id, index) }) }}
+            </UiButton>
+            <UiButton size="sm" variant="outline" :loading="busy === member.id" @click="resolve(member, 'create')">
+              <UserPlus class="size-4" aria-hidden="true" /> {{ t("assessments.roster.createNew") }}
+            </UiButton>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
 </template>

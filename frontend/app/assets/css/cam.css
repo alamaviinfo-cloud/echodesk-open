@@ -529,7 +529,7 @@ html.cam .cam-column:has(.cam-page-header--field:not(.cam-page-header--away)) .c
 }
 
 /* ---------- Floating rail (CamRail, desktop) ----------
- * Always laid out wide; collapsed it is clipped to the narrow width (`clip-path`, HAREKET.md item 2: animating
+ * Always laid out wide; collapsed it is clipped to the narrow width (`clip-path`: animating
  * `width` would repaint the glass every frame). It opens on hover and on keyboard focus, as dense glass because
  * its labels then sit over the sheet. The shadow is its own layer (clip-path would cut it) and scales along. */
 .cam-rail {
@@ -896,14 +896,26 @@ html.cam .cam-stickybar {
 }
 @media (max-width: 1023px) {
   html.cam.has-tabbar .cam-sheet .cam-stickybar { bottom: 0; padding-bottom: 12px; }
-  /* The bar's opaque backing reaches down under the floating tab bar, so no strip of the page scrolls between them
-   * (the sheet pads its scroll end by the tab bar plus two edges; the bar sits on that padding edge). */
+  /* The bar's opaque backing reaches down to the edge of the screen, so no strip of the page scrolls around the
+   * floating tab bar (the sheet pads its scroll end by the tab bar plus two edges; the bar sits on that padding edge). */
   html.cam.has-tabbar .cam-sheet .cam-stickybar::after {
     content: "";
     position: absolute;
     inset-inline: 0;
     top: 100%;
-    height: calc(var(--cam-edge) + var(--cam-tabbar-height) / 2);
+    height: calc(var(--cam-edge) * 2 + var(--cam-tabbar-height));
+    background: rgb(var(--v2-surface));
+    pointer-events: none;
+  }
+}
+/* The same on a wide screen, where the sheet pads its scroll end by 32px (<main> lg:p-8). */
+@media (min-width: 1024px) {
+  html.cam .cam-sheet .cam-stickybar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 32px;
     background: rgb(var(--v2-surface));
     pointer-events: none;
   }

@@ -194,7 +194,8 @@ export interface AssessmentMember {
   id: string;
   position: number;
   beneficiary_id: string | null;
-  match_status: MatchStatus;
+  /** null: which person this row is, is not told (`links_hidden`). */
+  match_status: MatchStatus | null;
   candidate_ids: string[];
   candidates?: AssessmentCandidate[];
   needs: string[];
@@ -264,6 +265,8 @@ export interface AssessmentDetail extends AssessmentData {
   collector_id: string | null;
   created_at: string;
   consent_signature_url: string;
+  /** Child files are in use and closed to this reader: no row says which person of the register it is. */
+  links_hidden?: boolean;
   hidden: HiddenLevel[];
   members: AssessmentMember[];
   review_count: number;
@@ -329,7 +332,8 @@ export interface NeedPerson {
   beneficiary_id: string | null;
   name: string;
   age: number | null;
-  match_status: MatchStatus;
+  /** null: which person this row is, is not told (`links_hidden`). */
+  match_status: MatchStatus | null;
 }
 
 export interface NeedHousehold {
@@ -349,6 +353,8 @@ export interface NeedsList {
   households: number;
   people: number;
   names_hidden: boolean;
+  /** Child files are in use and closed to this reader: no row says which person of the register it is. */
+  links_hidden?: boolean;
   results: NeedHousehold[];
 }
 

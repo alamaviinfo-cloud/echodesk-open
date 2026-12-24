@@ -79,6 +79,8 @@ export interface OrphanRow {
   birth_date: string | null;
   birth_date_estimated: boolean;
   age: number | null;
+  /** The age comes from a roster's birth year alone (no birth date): shown as "~8". */
+  age_estimated?: boolean;
   community: string;
   country: string;
   city: string;
@@ -140,6 +142,7 @@ export interface OrphanSibling {
   file_number: string;
   full_name: string;
   age: number | null;
+  age_estimated?: boolean;
   status: OrphanStatus;
 }
 

@@ -2,6 +2,7 @@ import type {
   AssessmentCandidate, AssessmentData, AssessmentDetail, AssessmentField, AssessmentIn, MemberIn, NewHousehold,
 } from "~/types/assessments";
 import { ALL_FIELDS, CHOICES, fieldShown, SECTIONS, type FieldDef } from "~/utils/assessments/choices";
+import { fold } from "~/utils/fold";
 
 /**
  * The assessment form's state (office page and phone) and the one way it becomes an `AssessmentIn`. The state keeps
@@ -25,6 +26,8 @@ export interface MemberRow {
   school_work: string;
   needs: string[];
   vocational_field: string;
+  /** The name in the earlier version, kept only when the server does not tell which person the row is; never sent. */
+  earlier_name?: string;
 }
 
 export interface HouseholdChoice {
@@ -252,6 +255,11 @@ export function rowFrom(member: Partial<MemberIn> & { given_name: string }): Mem
   };
 }
 
+const fullName = (person: { given_name: string; family_name: string }) => `${person.given_name.trim()} ${person.family_name.trim()}`;
+
+/** Whether a row of an earlier version now carries another name: the server would not find its person by name. */
+export const renamed = (row: MemberRow) => row.earlier_name !== undefined && fold(fullName(row)) !== fold(row.earlier_name);
+
 /**
  * A new version of a saved assessment: its answers and roster (rows keep their person, so nobody is matched again),
  * the same household, `based_on_id` = this version. GPS and the signature belong to a visit and start empty.
@@ -263,7 +271,7 @@ export function formFromDetail(detail: AssessmentDetail): AssessmentFormState {
     household: { mode: "existing", id: detail.household.id, label: householdLabel(detail.household), new: emptyHousehold() },
     based_on_id: detail.id,
     data: dataFrom(detail),
-    members: detail.members.map((m) => rowFrom(m)),
+    members: detail.members.map((m) => (detail.links_hidden ? { ...rowFrom(m), earlier_name: fullName(m) } : rowFrom(m))),
   };
 }
 

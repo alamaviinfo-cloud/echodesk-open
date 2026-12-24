@@ -171,7 +171,7 @@ async function submit(state: VisitFormState) {
         <TriangleAlert class="size-4 shrink-0" aria-hidden="true" /> {{ t("orphans.visits.collect.elsewhere") }}
       </p>
       <OrphanVisitForm :key="formKey" :initial="initial" :files="formFiles" :submitting="submitting" :server-error="serverError" @submit="submit" @dirty="dirty = $event" />
-      <UiButton variant="ghost" class="w-full" data-testid="visit-cancel" @click="cancel">{{ t("orphans.visits.collect.cancel") }}</UiButton>
+      <UiButton variant="ghost" class="relative z-20 w-full" data-testid="visit-cancel" @click="cancel">{{ t("orphans.visits.collect.cancel") }}</UiButton>
     </template>
 
     <div v-else-if="view === 'done'" class="space-y-v2-16 rounded-v2-lg border border-v2-border bg-v2-surface p-v2-16 text-center" data-testid="visit-done">

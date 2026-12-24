@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { ref } from "vue";
+import { useAccountLocale } from "~/composables/useAccountLocale";
+import { pickUiLocale } from "~/utils/uiLocales";
 
 const root = resolve(__dirname, "../..");
 
@@ -11,4 +14,21 @@ it("keeps the vue-i18n config where the i18n module looks for it", () => {
   const file = resolve(root, "i18n", name!);
   expect(existsSync(file)).toBe(true);
   expect(readFileSync(file, "utf8")).toContain('fallbackLocale: "en"');
+});
+
+it("keeps Arabic on the account like the other languages", async () => {
+  expect(pickUiLocale("ar", "tr")).toBe("ar");
+  expect(pickUiLocale("", "tr")).toBe("tr");
+  expect(pickUiLocale("xx", null)).toBe("en");
+
+  const g = globalThis as Record<string, any>;
+  const [setLocale, patch] = [vi.fn(), vi.fn(async () => ({ id: "u-1", locale: "ar" }))];
+  g.useI18n = () => ({ setLocale });
+  g.useApi = () => ({ patch, resolveError: String });
+  g.useToast = () => ({ error: vi.fn() });
+  g.useCharity = () => ({ current: ref({ default_locale: "en" }) });
+  g.useState = () => ref({ id: "u-1", locale: "en" });
+  await useAccountLocale().choose("ar");
+  expect(setLocale).toHaveBeenCalledWith("ar");
+  expect(patch).toHaveBeenCalledWith("/auth/me", { locale: "ar" });
 });

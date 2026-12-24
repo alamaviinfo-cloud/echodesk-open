@@ -1426,7 +1426,8 @@
         "system_role_restricted": "Sistem rolleri tamamen değiştirilemez",
         "cannot_delete_system": "Sistem rolleri silinemez",
         "hierarchy_violation": "Kendi seviyeniz veya üstünde bir rol atayamazsınız",
-        "name_taken": "Bu adda bir rol zaten var."
+        "name_taken": "Bu adda bir rol zaten var.",
+        "unknown_permission": "İzinlerden biri tanınmıyor. Sayfayı yenileyip yeniden deneyin."
       },
       "membership": {
         "not_found": "Üye bulunamadı",
@@ -6299,7 +6300,7 @@
       "country": "Ülke"
     },
     "list": {
-      "search": "Kod ya da hane reisiyle ara",
+      "search": "Kod ya da hane reisi",
       "round": "Çalışma",
       "allRounds": "Bütün çalışmalar",
       "intervention": "Müdahale",
@@ -6408,7 +6409,11 @@
       "createNew": "Yeni kişi aç",
       "candidateN": "Aday {n}",
       "linked": "Kişi kayda bağlandı.",
-      "created": "Yeni kişi açıldı."
+      "created": "Yeni kişi açıldı.",
+      "linksHidden": "Bu kurumda çocuk dosyaları tutuluyor ve size açık değil. Bu yüzden her üyenin kayıtlardaki hangi kişi olduğu gösterilmiyor.",
+      "samePerson": "Şu kişiyle aynı…",
+      "samePersonHint": "Ad değişti. Hâlâ aynı kişiyse seçin, değilse “Yeni biri”ni seçin. Boş da bırakabilirsiniz.",
+      "someoneNew": "Yeni biri"
     },
     "detail": {
       "newVersion": "Yeni sürüm",

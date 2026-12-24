@@ -6,8 +6,7 @@ import { pickUiLocale } from "~/utils/uiLocales";
 /**
  * Once the account is known, the app speaks its language: the account's, else the organization's default, else English.
  * Applied on sign-in, on an organization switch and when either choice changes; the `charity_locale` cookie only caches
- * it for the next first paint. Before the sign-in the browser's language and that cookie decide. Arabic, chosen on this
- * device, stays: the account cannot hold it.
+ * it for the next first paint. Before the sign-in the browser's language and that cookie decide.
  */
 export default defineNuxtPlugin({
   name: "ui-locale",
@@ -19,7 +18,7 @@ export default defineNuxtPlugin({
     async function apply() {
       const account = user.value?.locale;
       // Signed out, or nothing chosen and no organization open yet: keep what is on.
-      if (!user.value || (!account && !charity.value) || i18n.locale.value === "ar") return;
+      if (!user.value || (!account && !charity.value)) return;
       const target = pickUiLocale(account, charity.value?.default_locale);
       if (i18n.locale.value !== target) await i18n.setLocale(target);
     }

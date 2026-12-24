@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { Trash2 } from "lucide-vue-next";
 import { CHOICES } from "~/utils/assessments/choices";
-import { showsYouthNeeds, type FormErrors, type MemberRow } from "~/utils/assessments/form";
+import { renamed, showsYouthNeeds, type FormErrors, type MemberRow } from "~/utils/assessments/form";
 import AssessmentChoiceChips from "~/components/assessments/AssessmentChoiceChips.vue";
 
 export interface ExistingMember {
@@ -13,6 +13,7 @@ export interface ExistingMember {
 /**
  * One person of the household. With the household's people at hand the row can name one of them ("Registered person")
  * or say it is a new person; left on "Match automatically", the server links an exact match or asks for a review.
+ * A row whose name was changed asks who it is: by name alone the server would take it for someone new.
  */
 const props = defineProps<{ row: MemberRow; index: number; existing: ExistingMember[]; errors: FormErrors; thisYear: number }>();
 const emit = defineEmits<{ update: [row: MemberRow]; remove: [] }>();
@@ -25,10 +26,11 @@ const errorOf = (field: string) => {
   return key ? t(key) : undefined;
 };
 const personValue = computed(() => props.row.beneficiary_id ?? (props.row.create_new ? NEW : ""));
+const asks = computed(() => renamed(props.row));
 const personOptions = computed(() => [
   { value: "", label: t("assessments.roster.autoMatch") },
   ...props.existing.map((m) => ({ value: m.id, label: m.name })),
-  { value: NEW, label: t("assessments.roster.newPerson") },
+  { value: NEW, label: t(asks.value ? "assessments.roster.someoneNew" : "assessments.roster.newPerson") },
 ]);
 const choiceOptions = (name: "member_relation" | "school_work") => CHOICES[name].map((key) => ({ value: key, label: t(`assessments.choices.${name}.${key}`) }));
 const youth = computed(() => showsYouthNeeds(props.row, props.thisYear));
@@ -63,7 +65,7 @@ function setPerson(value: string) {
       <UiFormField :label="t('assessments.fields.school_work')">
         <UiSelect :model-value="row.school_work" :options="choiceOptions('school_work')" :placeholder="t('assessments.form.choose')" @update:model-value="set('school_work', String($event ?? ''))" />
       </UiFormField>
-      <UiFormField v-if="existing.length" :label="t('assessments.roster.registryPerson')" :hint="t('assessments.roster.registryHint')" class="sm:col-span-2">
+      <UiFormField v-if="existing.length" :label="t(asks ? 'assessments.roster.samePerson' : 'assessments.roster.registryPerson')" :hint="t(asks ? 'assessments.roster.samePersonHint' : 'assessments.roster.registryHint')" class="sm:col-span-2">
         <UiSelect :model-value="personValue" :options="personOptions" @update:model-value="setPerson(String($event ?? ''))" />
       </UiFormField>
       <template v-if="youth">
