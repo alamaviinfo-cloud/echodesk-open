@@ -117,6 +117,24 @@ async def test_editing_a_role_cannot_add_what_the_editor_lacks(client, charity, 
     assert await _codenames(role) == set()
 
 
+async def test_a_name_that_is_no_permission_is_refused(client, charity, base, owner_user):
+    role = await _role(charity, "Helpers", 5, "roles.view")
+    headers = auth_headers(owner_user)
+    for method, path in (("POST", "/roles"), ("PATCH", f"/roles/{role.pk}")):
+        body = {"name": "Readers", "hierarchy_level": 5, "permission_codenames": ["files.view", "files.vew"]}
+        refused = await client.request(method, f"{base}{path}", json=body, headers=headers)
+        assert _refusal(refused) == (400, "error.role.unknown_permission")
+    assert await _codenames(role) == {"roles.view"}
+    assert not await Role.objects.filter(charity=charity, name="Readers").aexists()
+
+
+async def test_an_edited_role_still_says_how_many_hold_it(client, charity, base, owner_user, member_membership):
+    role = await _role(charity, "Helpers", 5, "roles.view")
+    await RoleAssignment.objects.acreate(membership=member_membership, role=role)
+    edited = await client.patch(f"{base}/roles/{role.pk}", json={"name": "Aides"}, headers=auth_headers(owner_user))
+    assert (edited.json()["name"], edited.json()["member_count"]) == ("Aides", 1)
+
+
 async def test_nobody_edits_their_own_role_or_one_above(client, charity, base, role_manager, admin_user):
     own = await sync_to_async(role_of)(role_manager, charity)
     above = await _role(charity, "Above", 30)

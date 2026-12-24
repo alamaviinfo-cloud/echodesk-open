@@ -5,13 +5,14 @@ What a person may do to a role.
 nobody hands out authority they do not have themselves. Owners (`Membership.is_owner`) are not bound.
 """
 
-from apps.rbac.models import Role, RoleAssignment
+from apps.rbac.models import Permission, Role, RoleAssignment
 
 CANNOT_GRANT_UNHELD = "error.rbac.cannot_grant_unheld"
 ROLE_ABOVE_ACTOR = "error.rbac.role_above_actor"
 CANNOT_EDIT_OWN_ROLE = "error.rbac.cannot_edit_own_role"
 OWNER_ONLY_ROLE = "error.rbac.owner_only_role"
 HIERARCHY_VIOLATION = "error.role.hierarchy_violation"
+UNKNOWN_PERMISSION = "error.role.unknown_permission"
 
 # Custom roles stay under the Owner system role (100), whoever creates them.
 MAX_CUSTOM_LEVEL = 99
@@ -49,6 +50,13 @@ def _ensure_holds(actor, charity, codenames) -> None:
     wanted = set(codenames)
     if wanted and not wanted <= RBACService.get_user_permissions(actor, charity):
         raise RoleChangeRefused(CANNOT_GRANT_UNHELD)
+
+
+def ensure_known(codenames) -> None:
+    """A name that is no permission is refused, never left out in silence."""
+    wanted = set(codenames)
+    if wanted and Permission.objects.filter(codename__in=wanted).count() != len(wanted):
+        raise RoleChangeRefused(UNKNOWN_PERMISSION, status_code=400)
 
 
 def ensure_may_create(actor, charity, *, level: int, codenames=()) -> None:

@@ -29,7 +29,8 @@ NAME_TAKEN = "error.role.name_taken"
 def _write_role_sync(write, *args, **kwargs) -> RoleOut:
     """A role write and its answer; a refusal or a name the organization already uses becomes an HTTP error."""
     try:
-        return RoleOut.from_role(write(*args, **kwargs))
+        role = write(*args, **kwargs)
+        return RoleOut.from_role(role, member_count=role.assignments.count())
     except RoleChangeRefused as refusal:
         raise _refused(refusal) from None
     except IntegrityError:

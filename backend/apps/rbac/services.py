@@ -114,6 +114,7 @@ class RBACService:
     def create_role(charity: Charity, actor, *, name: str, codenames: list[str], **fields) -> Role:
         """A person creates a role with its permissions: refused as a whole (`RoleChangeRefused`) or written whole."""
         with transaction.atomic():
+            grants.ensure_known(codenames)
             grants.ensure_may_create(actor, charity, level=fields.get("hierarchy_level", 0), codenames=codenames)
             role = Role.objects.create(charity=charity, name=name, **fields)
             AuditLog.objects.create(
@@ -134,6 +135,7 @@ class RBACService:
         with transaction.atomic():
             # Locked so the "does the role already hold it" answer cannot change under the check.
             role = Role.objects.select_for_update().get(pk=role.pk)
+            grants.ensure_known(codenames or ())
             grants.ensure_may_edit(actor, role, level=fields.get("hierarchy_level"), codenames=codenames)
             if fields:
                 for field, value in fields.items():
