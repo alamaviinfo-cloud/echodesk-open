@@ -1,0 +1,52 @@
+/* Cam moments. The played parts are in `utils/camMoments.ts`; this file
+ * holds their classes and the CSS-only ones. Transform / opacity (and shadow, colour) only, plus the switch knob's
+ * width. Reduced motion: nothing travels, loops stop. Written as `html.cam .x` (never scoped `:global`). */
+
+/* ---------- Drag lift (TaskKanban) ---------- */
+/* The frame the browser takes its drag picture from: lifted, not yet dimmed. */
+html.cam [data-cam-lift="up"] {
+  scale: 1.03;
+  opacity: 1 !important;
+  box-shadow: 0 14px 30px -10px rgb(10 30 30 / 0.35);
+  transition: none;
+}
+/* Then the place it left dims and sinks back (150 ms). */
+html.cam [data-cam-lift="away"] {
+  transition: opacity var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+/* A card dropped into another column does not also play the list's enter: it settles from the lift (camSettleDrop). */
+html.cam .kanban-card-enter-from[data-cam-settle] { opacity: 1; transform: none; }
+
+/* ---------- Switch stretch (UiSwitch) ---------- */
+/* While pressed the knob stretches 18 → 23 px toward where it will travel; it springs back on release. Width is the
+ * one layout property here: a scaled circle would turn into an ellipse. */
+html.cam .cam-switch-thumb {
+  transition: transform var(--cam-dur-spring) var(--cam-ease-spring), width var(--cam-dur-spring) var(--cam-ease-spring);
+}
+html.cam .peer:active:not(:disabled) ~ .cam-switch-thumb {
+  width: 23px;
+  transition: transform var(--dur-fast) var(--ease-out), width var(--dur-fast) var(--ease-out);
+}
+html.cam .peer:active:checked:not(:disabled) ~ .cam-switch-thumb { transform: translateX(11px); }
+html.cam[dir="rtl"] .peer:active:checked:not(:disabled) ~ .cam-switch-thumb { transform: translateX(-11px); }
+
+/* ---------- Glow: the one loop, only while something works ---------- */
+@property --cam-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes cam-angle { to { --cam-angle: 1turn; } }
+
+/* ---------- Save confirmation (UiButton :saved) ---------- */
+html.cam [data-saved] .cam-saved-tick path {
+  stroke-dasharray: 1;
+  animation: cam-saved-draw 240ms var(--ease-out) 60ms backwards;
+}
+@keyframes cam-saved-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.cam [data-cam-lift="up"] { scale: none; }
+  html.cam .cam-switch-thumb,
+  html.cam .peer:active:not(:disabled) ~ .cam-switch-thumb { transition-duration: 1ms; }
+  html.cam .peer:active:not(:disabled) ~ .cam-switch-thumb { width: 18px; }
+  html.cam .peer:active:checked:not(:disabled) ~ .cam-switch-thumb { transform: translateX(16px); }
+  html.cam[dir="rtl"] .peer:active:checked:not(:disabled) ~ .cam-switch-thumb { transform: translateX(-16px); }
+  html.cam [data-saved] .cam-saved-tick path { animation: none; }
+}

@@ -1,0 +1,53 @@
+/* Cam Tasks and Notifications parts: the
+ * "Now" line between late and coming tasks and the sentence field that adds a task, the actions under a notification row and the bell layer. Same mechanism as
+ * cam-ui-page.css (`:where(html[class~="cam"])`, components layer). Content stays opaque. */
+
+@layer components {
+  /* ---------- "Now": a brand rule with a dot and the clock ---------- */
+  :where(html[class~="cam"]) .cam-now-line { color: rgb(var(--v2-brand-text)); }
+  :where(html[class~="cam"]) .cam-now-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: rgb(var(--v2-brand));
+    box-shadow: 0 0 0 3px rgb(var(--v2-brand) / 0.18);
+  }
+  :where(html[class~="cam"]) .cam-now-rule { background: linear-gradient(to right, rgb(var(--v2-brand) / 0.7), rgb(var(--v2-brand) / 0)); }
+
+  /* ---------- Sentence field: one line on the sheet, chips of what was understood under it ---------- */
+  :where(html[class~="cam"]) .cam-sentence-add {
+    padding: 10px 14px;
+    border: 1px solid rgb(var(--v2-border));
+    border-radius: 10px;
+    background-color: rgb(var(--v2-surface));
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-sentence-add:focus-within {
+    border-color: rgb(var(--v2-brand));
+    box-shadow: 0 0 0 3px rgb(var(--v2-brand) / 0.15);
+  }
+  :where(html[class~="cam"]) .cam-sentence-chip {
+    padding: 1px 8px;
+    border-radius: 9999px;
+    background-color: rgb(var(--v2-brand-soft));
+    color: rgb(var(--v2-brand-text));
+    font-weight: 500;
+  }
+  @media (pointer: coarse) {
+    :where(html[class~="cam"]) .cam-sentence-add { padding-block: 12px; }
+  }
+
+  /* ---------- Notification row actions: under the row, aligned with its text ---------- */
+  :where(html[class~="cam"]) .cam-row-actions { padding-inline-start: 64px; padding-inline-end: 12px; }
+  :where(html[class~="cam"]) .cam-row-actions--compact { padding-inline-start: 54px; padding-inline-end: 16px; }
+
+  /* ---------- Bell layer: a glass head over an opaque sheet (glass never on content) ---------- */
+  :where(html[class~="cam"]) .cam-bell-layer {
+    overflow: hidden;
+    border: 1px solid rgb(var(--v2-border));
+    border-radius: 16px;
+    box-shadow: 0 18px 48px -12px rgb(15 23 42 / 0.28), 0 2px 6px rgb(15 23 42 / 0.08);
+  }
+  :where(html[class~="cam"]) .cam-bell-head { border-bottom: 1px solid rgb(var(--v2-border)); }
+  :where(html[class~="cam"]) .cam-bell-sheet { background-color: rgb(var(--v2-surface)); }
+}

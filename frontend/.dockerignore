@@ -1,0 +1,10 @@
+# The Dockerfile does `COPY . .`: keeps local artefacts and secrets out of the build context.
+node_modules
+.nuxt
+.output
+.data
+.git
+.env
+.env.*
+coverage
+**/.DS_Store

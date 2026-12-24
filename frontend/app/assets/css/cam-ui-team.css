@@ -1,0 +1,22 @@
+/* Cam roles, team and integrations (team, integrations). Only under `html.cam`;
+ * transform / opacity only, never the blur. Role cards and list rows move on the firm spring (lists, no overshoot);
+ * a saved check pops on the lively spring (a tiny reward); a new key or invitation lands with the shared success echo
+ * (`camAnnounce`).
+ * Reduced motion: no movement, the states stay. */
+html.cam .cam-role-card {
+  transition: transform var(--cam-dur-spring) var(--cam-ease-spring-firm), border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+html.cam .cam-role-card:active { transform: scale(0.985); }
+html.cam .cam-role-card[aria-current="true"] { transform: translateY(-2px); }
+html.cam .cam-role-saved { animation: cam-role-saved-in var(--cam-dur-spring-lively) var(--cam-ease-spring-lively) backwards; }
+@keyframes cam-role-saved-in {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.cam .cam-role-card { transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+  html.cam .cam-role-card:active,
+  html.cam .cam-role-card[aria-current="true"] { transform: none; }
+  html.cam .cam-role-saved { animation: none; }
+}

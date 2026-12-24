@@ -1,0 +1,84 @@
+/* Cam motion details. The moving parts are played from `utils/camMotion.ts`
+ * (Web Animations, "from" frames over the finished DOM); this file holds their layers and the CSS-only details.
+ * Transform / opacity only; reduced motion keeps colour and short fades, nothing travels. */
+
+/* The success echo: a wash and one ring over the element, on its own layer (camEcho). */
+.cam-echo {
+  position: absolute; z-index: 45; pointer-events: none;
+  background-color: rgb(var(--v2-done-surface) / 0.55);
+}
+.cam-echo[data-tone="brand"] { background-color: rgb(var(--v2-brand-soft) / 0.6); }
+.cam-echo-ring {
+  position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: 0 0 0 2px rgb(var(--v2-done-text) / 0.45);
+}
+.cam-echo[data-tone="brand"] .cam-echo-ring { box-shadow: 0 0 0 2px rgb(var(--v2-brand) / 0.45); }
+
+/* The echo reaching the light field (CamFieldRings + camFieldEcho): one ring leaves the brand mark, the centre of the
+ * field's still rings (cam.css `--cam-field-rings`), once after a success. It lies under the header, the rail and the
+ * sheet, so it is only seen in the field's gutters: the shell is its own stacking context and the ring's layer sits
+ * at -1, above the field's background and under everything in flow (a banner's text too). Nothing in the shell is
+ * above 45, every teleported layer is 50 or more, so the context changes no other order. Nothing without Cam, on
+ * paper, or under reduced motion. */
+.cam-field-rings { display: none; }
+@media screen {
+  html.cam .cam-field-rings { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  html.cam .cam-field--rings { isolation: isolate; }
+  html.cam .cam-field-echo {
+    position: absolute;
+    inset-inline-start: calc(var(--cam-ring-x) - 22px);
+    top: calc(var(--cam-ring-y) - 22px);
+    width: 44px; height: 44px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px rgb(var(--v2-brand-text));
+    opacity: 0;
+  }
+}
+
+/* Phone tab bar: the current tab's pill is its own element so it can glide between tabs (CamGlide). */
+html.cam .cam-tab { position: relative; }
+html.cam .cam-tab > :not(.cam-tab-pill) { position: relative; }
+html.cam .cam-tab-pill {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: var(--cam-sheet);
+  box-shadow: 0 0 0 1px rgb(var(--v2-border));
+}
+/* The "+" goes down at once and comes back on the lively spring. */
+html.cam .cam-tab-quick:active .cam-tab-plus { transition-duration: 0s; }
+
+/* A tab icon gives a small nod when its tab is chosen. */
+@keyframes cam-tab-nod { 40% { transform: translateY(-2px) scale(1.08); } }
+html.cam .cam-tab[aria-current="page"] .cam-tab-icon { animation: cam-tab-nod 320ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.cam .cam-tab[aria-current="page"] .cam-tab-icon { animation: none; }
+}
+
+/* The phone action sheet ("+", row actions) speaks the panel's language: in on the spring, out quickly. */
+html.cam .sheet-enter-active .sheet-panel { transition: transform var(--cam-dur-spring) var(--cam-ease-spring), opacity var(--dur-fast) var(--ease-out); }
+html.cam .sheet-leave-active .sheet-panel { transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in); }
+
+/* The wide-screen "⋯" menu grows out of its button on the spring (the origin is the button's centre) and leaves in
+ * 100 ms. Reduced motion (tailwind.css): a fade in place. */
+html.cam .action-menu-enter-active .action-menu-panel { transition: transform var(--cam-dur-spring) var(--cam-ease-spring), opacity var(--dur-fast) var(--ease-out); }
+html.cam .action-menu-enter-from .action-menu-panel { transform: scale(0.82); }
+
+/* A finished line's tick draws once when the line arrives (catalog 6: a ticked task folds where it stands). */
+@keyframes cam-tick-draw { from { stroke-dashoffset: 1; } }
+html.cam .cam-tick path { stroke-dasharray: 1; animation: cam-tick-draw 240ms var(--ease-out) 80ms backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.cam .cam-tick path { animation: none; }
+}
+
+/* A segmented filter's chosen option is a thumb of its own (CamGlide), so it glides to the next choice on the firm
+ * spring instead of jumping (the iOS segmented control). Reduced motion: CamGlide fades it in place. */
+html.cam .cam-segment--glide { position: relative; isolation: isolate; }
+html.cam .cam-segment--glide[aria-pressed="true"] { background-color: transparent; box-shadow: none; }
+html.cam .cam-segment-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: rgb(var(--v2-surface));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(var(--v2-border));
+}

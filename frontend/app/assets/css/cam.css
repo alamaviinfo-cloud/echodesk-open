@@ -1,0 +1,1133 @@
+/* Cam, the liquid-glass design language. Everything here waits for `html.cam`, which every page has
+ * except `?embed=1` (plugins/cam.client.ts): an embedded form is the only page this file does not change.
+ *
+ * Content stays flat and opaque; glass is only for floating navigation and transient layers (.cam-glass).
+ * Cam maps onto the v2 role variables, so v2 screens take the new look as they are. Accent-derived colours come
+ * from the tenant brand as `--cam-light-*` / `--cam-dark-*` triplets set inline (utils/camPalette.ts); the
+ * fallbacks below are the default brand's (#4F46E5). Every variable the light block sets, the dark block sets
+ * again: both selectors weigh as much as `:root.dark`, and this file loads after appearance.css. */
+
+:root.cam {
+    color-scheme: light;
+    --cam-font: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* v2 roles */
+    --v2-canvas: var(--cam-light-canvas, 238 240 248);
+    --v2-surface: var(--cam-light-sheet, 255 255 255);
+    --v2-subtle: var(--cam-light-subtle, 239 241 249);
+    --v2-text-strong: var(--cam-light-text-strong, 27 29 49);
+    --v2-text: var(--cam-light-text, 79 83 104);
+    --v2-text-muted: var(--cam-light-text-muted, 102 105 124);
+    --v2-border: var(--cam-light-border, 218 220 233);
+    --v2-border-strong: var(--cam-light-border-strong, 131 135 157);
+    --v2-brand-text: var(--cam-light-brand-text, 65 58 193);
+    --v2-brand-soft: var(--cam-light-brand-soft, 230 234 255);
+    --v2-brand-status-text: var(--v2-brand-text);
+    --v2-brand-status-surface: var(--v2-brand-soft);
+    /* Five Cam states over the seven v2 families: always word + shape, never colour alone. */
+    --v2-done-text: 34 116 74;
+    --v2-done-surface: 230 242 234;
+    --v2-done-border: 171 204 186;
+    --v2-waiting-text: 150 89 10;
+    --v2-waiting-surface: 251 240 221;
+    --v2-waiting-border: 221 195 158;
+    --v2-problem-text: 179 38 30;
+    --v2-problem-surface: 251 233 231;
+    --v2-problem-border: 229 175 171;
+    --v2-active-text: 45 95 154;
+    --v2-active-surface: 231 238 248;
+    --v2-active-border: 175 195 220;
+    --v2-draft-text: 95 102 100;
+    --v2-draft-surface: 238 240 239;
+    --v2-draft-border: 195 199 197;
+    --v2-closed-text: 95 102 100;
+    --v2-closed-surface: 243 245 244;
+    --v2-closed-border: 195 199 197;
+
+    /* The semantic set under the older screens, so the page and its cards sit on the same field. */
+    --theme-app-bg: var(--v2-canvas);
+    --theme-surface: var(--v2-surface);
+    --surface-raised: var(--cam-light-raised, 255 255 255);
+    --surface-muted: var(--v2-subtle);
+    --surface-hover: var(--cam-light-hover, 241 243 255);
+    --skeleton: var(--cam-light-skeleton, 223 226 239);
+    --theme-text-main: var(--v2-text-strong);
+    --theme-text-muted: var(--v2-text-muted);
+    --theme-primary-text: var(--v2-brand-text);
+    --success-text: var(--v2-done-text);
+    --success-surface: var(--v2-done-surface);
+    --success-border: var(--v2-done-border);
+    --warning-text: var(--v2-waiting-text);
+    --warning-surface: var(--v2-waiting-surface);
+    --warning-border: var(--v2-waiting-border);
+    --danger-text: var(--v2-problem-text);
+    --danger-surface: var(--v2-problem-surface);
+    --danger-border: var(--v2-problem-border);
+    --info-text: var(--v2-active-text);
+    --info-surface: var(--v2-active-surface);
+    --info-border: var(--v2-active-border);
+
+    /* Type (theme/tokensV2.ts reads these with the v2 sizes as fallback) */
+    --v2-type-caption: 12px;    --v2-leading-caption: 16px;
+    --v2-type-body-sm: 13px;    --v2-leading-body-sm: 20px;
+    --v2-type-body: 15px;       --v2-leading-body: 22px;
+    --v2-type-title-sm: 18px;   --v2-leading-title-sm: 26px;
+    --v2-type-title: 22px;      --v2-leading-title: 28px;
+    --v2-type-display: 30px;    --v2-leading-display: 36px;
+    --cam-tracking-title: -0.018em;
+
+    /* Radius and shadow */
+    --v2-radius-sm: 8px;
+    --v2-radius-md: 12px;
+    --v2-radius-lg: 20px;
+    --cam-radius-layer: 28px;
+    --cam-radius-sheet: 32px;
+    --v2-shadow-raised: 0 1px 2px 0 rgb(10 20 20 / 0.04);
+    --v2-shadow-overlay: 0 1px 1px rgb(10 20 20 / 0.05), 0 10px 28px -6px rgb(10 25 25 / 0.18), 0 28px 60px -18px rgb(10 25 25 / 0.22);
+
+    /* Motion: a damped spring (ζ≈0.72, 3.8 % overshoot) for layers, a livelier one (ζ≈0.55) for tiny rewards only. */
+    --dur-fast: 150ms;
+    --dur-base: 220ms;
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --cam-dur-spring: 420ms;
+    --cam-dur-spring-lively: 620ms;
+    --cam-ease-spring: linear(0, 0.016, 0.058, 0.12, 0.193, 0.274, 0.358, 0.442, 0.523, 0.6, 0.671, 0.735, 0.792, 0.842, 0.885, 0.921, 0.951, 0.976, 0.995, 1.01, 1.022, 1.029, 1.035, 1.037, 1.038, 1.038, 1.037, 1.034, 1.032, 1.028, 1.025, 1.022, 1.019, 1.016, 1.013, 1.011, 1.008, 1.006, 1.005, 1.003, 1);
+    --cam-ease-spring-lively: linear(0, 0.037, 0.13, 0.259, 0.404, 0.552, 0.691, 0.814, 0.917, 0.997, 1.057, 1.096, 1.118, 1.126, 1.123, 1.112, 1.097, 1.079, 1.06, 1.042, 1.026, 1.013, 1.002, 0.994, 0.989, 0.985, 0.984, 0.984, 0.985, 0.987, 0.99, 0.992, 0.994, 0.996, 0.998, 1, 1.001, 1.001, 1.002, 1.002, 1);
+    /* An overshoot-free spring (ζ≈0.9) for frequent moves and money screens: highlight box, list FLIP, amounts. */
+    --cam-ease-spring-firm: linear(0, 0.019, 0.068, 0.136, 0.213, 0.295, 0.377, 0.456, 0.53, 0.597, 0.659, 0.713, 0.761, 0.802, 0.838, 0.868, 0.894, 0.915, 0.933, 0.948, 0.96, 0.969, 0.977, 0.983, 0.988, 0.992, 0.995, 0.997, 0.998, 1, 1);
+    --dur-micro: 100ms;   /* tooltip, menu closing, colour */
+    --dur-exit: 160ms;    /* a layer closing (with --ease-in): ~40 % of its entrance */
+
+    --dur-echo: 900ms;    /* the echo ring of a success moment */
+
+    --cam-depth-blur: 6px;
+
+    /* Light field (the calm water under the sheet), sheet and scrim */
+    --cam-field: rgb(var(--v2-canvas));
+    --cam-field-light-1: color-mix(in oklch, rgb(var(--theme-primary-600)) 20%, transparent);
+    --cam-field-light-2: color-mix(in oklch, rgb(var(--theme-primary-600)) 9%, transparent);
+    --cam-field-ring: color-mix(in oklch, rgb(var(--theme-primary-600)) 34%, transparent);
+    --cam-sheet: rgb(var(--v2-surface));
+
+    --cam-scrim: rgb(16 24 24 / 0.22);
+    --cam-focus: color-mix(in oklch, rgb(var(--theme-primary-600)) 85%, #000);
+
+    /* Form fields: a softly filled box on a quiet line, the surface with the
+     * focus ring while typing. Built from the v2 roles, so the dark theme and "more contrast" (border → strong) follow. */
+    --cam-field-bg: color-mix(in srgb, rgb(var(--v2-subtle)) 60%, rgb(var(--v2-surface)));
+    --cam-field-bg-focus: rgb(var(--v2-surface));
+    --cam-field-border: rgb(var(--v2-border));
+    --cam-field-border-hover: color-mix(in oklch, rgb(var(--v2-border-strong)) 55%, rgb(var(--v2-border)));
+    --cam-field-height: 44px;
+    --cam-field-radius: 14px;
+    --cam-field-radius-sm: 12px;
+    --cam-field-radius-area: 16px;
+
+    /* Glass (measured on the glass bench). Plain .50 only over the light field or without text;
+     * every glass that carries text over content (open rail, tab bar, palette, toast, strip) is dense .74, which
+     * stays AA on the worst moving background in both themes. Wide blur and saturation are "free" visibility:
+     * they barely move contrast and turn the text behind into a smudge. Never animate the blur. */
+    --cam-glass-bg: rgb(255 255 255 / 0.5);
+    --cam-glass-bg-dense: rgb(255 255 255 / 0.74);
+    --cam-glass-blur: 22px;
+    --cam-glass-saturate: 185%;
+    --cam-glass-brightness: 1.04;
+    --cam-glass-filter: blur(var(--cam-glass-blur)) saturate(var(--cam-glass-saturate)) brightness(var(--cam-glass-brightness));
+    --cam-glass-inner: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(255 255 255 / 0.28);
+    --cam-glass-outer: 0 0 0 0.5px rgb(20 40 40 / 0.18);
+    --cam-glass-highlight: linear-gradient(180deg, rgb(255 255 255 / 0.48), rgb(255 255 255 / 0) 40%);
+    --cam-glass-shadow: 0 16px 36px -14px rgb(12 30 30 / 0.26), 0 2px 6px rgb(12 30 30 / 0.06);
+
+    /* Shell geometry (layouts/default.vue, CamRail, MobileTabBar) */
+    --cam-edge: 14px;            /* screen edge ↔ floating layer */
+    --cam-rail-narrow: 64px;
+    --cam-rail-wide: 236px;
+    --cam-tabbar-height: 66px;
+}
+
+@media screen {
+  :root.cam.dark {
+    color-scheme: dark;
+    --v2-canvas: var(--cam-dark-canvas, 16 17 18);
+    --v2-surface: var(--cam-dark-sheet, 25 26 28);
+    --v2-subtle: var(--cam-dark-subtle, 32 33 36);
+    --v2-text-strong: var(--cam-dark-text-strong, 242 242 243);
+    --v2-text: var(--cam-dark-text, 196 197 201);
+    --v2-text-muted: var(--cam-dark-text-muted, 161 161 166);
+    --v2-border: var(--cam-dark-border, 54 55 59);
+    --v2-border-strong: var(--cam-dark-border-strong, 116 117 122);
+    --v2-brand-text: var(--cam-dark-brand-text, 153 165 248);
+    --v2-brand-soft: var(--cam-dark-brand-soft, 33 36 60);
+    --v2-brand-status-text: var(--v2-brand-text);
+    --v2-brand-status-surface: var(--v2-brand-soft);
+    --v2-done-text: 111 207 151;
+    --v2-done-surface: 34 46 47;
+    --v2-done-border: 49 79 68;
+    --v2-waiting-text: 233 180 90;
+    --v2-waiting-surface: 48 43 40;
+    --v2-waiting-border: 86 71 50;
+    --v2-problem-text: 242 139 130;
+    --v2-problem-surface: 49 38 45;
+    --v2-problem-border: 89 59 62;
+    --v2-active-text: 138 180 240;
+    --v2-active-surface: 37 43 58;
+    --v2-active-border: 58 71 95;
+    --v2-draft-text: 165 174 172;
+    --v2-draft-surface: 40 42 50;
+    --v2-draft-border: 66 69 75;
+    --v2-closed-text: 165 174 172;
+    --v2-closed-surface: 28 30 41;
+    --v2-closed-border: 66 69 75;
+
+    --theme-app-bg: var(--v2-canvas);
+    --theme-surface: var(--v2-surface);
+    --surface-raised: var(--cam-dark-raised, 34 35 38);
+    --surface-muted: var(--v2-subtle);
+    --surface-hover: var(--cam-dark-hover, 43 44 48);
+    --skeleton: var(--cam-dark-skeleton, 48 49 53);
+    --theme-text-main: var(--v2-text-strong);
+    --theme-text-muted: var(--v2-text-muted);
+    --theme-primary-text: var(--v2-brand-text);
+    --success-text: var(--v2-done-text);
+    --success-surface: var(--v2-done-surface);
+    --success-border: var(--v2-done-border);
+    --warning-text: var(--v2-waiting-text);
+    --warning-surface: var(--v2-waiting-surface);
+    --warning-border: var(--v2-waiting-border);
+    --danger-text: var(--v2-problem-text);
+    --danger-surface: var(--v2-problem-surface);
+    --danger-border: var(--v2-problem-border);
+    --info-text: var(--v2-active-text);
+    --info-surface: var(--v2-active-surface);
+    --info-border: var(--v2-active-border);
+
+    --v2-shadow-raised: 0 1px 3px rgb(0 0 0 / 0.18);
+    --v2-shadow-overlay: 0 2px 5px rgb(0 0 0 / 0.16), 0 16px 36px -12px rgb(0 0 0 / 0.36);
+    --cam-field-light-1: rgb(222 228 240 / 0.085);
+    --cam-field-light-2: rgb(255 245 234 / 0.04);
+    --cam-field-ring: rgb(235 238 245 / 0.14);
+
+    --cam-scrim: rgb(0 0 0 / 0.5);
+    --cam-focus: color-mix(in oklch, rgb(var(--theme-primary-600)) 55%, #fff);
+    /* Form fields: the same recipe on the dark v2 roles above; sizes unchanged. */
+    --cam-field-bg: color-mix(in srgb, rgb(var(--v2-subtle)) 60%, rgb(var(--v2-surface)));
+    --cam-field-bg-focus: rgb(var(--v2-surface));
+    --cam-field-border: rgb(var(--v2-border));
+    --cam-field-border-hover: color-mix(in oklch, rgb(var(--v2-border-strong)) 55%, rgb(var(--v2-border)));
+    --cam-field-height: 44px;
+    --cam-field-radius: 14px;
+    --cam-field-radius-sm: 12px;
+    --cam-field-radius-area: 16px;
+    --cam-glass-bg: rgb(38 39 42 / 0.62);
+    --cam-glass-bg-dense: rgb(27 28 30 / 0.74);
+    --cam-glass-saturate: 120%;
+    --cam-glass-brightness: 1;
+    --cam-glass-inner: inset 0 1px 0 rgb(255 255 255 / 0.17), inset 0 0 0 1px rgb(255 255 255 / 0.075), inset 0 -1px 0 rgb(0 0 0 / 0.16);
+    --cam-glass-outer: 0 0 0 0.5px rgb(0 0 0 / 0.32);
+    --cam-glass-highlight: linear-gradient(155deg, rgb(255 255 255 / 0.055), transparent 38%);
+    --cam-glass-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.14);
+  }
+}
+
+/* Phones: lighter glass, the body size of a form field (no zoom on focus). */
+@media (max-width: 767px) {
+  :root.cam { --cam-glass-blur: 14px; --cam-glass-saturate: 170%; --cam-edge: 10px; --v2-type-body: 16px; --v2-leading-body: 24px; }
+}
+
+/* Opaque glass: the in-app "Reduce transparency" (useTransparency), the OS setting (Chrome only) and more contrast. */
+:root.cam.reduce-transparency, :root.cam.dark.reduce-transparency {
+    --cam-glass-bg: rgb(var(--v2-surface));
+    --cam-glass-bg-dense: rgb(var(--v2-surface));
+    --cam-glass-filter: none;
+    --cam-glass-highlight: none;
+    --cam-glass-inner: inset 0 0 0 1px rgb(var(--v2-border-strong));
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root.cam, :root.cam.dark {
+    --cam-glass-bg: rgb(var(--v2-surface));
+    --cam-glass-bg-dense: rgb(var(--v2-surface));
+    --cam-glass-filter: none;
+    --cam-glass-highlight: none;
+    --cam-glass-inner: inset 0 0 0 1px rgb(var(--v2-border-strong));
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root.cam, :root.cam.dark {
+    --cam-glass-bg: rgb(var(--v2-surface));
+    --cam-glass-bg-dense: rgb(var(--v2-surface));
+    --cam-glass-filter: none;
+    --cam-glass-highlight: none;
+    --cam-glass-inner: inset 0 0 0 1px rgb(var(--v2-border-strong));
+  }
+}
+@media (prefers-contrast: more) {
+  :root.cam, :root.cam.dark {
+    --cam-glass-bg: rgb(var(--v2-surface));
+    --cam-glass-bg-dense: rgb(var(--v2-surface));
+    --cam-glass-filter: none;
+    --cam-glass-highlight: none;
+    --cam-glass-inner: inset 0 0 0 1.5px rgb(var(--v2-text-strong));
+    --v2-text: var(--v2-text-strong);
+    --v2-text-muted: var(--v2-text-strong);
+    --v2-border: var(--v2-border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.cam {
+    --cam-dur-spring: 1ms; --cam-dur-spring-lively: 1ms;--cam-depth-blur: 0px;
+    --dur-exit: 1ms;--dur-echo: 1ms;
+  }
+}
+/* Browsers without linear() would run the springs linearly; `var()` always passes an @supports test, so the
+ * fallback is chosen here, on the value itself (Josh Comeau). */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root.cam {
+    --cam-ease-spring: cubic-bezier(0.25, 1.1, 0.4, 1);
+    --cam-ease-spring-lively: cubic-bezier(0.3, 1.35, 0.45, 1);
+    --cam-ease-spring-firm: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* Onest (OFL, self-hosted). The @font-face rules load a file only when text uses the family, so no font request
+ * happens while Cam is off. Inputs and buttons inherit (Tailwind preflight). */
+html.cam, html.cam body, html.cam .font-sans { font-family: var(--cam-font); }
+:where(html.cam .text-v2-title, html.cam .text-v2-display) { letter-spacing: var(--cam-tracking-title); }
+
+/* ---------- Glass primitive (UiGlass, or these classes on a floating element) ---------- */
+.cam-glass {
+    position: relative;
+    isolation: isolate;
+    background: var(--cam-glass-bg);
+    -webkit-backdrop-filter: var(--cam-glass-filter);
+    backdrop-filter: var(--cam-glass-filter);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+}
+/* An element that is already positioned keeps it (a non-teleported UiDropdown menu is `absolute`). */
+html.cam .cam-glass.absolute { position: absolute; }
+html.cam .cam-glass.fixed { position: fixed; }
+html.cam .cam-glass.sticky { position: sticky; }
+/* Light comes from above. */
+.cam-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--cam-glass-highlight);
+    pointer-events: none;
+    z-index: -1;
+}
+/* Text sits on it (palette, toast): denser glass keeps it readable whatever passes underneath. */
+.cam-glass--dense { background: var(--cam-glass-bg-dense); }
+
+/* The light field under the sheet: soft brand light from two corners. */
+.cam-field {
+    background:
+        radial-gradient(60vmax 50vmax at 0% 0%, var(--cam-field-light-1), transparent 70%),
+        radial-gradient(50vmax 40vmax at 100% 100%, var(--cam-field-light-2), transparent 70%),
+        var(--cam-field);
+}
+
+/* The field's echo rings (`.cam-field--rings`): eleven still
+ * rings round the brand mark (the rail's on wide screens, the top-left corner on phones), each 1.52 × the last and
+ * fainter, as one background layer: nothing is animated, nothing sits over the sheet, and the page header's piece of
+ * field (`.cam-page-header--field`) continues them. The one ring that moves is `CamFieldRings` (cam-ui-motion.css).
+ * More contrast asked for: no rings. Print: `.cam-field` has no background at all. */
+:root.cam {
+    --cam-ring-x: calc(var(--cam-edge) + 32px); /* rail edge + padding 10 + brand inset 7 + half the 30 px mark */
+    --cam-ring-y: calc(var(--cam-edge) + 36px);
+    --cam-ring-at: var(--cam-ring-x) var(--cam-ring-y);
+    --cam-field-rings: radial-gradient(circle at var(--cam-ring-at),
+        transparent 20.9px, var(--cam-field-ring) 21.4px 22.6px, transparent 23.1px,
+        transparent 32.3px, color-mix(in srgb, var(--cam-field-ring) 92%, transparent) 32.8px 34.1px, transparent 34.6px,
+        transparent 49.7px, color-mix(in srgb, var(--cam-field-ring) 83%, transparent) 50.2px 51.5px, transparent 52px,
+        transparent 76.3px, color-mix(in srgb, var(--cam-field-ring) 75%, transparent) 76.8px 77.8px, transparent 78.3px,
+        transparent 116.4px, color-mix(in srgb, var(--cam-field-ring) 66%, transparent) 116.9px 117.9px, transparent 118.4px,
+        transparent 177.5px, color-mix(in srgb, var(--cam-field-ring) 57%, transparent) 178px 179px, transparent 179.5px,
+        transparent 270.3px, color-mix(in srgb, var(--cam-field-ring) 49%, transparent) 270.8px 271.8px, transparent 272.3px,
+        transparent 411.4px, color-mix(in srgb, var(--cam-field-ring) 40%, transparent) 411.9px 412.9px, transparent 413.4px,
+        transparent 625.9px, color-mix(in srgb, var(--cam-field-ring) 32%, transparent) 626.4px 627.4px, transparent 627.9px,
+        transparent 951.8px, color-mix(in srgb, var(--cam-field-ring) 24%, transparent) 952.3px 953.3px, transparent 953.8px,
+        transparent 1447.3px, color-mix(in srgb, var(--cam-field-ring) 15%, transparent) 1447.8px 1448.8px, transparent 1449.3px);
+}
+:root.cam[dir="rtl"] { --cam-ring-at: calc(100% - var(--cam-ring-x)) var(--cam-ring-y); }
+@media (max-width: 1023px) {
+  :root.cam { --cam-ring-x: 34px; --cam-ring-y: 34px; }
+}
+@media (prefers-contrast: more) {
+  :root.cam { --cam-field-rings: none; }
+}
+@media screen {
+  html.cam .cam-field--rings {
+    background:
+        var(--cam-field-rings),
+        radial-gradient(60vmax 50vmax at 0% 0%, var(--cam-field-light-1), transparent 70%),
+        radial-gradient(50vmax 40vmax at 100% 100%, var(--cam-field-light-2), transparent 70%),
+        var(--cam-field);
+  }
+}
+@media screen and (min-width: 1024px) {
+  html.cam .cam-field--rings .cam-page-header--field::before {
+    background:
+        var(--cam-field-rings),
+        radial-gradient(60vmax 50vmax at 0% 0%, var(--cam-field-light-1), transparent 70%),
+        radial-gradient(50vmax 40vmax at 100% 100%, var(--cam-field-light-2), transparent 70%),
+        var(--cam-field);
+    background-attachment: fixed;
+  }
+}
+
+/* ---------- Older screens on the Cam sheet ----------
+ * The shadcn HSL tokens (`bg-card`, `border-border`, `ring-ring`, inputs) and the legacy palette bridge
+ * (theme/legacyPalette.ts: `bg-white`, `bg-slate-50`, `text-slate-500`, `border-slate-200`, … read `--dk-*`) take
+ * the Cam roles, so an old page's cards are the sheet in both themes instead of the old navy. Screen only: print
+ * and `.theme-paper` keep their colours. The HSL triplets come from utils/camPalette.ts (`--cam-*-<role>-hsl`);
+ * the fallbacks are the default brand's. Light sets only the neutral purposes; the hues stay Tailwind's. */
+@media screen {
+  :root.cam {
+    --background: var(--cam-light-sheet-hsl, 0 0% 100%);
+    --foreground: var(--cam-light-text-strong-hsl, 234.5 28.9% 14.9%);
+    --card: var(--cam-light-raised-hsl, 0 0% 100%);
+    --card-foreground: var(--foreground);
+    --secondary: var(--cam-light-subtle-hsl, 228 45.5% 95.7%);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: var(--cam-light-text-muted-hsl, 231.8 9.7% 44.3%);
+    --accent: var(--cam-light-hover-hsl, 231.4 100% 97.3%);
+    --accent-foreground: var(--foreground);
+    --border: var(--cam-light-border-hsl, 232 25.4% 88.4%);
+    --input: var(--cam-light-border-strong-hsl, 230.8 11.7% 56.5%);
+    --ring: var(--cam-light-brand-text-hsl, 243.1 53.8% 49.2%);
+    --dk-surface: var(--v2-surface);
+    --dk-app-bg: var(--v2-subtle);
+    --dk-muted: var(--v2-subtle);
+    --dk-text: var(--v2-text-strong);
+    --dk-text-muted: var(--v2-text-muted);
+    --dk-border: var(--v2-border);
+    /* Fields and switch tracks of older screens (bg-field, bg-control-track) on the sheet, not slate/navy. */
+    --field: var(--v2-surface);
+    --control-track: var(--v2-border-strong);
+  }
+  :root.cam.dark {
+    --background: var(--cam-dark-sheet-hsl, 220 5.7% 10.4%);
+    --foreground: var(--cam-dark-text-strong-hsl, 240 4% 95.1%);
+    --card: var(--cam-dark-raised-hsl, 225 5.6% 14.1%);
+    --card-foreground: var(--foreground);
+    --secondary: var(--cam-dark-subtle-hsl, 225 5.9% 13.3%);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: var(--cam-dark-text-muted-hsl, 240 2.7% 64.1%);
+    --accent: var(--cam-dark-hover-hsl, 228 5.5% 17.8%);
+    --accent-foreground: var(--foreground);
+    --border: var(--cam-dark-border-hsl, 228 4.4% 22.2%);
+    --input: var(--cam-dark-border-strong-hsl, 230 2.5% 46.7%);
+    --ring: var(--cam-dark-brand-text-hsl, 232.4 87.2% 78.6%);
+    --dk-surface: var(--v2-surface);
+    --dk-app-bg: var(--v2-subtle);
+    --dk-muted: var(--v2-subtle);
+    --dk-hover: var(--surface-hover);
+    --dk-strong: var(--v2-border-strong);
+    --dk-text: var(--v2-text-strong);
+    --dk-text-muted: var(--v2-text-muted);
+    --dk-text-faint: var(--v2-border-strong);
+    --dk-border: var(--v2-border);
+    --dk-input: var(--v2-border-strong);
+    --field: var(--v2-surface);
+    --control-track: var(--v2-border-strong);
+  }
+}
+/* An old card on the sheet: Cam's radius, flat (a hairline, no shadow); focus rings are untouched. */
+html.cam .rounded-2xl.border:is(.bg-card, .bg-white) {
+    border-radius: var(--v2-radius-lg);
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+}
+
+/* ---------- Shell (layouts/default.vue): the light field, the top bar on it, the opaque sheet ---------- */
+html.cam .cam-header {
+    background: transparent;
+    border-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+html.cam .cam-sheet {
+    background: var(--cam-sheet);
+    box-shadow: 0 0 0 1px rgb(var(--v2-border));
+}
+@media (min-width: 1024px) {
+  html.cam .cam-column { padding-block: 0 var(--cam-edge); padding-inline: 0 var(--cam-edge); }
+  html.cam .cam-column--rail { margin-inline-start: calc(var(--cam-edge) * 2 + var(--cam-rail-narrow)); }
+  /* "Keep the menu open" (useCamRailPin): the rail stays open and the sheet moves aside for it. */
+  html.cam.cam-rail-pinned .cam-column--rail { margin-inline-start: calc(var(--cam-edge) * 2 + var(--cam-rail-wide)); }
+  html.cam .cam-sheet { border-radius: var(--cam-radius-sheet); }
+}
+/* The page header on the light field (a PageHeader at the very
+ * top of the sheet (`usePageHeaderOnField`) paints the field behind itself, from the sheet's top edge down to its
+ * own bottom, with the sheet's two rounded corners cut out below, so the sheet seems to start under the title. The
+ * field is painted with `background-attachment: fixed`, the same layers as `.cam-field` (whose box is the viewport),
+ * so the two meet without a seam and the header scrolls away with the page. The sheet drops its hairline then: it
+ * would draw a box around the title. Desktop only; phones keep the title on the sheet. */
+@media (min-width: 1024px) {
+  html.cam .cam-page-header--field { position: relative; z-index: 0; padding-block: 8px 32px; margin-bottom: 36px; }
+  html.cam .cam-page-header--field::before {
+    --cam-sheet-pad: 32px; /* <main> lg:p-8 */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset-block: calc(-1 * var(--cam-sheet-pad)) calc(-1 * var(--cam-radius-sheet));
+    /* To the sheet's edges, also from a narrow column (`usePageHeaderOnField` → `fieldReach`). */
+    left: calc(-1 * var(--cam-field-left, var(--cam-sheet-pad)));
+    right: calc(-1 * var(--cam-field-right, var(--cam-sheet-pad)));
+    background:
+        radial-gradient(60vmax 50vmax at 0% 0%, var(--cam-field-light-1), transparent 70%),
+        radial-gradient(50vmax 40vmax at 100% 100%, var(--cam-field-light-2), transparent 70%),
+        var(--cam-field);
+    background-attachment: fixed;
+    -webkit-mask:
+        linear-gradient(#000 0 0) top / 100% calc(100% - var(--cam-radius-sheet)) no-repeat,
+        radial-gradient(circle at 100% 100%, transparent calc(var(--cam-radius-sheet) - 0.5px), #000 var(--cam-radius-sheet)) bottom left / var(--cam-radius-sheet) var(--cam-radius-sheet) no-repeat,
+        radial-gradient(circle at 0 100%, transparent calc(var(--cam-radius-sheet) - 0.5px), #000 var(--cam-radius-sheet)) bottom right / var(--cam-radius-sheet) var(--cam-radius-sheet) no-repeat;
+    mask:
+        linear-gradient(#000 0 0) top / 100% calc(100% - var(--cam-radius-sheet)) no-repeat,
+        radial-gradient(circle at 100% 100%, transparent calc(var(--cam-radius-sheet) - 0.5px), #000 var(--cam-radius-sheet)) bottom left / var(--cam-radius-sheet) var(--cam-radius-sheet) no-repeat,
+        radial-gradient(circle at 0 100%, transparent calc(var(--cam-radius-sheet) - 0.5px), #000 var(--cam-radius-sheet)) bottom right / var(--cam-radius-sheet) var(--cam-radius-sheet) no-repeat;
+  }
+  /* No icon tile: on the field the title stands alone. */
+  html.cam .cam-page-header--field .cam-page-icon { display: none; }
+  html.cam .cam-sheet:has(.cam-page-header--field) { box-shadow: none; }
+}
+/* The large title (iOS): while the page header that opens the sheet shows its title, the top bar
+ * leaves its own copy out (it would repeat the words right above them; screen readers still read it). Once that
+ * title has scrolled away under the bar (`usePageTitleAway` → `.cam-page-header--away`), the bar's title rises into
+ * place: opacity on the fast curve, 6 px on the spring. At every width: the phone's app bar too. Reduced motion:
+ * a plain swap. */
+html.cam .cam-crumbs > li[aria-current],
+html.cam .cam-crumbs > li:nth-last-child(2)[aria-hidden="true"] {
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--cam-dur-spring) var(--cam-ease-spring);
+}
+html.cam .cam-column:has(.cam-page-header--field:not(.cam-page-header--away)) .cam-crumbs > li[aria-current],
+html.cam .cam-column:has(.cam-page-header--field:not(.cam-page-header--away)) .cam-crumbs > li:nth-last-child(2)[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.cam .cam-crumbs > li[aria-current],
+  html.cam .cam-crumbs > li:nth-last-child(2)[aria-hidden="true"] { transition: none; transform: none !important; }
+}
+/* Phones and tablets: the sheet runs edge to edge under the top bar; the page scrolls under the floating tab bar. */
+@media (max-width: 1023px) {
+  html.cam .cam-sheet { border-radius: 26px 26px 0 0; }
+  html.cam.has-tabbar .cam-sheet {
+    padding-bottom: calc(var(--cam-tabbar-height) + var(--cam-edge) * 2 + env(safe-area-inset-bottom, 0px));
+  }
+  html.cam.has-tabbar .toast-region {
+    bottom: calc(var(--cam-tabbar-height) + var(--cam-edge) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- Floating rail (CamRail, desktop) ----------
+ * Always laid out wide; collapsed it is clipped to the narrow width (`clip-path`, HAREKET.md item 2: animating
+ * `width` would repaint the glass every frame). It opens on hover and on keyboard focus, as dense glass because
+ * its labels then sit over the sheet. The shadow is its own layer (clip-path would cut it) and scales along. */
+.cam-rail {
+    position: fixed;
+    z-index: 30;
+    inset-block: var(--cam-edge);
+    inset-inline-start: var(--cam-edge);
+    width: var(--cam-rail-wide);
+    pointer-events: none;
+}
+.cam-rail-shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--cam-radius-layer);
+    box-shadow: var(--cam-glass-outer), var(--cam-glass-shadow);
+    transform-origin: left center;
+    transform: scaleX(0.2712); /* rail-narrow / rail-wide */
+    transition: transform var(--cam-dur-spring) var(--cam-ease-spring);
+}
+html.cam .cam-rail-body {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-radius: var(--cam-radius-layer);
+    box-shadow: var(--cam-glass-inner);
+    pointer-events: auto;
+    clip-path: inset(0 calc(100% - var(--cam-rail-narrow)) 0 0 round var(--cam-radius-layer));
+    transition: clip-path var(--cam-dur-spring) var(--cam-ease-spring), background-color var(--dur-fast);
+}
+/* Right to left the rail stands at the right edge: the clip, the shadow's origin and the label's slide mirror. */
+html.cam[dir="rtl"] .cam-rail-shadow { transform-origin: right center; }
+html.cam[dir="rtl"] .cam-rail-body { clip-path: inset(0 0 0 calc(100% - var(--cam-rail-narrow)) round var(--cam-radius-layer)); }
+/* Open on hover, on keyboard focus, while its "More" list is open beside it (`--held`) and while pinned (`--pinned`). */
+.cam-rail:is(:hover, :has(:focus-visible), .cam-rail--held, .cam-rail--pinned) .cam-rail-shadow { transform: none; }
+html.cam .cam-rail:is(:hover, :has(:focus-visible), .cam-rail--held, .cam-rail--pinned) .cam-rail-body {
+    clip-path: inset(0 round var(--cam-radius-layer));
+    background: var(--cam-glass-bg-dense);
+}
+.cam-rail-brand {
+    display: flex; align-items: center; gap: 10px; flex: none;
+    height: 52px; margin-bottom: 8px; padding-inline-start: 7px;
+}
+.cam-rail-logo {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; object-fit: contain;
+}
+.cam-rail-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.cam-rail-list::-webkit-scrollbar { display: none; }
+.cam-rail-group { display: flex; flex-direction: column; gap: 2px; }
+.cam-rail-item {
+    display: flex; align-items: center; gap: 8px; flex: none; width: 100%; height: 40px;
+    border-radius: 12px; text-decoration: none; white-space: nowrap;
+    color: rgb(var(--v2-text)); font-size: 14px; font-weight: 500;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.cam-rail-item:hover { background: color-mix(in oklch, rgb(var(--v2-text-strong)) 7%, transparent); color: rgb(var(--v2-text-strong)); }
+.cam-rail-item:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: -2px; }
+.cam-rail-item[aria-current="page"] { color: rgb(var(--v2-brand-text)); font-weight: 600; }
+.cam-rail-item[aria-current="page"] .cam-rail-label { color: rgb(var(--v2-text-strong)); }
+.cam-rail-icon { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 40px; }
+.cam-rail-icon > svg { position: relative; }
+/* The current section's "drop": small and opaque (no glass on glass). */
+.cam-rail-drop {
+    position: absolute; inset: 2px 4px; border-radius: 12px;
+    background: var(--cam-sheet);
+    box-shadow: 0 0 0 1px rgb(var(--v2-border)), 0 1px 3px rgb(0 0 0 / 0.08),
+        inset 0 -2px 0 color-mix(in oklch, rgb(var(--theme-primary-600)) 22%, transparent);
+}
+.cam-rail-label {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transform: translateX(-4px);
+    transition: opacity var(--dur-fast), transform var(--dur-base) var(--ease-out);
+}
+html.cam[dir="rtl"] .cam-rail-label { transform: translateX(4px); }
+.cam-rail-brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.cam-rail-footer {
+    display: flex; flex-direction: column; gap: 2px; flex: none; margin-top: 8px; padding-top: 8px;
+    border-top: 1px solid color-mix(in oklch, rgb(var(--v2-text-strong)) 10%, transparent);
+}
+html.cam .cam-rail:is(:hover, :has(:focus-visible), .cam-rail--held, .cam-rail--pinned) .cam-rail-label { opacity: 1; transform: none; transition-delay: 60ms; }
+
+.cam-rail-pin[aria-pressed="true"] { color: rgb(var(--v2-brand-text)); }
+
+/* Accordion areas (CamRailArea): the area's name, a chevron once the rail opens, its entries folded under it.
+ * The open list stays drawn while the rail is narrow (smaller icons on a faint tint), so opening it moves nothing. */
+.cam-rail-area { display: flex; flex-direction: column; gap: 2px; }
+.cam-rail-area-row { position: relative; display: flex; align-items: center; }
+.cam-rail-area-row > .cam-rail-item { flex: 1; min-width: 0; }
+.cam-rail-chevron {
+    position: absolute; inset-inline-end: 4px; display: grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 10px; color: rgb(var(--v2-text-muted));
+    transition: background-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+}
+.cam-rail-chevron:hover { background: color-mix(in oklch, rgb(var(--v2-text-strong)) 7%, transparent); color: rgb(var(--v2-text-strong)); }
+.cam-rail-chevron:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: -2px; }
+.cam-rail-chevron-icon { transition: transform var(--dur-fast) var(--ease-out); }
+.cam-rail-area[data-open="false"] .cam-rail-chevron-icon { transform: rotate(-90deg); }
+html.cam[dir="rtl"] .cam-rail-area[data-open="false"] .cam-rail-chevron-icon { transform: rotate(90deg); }
+.cam-rail-sub-list {
+    display: flex; flex-direction: column; gap: 1px; border-radius: 12px;
+    background: color-mix(in oklch, rgb(var(--v2-text-strong)) 4%, transparent);
+}
+.cam-rail-sub[data-open="true"] .cam-rail-sub-list { margin-block: 1px 4px; }
+.cam-rail-item--sub { height: 34px; font-size: 13px; color: rgb(var(--v2-text-muted)); }
+.cam-rail-item--sub .cam-rail-icon { height: 34px; }
+/* An open area's name gives its drop to the entry below it (one drop per current page). */
+.cam-rail-area[data-open="true"] > .cam-rail-area-row > .cam-rail-item[aria-current="true"] .cam-rail-drop { opacity: 0; }
+
+/* ---------- Phone tab bar (MobileTabBar under Cam): the only continuous glass on phones (~24k px²) ---------- */
+html.cam .cam-tabbar {
+    position: fixed;
+    z-index: 30;
+    inset-inline: var(--cam-edge);
+    bottom: calc(var(--cam-edge) + env(safe-area-inset-bottom, 0px));
+    height: var(--cam-tabbar-height);
+    padding-inline: 6px;
+    border-radius: calc(var(--cam-tabbar-height) / 2);
+    background: var(--cam-glass-bg-dense);
+}
+.cam-tab {
+    display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 54px; margin-block: 6px; border-radius: 22px;
+    color: rgb(var(--v2-text)); font-size: 11px; font-weight: 500; text-decoration: none;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.cam-tab:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: -2px; }
+/* The current tab's pill (`.cam-tab-pill`, cam-ui-motion.css) is opaque: no glass on glass. */
+.cam-tab[aria-current="page"] {
+    color: rgb(var(--v2-brand-text));
+    font-weight: 600;
+}
+.cam-tab-plus {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 9999px;
+    background: rgb(var(--theme-primary-600)); color: #fff;
+    box-shadow: 0 0 0 5px color-mix(in oklch, rgb(var(--theme-primary-600)) 22%, transparent),
+        0 6px 16px -4px color-mix(in oklch, rgb(var(--theme-primary-600)) 60%, transparent);
+    transition: transform var(--cam-dur-spring-lively) var(--cam-ease-spring-lively);
+}
+.cam-tab-quick:active .cam-tab-plus { transform: scale(0.9); }
+.cam-tab-quick:focus-visible { outline: none; }
+.cam-tab-quick:focus-visible .cam-tab-plus { outline: 2px solid var(--cam-focus); outline-offset: 3px; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Panel (`CamPanel` behind `UiDrawer` and `UiModal`). Glass only in the header strip
+ * (dense: it carries text); the body is the opaque sheet. From `lg` a side panel floats at the screen edge and a
+ * confirmation card rises at the bottom; below `lg` both are a bottom sheet. The finished state is the default: the
+ * motion only adds "from" frames, so nothing depends on an animation having run.
+ * ------------------------------------------------------------------------------------------------------------- */
+html.cam .cam-panel-scrim { background: var(--cam-scrim); }
+html.cam .cam-panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    inset-inline: 0;
+    bottom: 0;
+    max-height: 92dvh;
+    border-radius: var(--cam-radius-layer) var(--cam-radius-layer) 0 0;
+    color: rgb(var(--v2-text));
+    box-shadow: var(--v2-shadow-overlay);
+    transform-origin: bottom center;
+}
+html.cam .cam-panel-handle {
+    position: absolute;
+    z-index: 2;
+    top: 7px;
+    inset-inline: 0;
+    width: 40px;
+    height: 5px;
+    margin-inline: auto;
+    border-radius: 3px;
+    background: color-mix(in oklch, rgb(var(--v2-text-strong)) 25%, transparent);
+    pointer-events: none;
+}
+html.cam .cam-panel-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding-block: 20px 10px;
+    padding-inline: 20px 10px;
+    border-radius: 0;
+    box-shadow: inset 0 -1px 0 rgb(var(--v2-border));
+}
+html.cam .cam-panel-head:not(.cam-glass) { background: rgb(var(--v2-surface)); }
+html.cam .cam-panel-head :focus-visible {
+    outline: 2px solid var(--cam-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+    animation: cam-focus-settle var(--dur-fast) var(--ease-out);
+}
+@keyframes cam-focus-settle { from { outline-offset: 5px; } }
+html.cam .cam-panel-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    background: rgb(var(--v2-surface));
+}
+html.cam .cam-panel-handle + .cam-panel-body { padding-top: 18px; }
+/* The foot clears the home indicator itself; a body with a foot anywhere inside (not only as a direct child: an inline
+ * form's `display: contents` wrapper, a foot component's root) must not add the inset again. */
+html.cam .cam-panel-body:not(:has(.cam-panel-foot)) { padding-bottom: env(safe-area-inset-bottom); }
+html.cam .cam-panel-foot {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(var(--v2-border));
+    background: rgb(var(--v2-surface));
+}
+
+@media (min-width: 1024px) {
+    html.cam .cam-panel { border-radius: var(--cam-radius-layer); }
+    html.cam .cam-panel-handle { display: none; }
+    html.cam .cam-panel-handle + .cam-panel-body { padding-top: 0; }
+    html.cam .cam-panel-head { padding-block: 12px 10px; padding-inline: 22px 12px; }
+    html.cam .cam-panel-foot { padding-bottom: 12px; }
+    html.cam .cam-panel--side {
+        inset-block: var(--cam-edge);
+        inset-inline: auto var(--cam-edge);
+        width: min(var(--cam-panel-width), calc(100vw - 2 * var(--cam-edge)));
+        max-height: none;
+        transform-origin: right center;
+    }
+    html.cam .cam-panel--confirm {
+        bottom: var(--cam-edge);
+        margin-inline: auto;
+        width: min(var(--cam-panel-width), calc(100vw - 2 * var(--cam-edge)));
+        max-height: 70vh;
+    }
+}
+
+/* Motion: in on Cam's spring, out short with ease-in (about 40 % of the way in). */
+html.cam .cam-panel-enter-active .cam-panel-scrim { transition: opacity var(--dur-base) linear; }
+html.cam .cam-panel-leave-active .cam-panel-scrim { transition: opacity var(--dur-exit) var(--ease-in); }
+html.cam .cam-panel-enter-from .cam-panel-scrim,
+html.cam .cam-panel-leave-to .cam-panel-scrim { opacity: 0; }
+html.cam .cam-panel-enter-active .cam-panel { transition: transform var(--cam-dur-spring) var(--cam-ease-spring), opacity var(--dur-base) var(--ease-out); }
+html.cam .cam-panel-leave-active .cam-panel { transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in); }
+html.cam .cam-panel-enter-from .cam-panel,
+html.cam .cam-panel-leave-to .cam-panel { transform: translateY(100%); }
+@media (min-width: 1024px) {
+    html.cam .cam-panel-enter-from .cam-panel--side { opacity: 0; transform: translateX(24px) scale(0.98); }
+    html.cam .cam-panel-leave-to .cam-panel--side { opacity: 0; transform: translateX(12px) scale(0.98); }
+    html.cam[dir="rtl"] .cam-panel-enter-from .cam-panel--side,
+    html.cam [dir="rtl"] .cam-panel-enter-from .cam-panel--side { transform: translateX(-24px) scale(0.98); }
+    html.cam[dir="rtl"] .cam-panel-leave-to .cam-panel--side,
+    html.cam [dir="rtl"] .cam-panel-leave-to .cam-panel--side { transform: translateX(-12px) scale(0.98); }
+    html.cam[dir="rtl"] .cam-panel--side,
+    html.cam [dir="rtl"] .cam-panel--side { transform-origin: left center; }
+    html.cam .cam-panel-enter-from .cam-panel--confirm,
+    html.cam .cam-panel-leave-to .cam-panel--confirm { opacity: 0; transform: translateY(16px) scale(0.98); }
+    /* The paper comes into focus during the first 200 ms (a small content filter, never the glass blur). */
+    html.cam .cam-panel-enter-active .cam-panel--side .cam-panel-body { transition: filter 200ms var(--ease-out); }
+    html.cam .cam-panel-enter-from .cam-panel--side .cam-panel-body { filter: blur(var(--cam-depth-blur)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.cam .cam-panel-enter-active .cam-panel,
+    html.cam .cam-panel-leave-active .cam-panel { transition: opacity 120ms linear; }
+    html.cam .cam-panel-enter-from .cam-panel,
+    html.cam .cam-panel-leave-to .cam-panel { opacity: 0; transform: none !important; }
+    html.cam .cam-panel-enter-from .cam-panel-body { filter: none !important; }
+    html.cam .cam-panel-head :focus-visible { animation: none; }
+}
+
+/* A row whose record is open in the panel. */
+html.cam [data-panel-current="true"] { background: rgb(var(--v2-brand-soft, var(--v2-subtle))); }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Confirmation card, menus, toasts, sticky bars, boot skeleton. Every rule waits for
+ * `html.cam`; the components add these classes only while Cam is on (`useCamLayer`).
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/* Confirmation card (ConfirmHost → UiModal sm → CamPanel `glass`): dense glass, the header and body show through. */
+html.cam .cam-panel.cam-panel--glass {
+    background: var(--cam-glass-bg-dense);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+}
+html.cam .cam-panel--glass .cam-panel-head,
+html.cam .cam-panel--glass .cam-panel-body { background: transparent; }
+html.cam .cam-panel--glass .cam-panel-head { box-shadow: none; padding-bottom: 0; }
+
+/* Menus (UiDropdown): dense glass from the trigger's corner; the motion is the component's. */
+html.cam .cam-menu {
+    border-color: transparent;
+    border-radius: 14px;
+    background: var(--cam-glass-bg-dense);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+    /* Sideways shift that keeps the menu on screen (a right-aligned "⋯" near a phone's left edge; UiDropdown sets it). */
+    translate: var(--cam-menu-shift, 0px) 0;
+}
+
+/* Action sheet: a floating dense-glass sheet; on a phone it stops above the floating tab bar. */
+html.cam .cam-action-sheet {
+    margin: 0 var(--cam-edge) calc(var(--cam-edge) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--cam-radius-layer);
+    background: var(--cam-glass-bg-dense);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+    padding-bottom: 12px;
+}
+@media (max-width: 1023px) {
+  html.cam.has-tabbar:has(.cam-tabbar) .cam-action-sheet {
+    margin-bottom: calc(var(--cam-tabbar-height) + var(--cam-edge) * 2 + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The same actions as a menu beside the "⋯" on wide screens (UiActionSheet `anchor`): dense glass, no scrim. */
+html.cam .cam-action-menu {
+    border-color: transparent;
+    background: var(--cam-glass-bg-dense);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+}
+
+/* Toasts (ToastContainer): bottom centre, dense glass, up 16 px from .96 on the spring, out in
+ * 160 ms; a thin line counts down and stops while the toast is held. Reduced motion: a fade. */
+html.cam .cam-toasts {
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--cam-edge) + env(safe-area-inset-bottom, 0px));
+    width: min(420px, calc(100vw - 2 * var(--cam-edge)));
+    transform: translateX(-50%);
+}
+html.cam .cam-toast {
+    overflow: hidden;
+    border-color: transparent;
+    border-radius: 18px;
+    background: var(--cam-glass-bg-dense);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+}
+html.cam .cam-toast-action { border-radius: calc(var(--radius) - 2px); color: rgb(var(--v2-brand-text)); text-decoration: none; }
+html.cam .cam-toast-timer {
+    position: absolute;
+    inset-inline: 14px;
+    bottom: 5px;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in oklch, rgb(var(--v2-text-strong)) 22%, transparent);
+    transform-origin: left center;
+    animation: cam-toast-timer linear forwards;
+}
+html.cam[dir="rtl"] .cam-toast-timer { transform-origin: right center; }
+html.cam .cam-toast-timer--held { animation-play-state: paused; }
+@keyframes cam-toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+html.cam .cam-toast-enter-active { transition: transform var(--cam-dur-spring) var(--cam-ease-spring), opacity var(--dur-base) var(--ease-out); }
+html.cam .cam-toast-leave-active { transition: transform var(--dur-exit) var(--ease-in), opacity var(--dur-exit) var(--ease-in); }
+html.cam .cam-toast-enter-from { opacity: 0; transform: translateY(16px) scale(0.96); }
+html.cam .cam-toast-leave-to { opacity: 0; transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  html.cam .cam-toast-enter-from, html.cam .cam-toast-leave-to { transform: none; }
+  html.cam .cam-toast-timer { animation: none; display: none; }
+}
+
+/* Sticky save/action bars (FormPage, QuickFlowShell, survey and field forms): the opaque sheet instead of a
+ * continuous backdrop blur (GPU cost on mid-range Android). On a phone the sheet already pads
+ * its scroll end for the floating tab bar, so a bar pinned at the padding edge (bottom: 0) stays clear of it. */
+html.cam .cam-stickybar {
+    background: rgb(var(--v2-surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+@media (max-width: 1023px) {
+  html.cam.has-tabbar .cam-sheet .cam-stickybar { bottom: 0; padding-bottom: 12px; }
+  /* The bar's opaque backing reaches down under the floating tab bar, so no strip of the page scrolls between them
+   * (the sheet pads its scroll end by the tab bar plus two edges; the bar sits on that padding edge). */
+  html.cam.has-tabbar .cam-sheet .cam-stickybar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: calc(var(--cam-edge) + var(--cam-tabbar-height) / 2);
+    background: rgb(var(--v2-surface));
+    pointer-events: none;
+  }
+}
+
+/* Boot skeleton (layouts/default.vue → ClientOnly fallback). Server-rendered before the flag is known: it is in the
+ * page next to today's skeleton and shown instead of it only when the head script put `html.cam` on the page (and
+ * `html.dark` already applies), so neither a Cam nor a non-Cam organization sees the other shell flash. */
+.cam-boot { display: none; }
+html.cam .cam-boot { display: flex; height: 100dvh; overflow: hidden; }
+html.cam .cam-boot + * { display: none; }
+html.cam .cam-boot-rail { display: none; }
+html.cam .cam-boot-tabbar {
+    position: fixed;
+    inset-inline: var(--cam-edge);
+    bottom: calc(var(--cam-edge) + env(safe-area-inset-bottom, 0px));
+    height: var(--cam-tabbar-height);
+    border-radius: calc(var(--cam-tabbar-height) / 2);
+    background: var(--cam-glass-bg-dense);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+}
+@media (min-width: 1024px) {
+  html.cam .cam-boot-rail {
+    display: block;
+    position: fixed;
+    inset-block: var(--cam-edge);
+    inset-inline-start: var(--cam-edge);
+    width: var(--cam-rail-narrow);
+    border-radius: var(--cam-radius-layer);
+    background: var(--cam-glass-bg);
+    box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+  }
+  html.cam .cam-boot-tabbar { display: none; }
+}
+
+/* Status pages (app/error.vue → CamStatusPage). Like the boot skeleton: in the document next to Nuxt's own error page
+ * and shown instead of it only when the head script put `html.cam` on the page. */
+.cam-status { display: none; }
+html.cam .cam-status {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    min-height: 100dvh; padding: var(--cam-edge); color: rgb(var(--v2-text));
+}
+html.cam .cam-status + * { display: none; }
+.cam-status-sheet {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(440px, 100%);
+    padding: 36px 28px 26px; text-align: center; border-radius: var(--cam-radius-sheet);
+    background: var(--cam-sheet); box-shadow: 0 0 0 1px rgb(var(--v2-border)), var(--v2-shadow-overlay);
+}
+.cam-status-icon {
+    display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 4px; border-radius: 9999px;
+    background: rgb(var(--v2-brand-soft, var(--v2-subtle))); color: rgb(var(--v2-brand-text));
+}
+.cam-status-sheet[data-kind="error"] .cam-status-icon { background: rgb(var(--v2-problem-surface)); color: rgb(var(--v2-problem-text)); }
+.cam-status-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.cam-status-brand { display: flex; align-items: center; gap: 6px; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Command palette (`CamCommandPalette`). Dense glass over the
+ * scrim (it carries text over content); the selected row is the opaque "drop". From `md` it floats near the top;
+ * below it a sheet from the top, as tall as the visual viewport left by the on-screen keyboard (`--cam-palette-vh`).
+ * Logical properties only, so RTL needs no mirror. Opaque under "Reduce transparency" through the glass variables.
+ * ------------------------------------------------------------------------------------------------------------- */
+html.cam .cam-palette-root {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh var(--cam-edge) var(--cam-edge);
+}
+html.cam .cam-palette-scrim { position: absolute; inset: 0; background: var(--cam-scrim); }
+html.cam .cam-palette {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: min(70vh, 600px);
+    overflow: hidden;
+    border-radius: var(--cam-radius-layer);
+    color: rgb(var(--v2-text));
+    outline: none;
+}
+.cam-palette-input {
+    display: flex; flex: none; align-items: center; gap: 12px; height: 60px; padding-inline: 20px 16px;
+    color: rgb(var(--v2-text-muted));
+    border-bottom: 1px solid color-mix(in oklch, rgb(var(--v2-text-strong)) 10%, transparent);
+}
+.cam-palette-field {
+    flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none;
+    font-size: 18px; color: rgb(var(--v2-text-strong));
+}
+.cam-palette-field::placeholder { color: rgb(var(--v2-text-muted)); }
+.cam-palette-field::-webkit-search-cancel-button { display: none; }
+.cam-palette-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.cam-palette-group { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; color: rgb(var(--v2-text-muted)); }
+.cam-palette-row {
+    display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+    cursor: pointer; color: rgb(var(--v2-text));
+}
+/* Typing never animates the list, and the highlight jumps (a hundred-times-a-day move is still). */
+.cam-palette-row[aria-selected="true"] {
+    background: rgb(var(--v2-surface));
+    box-shadow: 0 0 0 1px rgb(var(--v2-border)), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.cam-palette-icon {
+    display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+    color: rgb(var(--v2-text-muted)); background: color-mix(in oklch, rgb(var(--v2-text-strong)) 6%, transparent);
+}
+.cam-palette-row[aria-selected="true"] .cam-palette-icon {
+    color: rgb(var(--v2-brand-text)); background: rgb(var(--v2-brand-soft));
+}
+.cam-palette-label {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 15px; font-weight: 500; color: rgb(var(--v2-text-strong));
+}
+.cam-palette-detail {
+    max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; color: rgb(var(--v2-text-muted));
+}
+.cam-palette-enter { flex: none; width: 14px; height: 14px; color: rgb(var(--v2-brand-text)); }
+.cam-palette-empty { padding: 32px 12px; text-align: center; font-size: 14px; color: rgb(var(--v2-text-muted)); }
+.cam-palette-foot {
+    display: flex; flex: none; gap: 16px; padding: 10px 20px; font-size: 12px; color: rgb(var(--v2-text-muted));
+    border-top: 1px solid color-mix(in oklch, rgb(var(--v2-text-strong)) 10%, transparent);
+}
+.cam-palette-foot span { display: inline-flex; align-items: center; gap: 3px; }
+html.cam .cam-palette-kbd {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 6px;
+    font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1; color: rgb(var(--v2-text-muted));
+    border: 1px solid rgb(var(--v2-border)); background: color-mix(in oklch, rgb(var(--v2-surface)) 70%, transparent);
+}
+html.cam .cam-palette :focus-visible { outline: 2px solid var(--cam-focus); outline-offset: -2px; }
+/* The field is the palette itself: the caret marks it, a ring would box it in. */
+html.cam .cam-palette .cam-palette-field:focus-visible { outline: none; box-shadow: none; }
+@media (max-width: 767px) {
+    html.cam .cam-palette-root { padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; }
+    html.cam .cam-palette { max-height: calc(var(--cam-palette-vh, 100dvh) - env(safe-area-inset-top) - 16px); }
+    .cam-palette-input { height: 56px; padding-inline: 16px 12px; }
+    .cam-palette-field { font-size: 16px; }
+    .cam-palette-desktop { display: none; }
+}
+/* Opened by pointer it rises from .96 in 160 ms; by ⌘K only a 100 ms fade; out in 100 ms. */
+html.cam .cam-palette-enter-active .cam-palette-scrim, html.cam .cam-palette-enter-active .cam-palette { transition: opacity 100ms var(--ease-out); }
+html.cam .cam-palette-root--pointer.cam-palette-enter-active .cam-palette {
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+html.cam .cam-palette-leave-active .cam-palette-scrim, html.cam .cam-palette-leave-active .cam-palette { transition: opacity 100ms var(--ease-in); }
+html.cam .cam-palette-enter-from .cam-palette-scrim, html.cam .cam-palette-leave-to .cam-palette-scrim,
+html.cam .cam-palette-enter-from .cam-palette, html.cam .cam-palette-leave-to .cam-palette { opacity: 0; }
+html.cam .cam-palette-root--pointer.cam-palette-enter-from .cam-palette { transform: translateY(-4px) scale(0.96); }
+@media (prefers-reduced-motion: reduce) {
+    html.cam .cam-palette-root--pointer.cam-palette-enter-from .cam-palette { transform: none; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Print. Cam is a screen language: on paper there is no field, glass, blur, rail, tab bar, toast or
+ * floating layer, and the sheet is plain paper. Cam CSS never sets `@page`.
+ * ------------------------------------------------------------------------------------------------------------- */
+@media print {
+  html.cam .cam-rail,
+  html.cam .cam-tabbar,
+  html.cam .cam-toasts,
+  html.cam .cam-boot-rail,
+  html.cam .cam-boot-tabbar,
+  html.cam .cam-palette-root { display: none !important; }
+  html.cam .cam-field { background: none; }
+  html.cam .cam-glass, html.cam .cam-menu, html.cam .cam-panel, html.cam .cam-stickybar {
+    background: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  html.cam .cam-glass::before, html.cam .cam-stickybar::after { display: none; }
+  html.cam .cam-column, html.cam .cam-column--rail { margin: 0; padding: 0; }
+  html.cam .cam-sheet { border-radius: 0; box-shadow: none; padding-bottom: 0; }
+}
+
+/* Status pictures (CamStatusRings): faint echo rings, the state's ring in the
+ * brand colour. Strokes keep their width at every size. */
+.cam-rings { display: block; color: rgb(var(--v2-brand-text)); }
+.cam-rings path, .cam-rings circle { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; }
+.cam-rings .cam-rings-echo { stroke: rgb(var(--v2-border-strong, var(--v2-border))); }
+.cam-rings .cam-rings-drop { fill: currentColor; stroke: none; }
+.cam-status-rings { width: 128px; margin-bottom: 2px; }
+@media (max-width: 767px) { .cam-status-rings { width: 104px; } }
+/* 404's way on (CamNotFoundHelp): the address, a page search, "Were you looking for"; start-aligned in the sheet. */
+.cam-notfound { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; margin-top: 6px; text-align: start; }
+.cam-notfound-address {
+    align-self: center; max-width: 100%; padding: 4px 10px; border-radius: 8px; overflow-wrap: anywhere;
+    background: rgb(var(--v2-subtle)); font-size: 13px; color: rgb(var(--v2-text));
+}
+.cam-notfound-search { position: relative; display: flex; align-items: center; }
+.cam-notfound-search > svg { position: absolute; inset-inline-start: 12px; color: rgb(var(--v2-text-muted)); pointer-events: none; }
+.cam-notfound-search input {
+    width: 100%; height: 44px; padding-inline: 36px 12px; border-radius: 12px; border: 1px solid rgb(var(--v2-border-strong));
+    background: var(--cam-sheet); color: rgb(var(--v2-text)); font-size: var(--v2-type-body);
+}
+.cam-notfound-search input:focus { outline: none; border-color: rgb(var(--v2-brand-text)); box-shadow: 0 0 0 3px rgb(var(--v2-brand-soft)); }
+.cam-notfound-maybe { padding-top: 12px; border-top: 1px solid rgb(var(--v2-border)); }
+.cam-notfound-maybe > p { font-size: 13px; color: rgb(var(--v2-text-muted)); }
+.cam-notfound-list { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.cam-notfound-list button {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; min-height: 44px;
+    padding: 8px 10px; border-radius: 10px; background: none; text-align: start; color: rgb(var(--v2-text)); font-size: var(--v2-type-body);
+}
+.cam-notfound-list button:hover, .cam-notfound-list button:focus-visible { background: rgb(var(--v2-subtle)); }
+.cam-notfound-list small { font-size: 13px; color: rgb(var(--v2-text-muted)); overflow-wrap: anywhere; }
+.cam-notfound-none { padding: 8px 10px; font-size: 13px; color: rgb(var(--v2-text-muted)); }
+
+/* Connection pill (CamConnectionPill): floats at the top of the sheet; on phones above the tab bar. */
+.cam-connection-pill {
+    position: fixed; z-index: 45; top: calc(var(--cam-edge) + env(safe-area-inset-top)); left: 50%;
+    display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(640px, calc(100vw - 2 * var(--cam-edge))); min-height: 44px;
+    padding: 8px 18px 8px 16px; border-radius: 9999px; transform: translateX(-50%);
+    font-size: var(--v2-type-body-sm, 13px); color: rgb(var(--v2-text));
+    transition: opacity 150ms var(--ease-out), transform 200ms var(--ease-out);
+}
+@starting-style { .cam-connection-pill { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
+.cam-connection-dot { flex: none; width: 8px; height: 8px; border-radius: 9999px; background: rgb(var(--v2-waiting-text, var(--v2-problem-text))); }
+.cam-connection-pill[data-state="back"] .cam-connection-dot { background: rgb(var(--v2-done-text)); }
+@media (max-width: 1023px) {
+    .cam-connection-pill {
+        top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); left: var(--cam-edge); right: var(--cam-edge); width: auto; max-width: none; transform: none; border-radius: 20px;
+    }
+    @starting-style { .cam-connection-pill { opacity: 0; transform: translateY(8px); } }
+}
+@media (prefers-reduced-motion: reduce) { .cam-connection-pill { transition: none; } }

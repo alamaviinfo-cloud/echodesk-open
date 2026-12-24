@@ -1,0 +1,120 @@
+/* Cam sign-in face: `layouts/auth.vue` and the sign-in, password and
+ * invitation pages: the light field with the echo rings and the product's words on
+ * one side, the opaque sheet with the form on the other. No glass: nothing floats here. Same mechanism as
+ * `cam-ui.css` (components layer, `:where(html[class~="cam"])`), so with Cam off no hook is rendered and nothing here
+ * applies. Logical properties only (RTL); dark comes from the remapped v2 roles. */
+
+@layer components {
+  :where(html[class~="cam"]) .cam-auth {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow: clip;
+  }
+
+  /* ---------- The product's side: lockup, words, echo rings (never a tenant: no organization is known yet) ---------- */
+  :where(html[class~="cam"]) .cam-auth-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 24px 20px 28px;
+    color: rgb(var(--v2-text-strong));
+  }
+  :where(html[class~="cam"]) .cam-auth-lockup {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgb(var(--v2-brand-text));
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 650;
+  }
+  :where(html[class~="cam"]) .cam-auth-lockup > span { color: rgb(var(--v2-text-strong)); }
+  :where(html[class~="cam"]) .cam-auth-words { position: relative; display: flex; flex-direction: column; gap: 16px; }
+  :where(html[class~="cam"]) .cam-auth-tagline {
+    max-width: 15ch;
+    font-size: 2rem;
+    line-height: 1.06;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  :where(html[class~="cam"]) .cam-auth-sub { display: none; max-width: 46ch; font-size: 14px; line-height: 22px; color: rgb(var(--v2-text-muted)); }
+
+  /* Rings around one centre; the drop sits in the middle and echoes once. */
+  :where(html[class~="cam"]) .cam-auth-rings {
+    position: absolute;
+    inset-inline-start: 84%;
+    top: 44px;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  :where(html[class~="cam"]) .cam-auth-rings svg { position: absolute; width: 2400px; height: 2400px; inset-inline-start: -1200px; top: -1200px; overflow: visible; }
+  :where(html[class~="cam"]) .cam-auth-rings circle { fill: none; stroke: var(--cam-field-ring); }
+  :where(html[class~="cam"]) .cam-auth-rings .cam-auth-echo {
+    stroke: rgb(var(--v2-brand-text));
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: cam-auth-echo 2200ms var(--ease-out) 200ms both;
+  }
+  :where(html[class~="cam"]) .cam-auth-rings .cam-auth-drop { fill: rgb(var(--v2-brand-text)); opacity: 0.9; }
+  @keyframes cam-auth-echo {
+    from { transform: scale(1); opacity: 0.7; }
+    to { transform: scale(12); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(html[class~="cam"]) .cam-auth-rings .cam-auth-echo { animation: none; }
+  }
+
+  /* ---------- The sheet: the form's opaque paper; a page's cards lie flat on it (never a card in a card) ---------- */
+  :where(html[class~="cam"]) .cam-auth-side { position: relative; z-index: 1; display: flex; flex: 1 1 auto; }
+  :where(html[class~="cam"]) .cam-auth-sheet {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 20px 20px calc(32px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    background: var(--cam-sheet);
+    box-shadow: 0 0 0 1px rgb(var(--v2-border));
+    color: rgb(var(--v2-text-strong));
+  }
+  :where(html[class~="cam"]) .cam-auth-sheet > * { width: 100%; max-width: 420px; margin-inline: auto; }
+  :where(html[class~="cam"]) .cam-auth-locale { display: flex; justify-content: flex-end; margin-block-end: 16px; }
+  :where(html[class~="cam"]) .cam-auth-sheet .cam-card { padding: 0; border-color: transparent; border-radius: 0; background: transparent; }
+  :where(html[class~="cam"]) .cam-auth-sheet .cam-card + .cam-card { margin-top: 24px; padding-top: 24px; border-top-color: rgb(var(--v2-border)); }
+
+  /* ---------- Page parts: start-aligned head, display title, state with its ring ---------- */
+  :where(html[class~="cam"]) .cam-auth-head { margin-bottom: 28px; text-align: start; }
+  :where(html[class~="cam"]) .cam-auth-title {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 650;
+    letter-spacing: -0.024em;
+    color: rgb(var(--v2-text-strong));
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  :where(html[class~="cam"]) .cam-auth-lede { margin-top: 8px; font-size: var(--v2-type-body); line-height: var(--v2-leading-body); color: rgb(var(--v2-text-muted)); }
+  :where(html[class~="cam"]) .cam-auth-state { display: flex; flex-direction: column; align-items: flex-start; text-align: start; }
+  :where(html[class~="cam"]) .cam-auth-ring { width: 40px; height: 40px; margin-bottom: 16px; }
+
+  @media (min-width: 1024px) {
+    :where(html[class~="cam"]) .cam-auth { flex-direction: row; }
+    :where(html[class~="cam"]) .cam-auth-brand { flex: 1 1 0; padding: 40px 56px; }
+    :where(html[class~="cam"]) .cam-auth-tagline { font-size: clamp(2.25rem, 4.2vw, 3.75rem); line-height: 1.04; }
+    :where(html[class~="cam"]) .cam-auth-sub { display: block; }
+    :where(html[class~="cam"]) .cam-auth-rings { inset-inline-start: 72%; top: 50%; }
+    :where(html[class~="cam"]) .cam-auth-side { flex: 0 0 clamp(440px, 40vw, 560px); padding: var(--cam-edge); }
+    :where(html[class~="cam"]) .cam-auth-sheet { padding: 28px clamp(28px, 4vw, 56px) 48px; border-radius: var(--cam-radius-sheet); }
+    :where(html[class~="cam"]) .cam-auth-locale { margin-block-end: auto; }
+    :where(html[class~="cam"]) .cam-auth-sheet > :last-child { margin-block-end: auto; }
+    :where(html[class~="cam"]) .cam-auth-title { font-size: var(--v2-type-display); line-height: var(--v2-leading-display); }
+  }
+}

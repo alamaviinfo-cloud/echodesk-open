@@ -1,0 +1,396 @@
+/* Cam page parts: page header, status rings, tabs, segmented switch, filter
+ * chips, save status, action-sheet rows, the in-cell number field and the native select's picker. Same mechanism as
+ * cam-ui.css (imported right after it into Tailwind's components layer; `:where(html[class~="cam"])` selectors, one
+ * class of weight, so a caller's utilities still win). With Cam off no hook is rendered and nothing here applies.
+ * Content stays opaque; only the select picker floats, as glass (opaque under "Reduce transparency"). */
+
+@layer components {
+  /* ---------- Page header (PageHeader): title block on the sheet, one primary action ---------- */
+  :where(html[class~="cam"]) .cam-page-header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  :where(html[class~="cam"]) .cam-page-back {
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 32px;
+    padding-inline: 2px;
+    border-radius: var(--v2-radius-sm);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: rgb(var(--v2-text));
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-page-back:hover { color: rgb(var(--v2-text-strong)); }
+  :where(html[class~="cam"]) .cam-page-back:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: 2px; }
+  :where(html[class~="cam"][dir="rtl"]) .cam-page-back-icon { transform: scaleX(-1); }
+  :where(html[class~="cam"]) .cam-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  :where(html[class~="cam"]) .cam-page-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--v2-radius-md);
+    background-color: rgb(var(--v2-brand-soft));
+    color: rgb(var(--v2-brand-text));
+  }
+  :where(html[class~="cam"]) .cam-page-title {
+    font-size: var(--v2-type-display);
+    line-height: var(--v2-leading-display);
+    font-weight: 600;
+    letter-spacing: -0.024em;
+    color: rgb(var(--v2-text-strong));
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  /* The section or the date, quiet, above the title. */
+  :where(html[class~="cam"]) .cam-page-eyebrow {
+    margin-bottom: 4px;
+    font-size: var(--v2-type-body-sm);
+    line-height: var(--v2-leading-body-sm);
+    font-weight: 500;
+    color: rgb(var(--v2-text));
+  }
+  :where(html[class~="cam"]) .cam-page-meta {
+    margin-top: 6px;
+    font-size: var(--v2-type-body);
+    line-height: var(--v2-leading-body);
+    color: rgb(var(--v2-text));
+  }
+  :where(html[class~="cam"]) .cam-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  /* One clear action per page header: the secondary (outline) buttons beside it lose their box and
+   * read as quiet links with an icon; hover and focus still show them as buttons. */
+  :where(html[class~="cam"]) .cam-page-actions .cam-btn--outline { border-color: transparent; background-color: transparent; box-shadow: none; }
+  :where(html[class~="cam"]) .cam-page-actions .cam-btn--outline:hover { border-color: transparent; background-color: color-mix(in oklch, rgb(var(--v2-text-strong)) 7%, transparent); }
+
+  /* ---------- Done ring: a row's "finish" as a round checkbox, not a button ----------
+   * An empty ring; hover or focus shows the check in the brand colour; busy fades it. The row names the action
+   * (`aria-label`), the ring is only its shape. 44 px to touch through the transparent outline area. */
+  :where(html[class~="cam"]) .cam-done-ring {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    border: 1.5px solid rgb(var(--v2-border-strong));
+    background: transparent;
+    color: transparent;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-done-ring::after { content: ""; position: absolute; inset: -11px; }
+  :where(html[class~="cam"]) .cam-done-ring:hover,
+  :where(html[class~="cam"]) .cam-done-ring:focus-visible { border-color: rgb(var(--v2-brand-text)); color: rgb(var(--v2-brand-text)); background: rgb(var(--v2-brand-soft)); }
+  :where(html[class~="cam"]) .cam-done-ring:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: 2px; }
+  :where(html[class~="cam"]) .cam-done-ring:disabled { cursor: default; opacity: 0.5; }
+
+  /* ---------- Status rings (UiStatusBadge, utils/statusRing.ts): shape + word, never colour alone ---------- */
+  :where(html[class~="cam"]) .cam-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: rgb(var(--v2-draft-text));
+  }
+  :where(html[class~="cam"]) .cam-state-ring { flex: none; width: 14px; height: 14px; }
+  :where(html[class~="cam"]) .cam-state--md { font-size: 14px; line-height: 20px; }
+  :where(html[class~="cam"]) .cam-state--md .cam-state-ring { width: 16px; height: 16px; }
+  :where(html[class~="cam"]) .cam-state--waiting { color: rgb(var(--v2-waiting-text)); }
+  :where(html[class~="cam"]) .cam-state--active { color: rgb(var(--v2-active-text)); }
+  :where(html[class~="cam"]) .cam-state--done { color: rgb(var(--v2-done-text)); }
+  :where(html[class~="cam"]) .cam-state--problem { color: rgb(var(--v2-problem-text)); }
+  :where(html[class~="cam"]) .cam-state--closed { color: rgb(var(--v2-closed-text)); }
+  :where(html[class~="cam"]) .cam-state--brand { color: rgb(var(--v2-brand-status-text)); }
+
+  /* ---------- Tabs (UiTabs): underline = brand bar, pills = opaque drop on a track; both slide on the spring ---------- */
+  :where(html[class~="cam"]) .cam-tabs { gap: 2px; scrollbar-width: none; }
+  :where(html[class~="cam"]) .cam-tabs::-webkit-scrollbar { display: none; }
+  :where(html[class~="cam"]) .cam-tabs--underline { box-shadow: inset 0 -1px 0 rgb(var(--v2-border)); }
+  :where(html[class~="cam"]) .cam-tabs-tab {
+    z-index: 1;
+    gap: 8px;
+    height: 40px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: var(--v2-radius-sm);
+    background-color: transparent;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: rgb(var(--v2-text));
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-tabs-tab:hover,
+  :where(html[class~="cam"]) .cam-tabs-tab[aria-selected="true"] { color: rgb(var(--v2-text-strong)); }
+  :where(html[class~="cam"]) .cam-tabs-tab:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: -2px; }
+  :where(html[class~="cam"]) .cam-tabs-tab > svg { color: rgb(var(--v2-text-muted)); }
+  :where(html[class~="cam"]) .cam-tabs-tab[aria-selected="true"] > svg { color: rgb(var(--v2-brand-text)); }
+  :where(html[class~="cam"]) .cam-tabs--dense .cam-tabs-tab { gap: 6px; padding-inline: 8px; }
+  :where(html[class~="cam"]) .cam-tabs-count {
+    min-width: 20px;
+    padding-inline: 6px;
+    border-radius: 9999px;
+    background-color: rgb(var(--v2-subtle));
+    font-size: 12px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--v2-text));
+    text-align: center;
+  }
+  :where(html[class~="cam"]) .cam-tabs-tab[aria-selected="true"] .cam-tabs-count { background-color: rgb(var(--v2-brand-soft)); color: rgb(var(--v2-brand-text)); }
+  /* Physical left: the tab's offset is measured from the strip's left edge in both directions. */
+  :where(html[class~="cam"]) .cam-tabs-indicator { position: absolute; left: 0; pointer-events: none; }
+  :where(html[class~="cam"]) .cam-tabs--underline .cam-tabs-indicator {
+    bottom: 0;
+    width: 1px;
+    height: 2px;
+    background-color: rgb(var(--v2-brand-text));
+    transform-origin: left center;
+    transform: translateX(calc(var(--tab-x, 0) * 1px)) scaleX(var(--tab-w, 0));
+  }
+  :where(html[class~="cam"]) .cam-tabs--pills {
+    padding: 3px;
+    border-radius: var(--v2-radius-md);
+    background-color: color-mix(in oklch, rgb(var(--v2-text-strong)) 6%, transparent);
+  }
+  :where(html[class~="cam"]) .cam-tabs--pills .cam-tabs-tab { height: 34px; border-radius: 9px; }
+  :where(html[class~="cam"]) .cam-tabs--pills .cam-tabs-indicator {
+    z-index: 0;
+    top: 3px;
+    bottom: 3px;
+    width: calc(var(--tab-w, 0) * 1px);
+    border-radius: 9px;
+    background-color: rgb(var(--v2-surface));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(var(--v2-border));
+    transform: translateX(calc(var(--tab-x, 0) * 1px));
+  }
+  :where(html[class~="cam"]) .cam-tabs-indicator[data-ready] { transition: transform var(--cam-dur-spring) var(--cam-ease-spring); }
+:where(html[class~="cam"]) .cam-tabs--firm .cam-tabs-indicator[data-ready] { transition-timing-function: var(--cam-ease-spring-firm); }
+
+  /* ---------- Segmented switch (UiViewSwitch): the pills track with an opaque drop on the chosen view ---------- */
+  :where(html[class~="cam"]) .cam-segmented {
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--v2-radius-md);
+    background-color: color-mix(in oklch, rgb(var(--v2-text-strong)) 6%, transparent);
+  }
+  :where(html[class~="cam"]) .cam-segment {
+    gap: 6px;
+    height: 34px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 9px;
+    background-color: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgb(var(--v2-text));
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-segment:hover { color: rgb(var(--v2-text-strong)); }
+  :where(html[class~="cam"]) .cam-segment[aria-pressed="true"] {
+    background-color: rgb(var(--v2-surface));
+    color: rgb(var(--v2-text-strong));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(var(--v2-border));
+  }
+  :where(html[class~="cam"]) .cam-segment:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: 1px; }
+  /* A chip filter drawn as segments (UiFilterBarSegments), a step smaller than the view switch. */
+  :where(html[class~="cam"]) .cam-segment--filter { font-size: 13px; }
+
+  /* ---------- Filter chips (UiFilterBarControls) ---------- */
+  :where(html[class~="cam"]) .cam-chip {
+    gap: 6px;
+    min-height: 32px;
+    padding-inline: 12px;
+    border: 1px solid color-mix(in oklch, rgb(var(--v2-border-strong)) 55%, rgb(var(--v2-border)));
+    border-radius: 9999px;
+    background-color: rgb(var(--v2-surface));
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: rgb(var(--v2-text-strong));
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-chip:hover { background-color: rgb(var(--v2-subtle)); }
+  :where(html[class~="cam"]) .cam-chip[aria-pressed="true"],
+  :where(html[class~="cam"]) .cam-chip[aria-current="page"] {
+    border-color: color-mix(in oklch, rgb(var(--v2-brand-text)) 45%, rgb(var(--v2-border)));
+    background-color: rgb(var(--v2-brand-soft));
+    color: rgb(var(--v2-brand-text));
+  }
+  :where(html[class~="cam"]) .cam-chip:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: 2px; }
+
+  /* ---------- Save status (UiSaveStatus) ---------- */
+  :where(html[class~="cam"]) .cam-save { min-height: 24px; font-size: 13px; line-height: 18px; }
+  :where(html[class~="cam"]) .cam-save-state { display: inline-flex; align-items: center; gap: 6px; color: rgb(var(--v2-text-muted)); }
+  :where(html[class~="cam"]) .cam-save-state--error { font-weight: 500; color: rgb(var(--v2-problem-text)); }
+  :where(html[class~="cam"]) .cam-save-state--saved { color: rgb(var(--v2-done-text)); }
+  :where(html[class~="cam"]) .cam-save-retry {
+    border-radius: 4px;
+    font-weight: 500;
+    color: inherit;
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+  :where(html[class~="cam"]) .cam-save-retry:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: 2px; }
+
+  /* ---------- Action-sheet rows (UiButton / UiIconButton inside the "⋯" sheet) ---------- */
+  :where(html[class~="cam"]) .cam-sheet-row {
+    padding-inline: 12px;
+    border: 0;
+    border-radius: var(--v2-radius-md);
+    background-color: transparent;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+    color: rgb(var(--v2-text-strong));
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-sheet-row > svg { color: rgb(var(--v2-text)); }
+  :where(html[class~="cam"]) .cam-sheet-row:hover,
+  :where(html[class~="cam"]) .cam-sheet-row:active { background-color: color-mix(in oklch, rgb(var(--v2-text-strong)) 7%, transparent); }
+  :where(html[class~="cam"]) .cam-sheet-row:focus-visible { outline: 2px solid var(--cam-focus); outline-offset: -2px; }
+  :where(html[class~="cam"]) .cam-sheet-row:disabled { opacity: 0.4; pointer-events: none; }
+  :where(html[class~="cam"]) .cam-sheet-row--danger,
+  :where(html[class~="cam"]) .cam-sheet-row--danger > svg { color: rgb(var(--v2-problem-text)); }
+
+  /* ---------- In-cell number field (UiNumberInput `bare`): quiet until hovered or focused ---------- */
+  :where(html[class~="cam"]) .cam-input-bare {
+    min-width: 6rem;
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background-color: transparent;
+    font-size: 14px;
+    line-height: 20px;
+    color: rgb(var(--v2-text-strong));
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  :where(html[class~="cam"]) .cam-input-bare:hover { border-color: rgb(var(--v2-border-strong)); }
+  :where(html[class~="cam"]) .cam-input-bare:focus {
+    outline: none;
+    border-color: var(--cam-focus);
+    background-color: rgb(var(--v2-surface));
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--cam-focus) 20%, transparent);
+  }
+  :where(html[class~="cam"]) .cam-input-bare[aria-invalid="true"] { border-color: rgb(var(--v2-problem-text)); }
+  :where(html[class~="cam"]) .cam-input-bare:disabled { cursor: not-allowed; opacity: 0.6; }
+
+  /* ---------- Touch ---------- */
+  @media (pointer: coarse) {
+    :where(html[class~="cam"]) .cam-tabs-tab { height: 44px; }
+    :where(html[class~="cam"]) .cam-tabs--pills .cam-tabs-tab,
+    :where(html[class~="cam"]) .cam-chip { min-height: 40px; }
+  }
+
+  /* ---------- Phones (390): a smaller title, actions under it ---------- */
+  @media (max-width: 767px) {
+    :where(html[class~="cam"]) .cam-page-header { gap: 8px; margin-bottom: 20px; }
+    :where(html[class~="cam"]) .cam-page-head { align-items: flex-start; }
+    :where(html[class~="cam"]) .cam-page-title { font-size: 24px; line-height: 30px; }
+    :where(html[class~="cam"]) .cam-page-icon { width: 36px; height: 36px; }
+  }
+
+  /* ---------- Native select picker (UiSelect, `.ui-select`): dense glass where the browser lets us style it ----------
+   * `appearance: base-select` (Chromium 135+) only for a mouse: on touch the phone's own picker stays. Keyboard, type
+   * to find and the value are the browser's own. Elsewhere the picker is the browser's, as before. */
+  @supports (appearance: base-select) {
+    @media (pointer: fine) {
+      html[class~="cam"] select.ui-select:not([multiple]):not([size]),
+      html[class~="cam"] select.ui-select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+      /* base-select makes the closed control an inline-flex box with `align-items: normal`: without this the value
+       * sits at the top of the 44 px field instead of in its middle. */
+      html[class~="cam"] select.ui-select:not([multiple]):not([size]) { align-items: center; }
+      html[class~="cam"] select.ui-select::picker-icon { display: none; }
+      html[class~="cam"] select.ui-select::picker(select) {
+        margin-block: 6px;
+        padding: 4px;
+        max-height: min(70vh, 24rem);
+        border: 0;
+        border-radius: 14px;
+        background: var(--cam-glass-bg-dense);
+        -webkit-backdrop-filter: var(--cam-glass-filter);
+        backdrop-filter: var(--cam-glass-filter);
+        box-shadow: var(--cam-glass-inner), var(--cam-glass-outer), var(--cam-glass-shadow);
+        color: rgb(var(--v2-text-strong));
+        transform-origin: top;
+        transition: opacity var(--dur-micro) var(--ease-in), transform var(--dur-micro) var(--ease-in),
+          display var(--dur-micro) allow-discrete, overlay var(--dur-micro) allow-discrete;
+      }
+      html[class~="cam"] select.ui-select:open::picker(select) {
+        transition-duration: var(--dur-fast);
+        transition-timing-function: var(--ease-out);
+      }
+      html[class~="cam"] select.ui-select:not(:open)::picker(select) { opacity: 0; transform: scale(0.98); }
+      @starting-style {
+        html[class~="cam"] select.ui-select:open::picker(select) { opacity: 0; transform: scale(0.96); }
+      }
+      html[class~="cam"] select.ui-select option {
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: var(--v2-radius-sm);
+        font-size: 14px;
+        line-height: 20px;
+      }
+      html[class~="cam"] select.ui-select option:hover,
+      html[class~="cam"] select.ui-select option:focus-visible { outline: none; background-color: color-mix(in oklch, rgb(var(--v2-text-strong)) 8%, transparent); }
+      html[class~="cam"] select.ui-select option:checked { color: rgb(var(--v2-brand-text)); font-weight: 600; background-color: transparent; }
+      html[class~="cam"] select.ui-select option:disabled { opacity: 0.5; }
+    }
+  }
+
+  /* ---------- Reduced motion: tab indicator and picker jump ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    :where(html[class~="cam"]) .cam-tabs-indicator[data-ready] { transition: none; }
+    html[class~="cam"] select.ui-select::picker(select) { transition: none; }
+  }
+
+  /* ---------- Status sheet (LockedPage: /no-access): one message on the sheet, one primary ----------
+   * A quiet icon tile, the reason as a title, plain sentences, then the
+   * actions; start-aligned in a reading column, centred on the sheet. */
+  :where(html[class~="cam"]) .cam-locked {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: min(520px, 100%);
+    margin-inline: auto;
+    padding-block: 48px 64px;
+    text-align: start;
+  }
+  :where(html[class~="cam"]) .cam-locked-icon { width: 120px; margin-bottom: 12px; }
+  :where(html[class~="cam"]) .cam-locked-title {
+    font-size: var(--v2-type-title);
+    line-height: var(--v2-leading-title);
+    font-weight: 650;
+    letter-spacing: var(--cam-tracking-title);
+    color: rgb(var(--v2-text-strong));
+    text-wrap: balance;
+  }
+  :where(html[class~="cam"]) .cam-locked-text { max-width: 52ch; font-size: var(--v2-type-body); line-height: var(--v2-leading-body); color: rgb(var(--v2-text)); }
+  :where(html[class~="cam"]) .cam-locked-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+  @media (max-width: 767px) {
+    :where(html[class~="cam"]) .cam-locked { padding-block: 24px 40px; }
+    :where(html[class~="cam"]) .cam-locked-icon { width: 96px; }
+  }
+
+  /* ---------- Rise: a block that appears in place (reserved card, no-access state, sticky send bar)
+   * comes up 6 px on the spring; money and matching on the firm one (no overshoot). Transform / opacity only. ---------- */
+  :where(html[class~="cam"]) .cam-rise { animation: cam-rise-in var(--cam-dur-spring) var(--cam-ease-spring) backwards; }
+  @keyframes cam-rise-in { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    :where(html[class~="cam"]) .cam-rise { animation: cam-rise-fade 120ms linear backwards; }
+  }
+  @keyframes cam-rise-fade { from { opacity: 0; } }
+}

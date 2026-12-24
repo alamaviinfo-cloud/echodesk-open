@@ -1,0 +1,190 @@
+/* All semantic appearance colours live here. RGB triplets support Tailwind opacity modifiers.
+ * Light values are the app's original colours. Dark values apply on screen only, so print stays light,
+ * and .theme-paper keeps previews and export canvases on real white paper.
+ * Legacy feature classes (bg-white, text-slate-500, …) are bridged in theme/legacyPalette.ts. */
+
+/* Brand: the tenant's scale replaces these inline on <html> (utils/theme.ts). Same in both themes. */
+:root {
+    --theme-primary-50: 238 242 255;
+    --theme-primary-100: 224 231 255;
+    --theme-primary-200: 199 210 254;
+    --theme-primary-300: 165 180 252;
+    --theme-primary-400: 129 140 248;
+    --theme-primary-500: 99 102 241;
+    --theme-primary-600: 79 70 229;
+    --theme-primary-700: 67 56 202;
+    --theme-primary-800: 55 48 163;
+    --theme-primary-900: 49 46 129;
+    --theme-primary-950: 30 27 75;
+    --primary: 243 75% 59%;
+    --primary-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    --on-solid: 255 255 255;
+    --logo-surface: 255 255 255;
+    --control-track: 100 116 139;
+    --radius: 0.75rem;
+}
+
+:root, .theme-paper {
+    color-scheme: light;
+    --theme-surface: 255 255 255;
+    --theme-app-bg: 248 250 252;
+    --theme-text-main: 15 23 42;
+    --theme-text-muted: 100 116 139;
+    --surface-raised: 255 255 255;
+    --surface-muted: 241 245 249;
+    --surface-hover: 226 232 240;
+    --field: 248 250 252;
+    --solid-dark: 15 23 42;
+    --on-solid-dark: 255 255 255;
+    --skeleton: 237 241 246;
+
+    --theme-primary-text: var(--theme-primary-700);
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 88%;
+    --ring: var(--primary);
+    --danger-surface: 254 242 242;
+    --danger-text: 185 28 28;
+    --danger-border: 254 202 202;
+    --success-surface: 236 253 245;
+    --success-text: 4 120 87;
+    --success-border: 167 243 208;
+    --warning-surface: 255 251 235;
+    --warning-text: 180 83 9;
+    --warning-border: 253 230 138;
+    --info-surface: 240 249 255;
+    --info-text: 3 105 161;
+    --info-border: 186 230 253;
+    /* Design system v2: one role family for new code. Light text pairs meet WCAG AA (≥4.5:1),
+     * strong borders ≥3:1. Additive: nothing above changes. */
+    --v2-canvas: 248 250 252;
+    --v2-surface: 255 255 255;
+    --v2-subtle: 241 245 249;
+    --v2-text-strong: 15 23 42;
+    --v2-text: 51 65 85;
+    --v2-text-muted: 71 85 105;
+    --v2-border: 226 232 240;
+    --v2-border-strong: 100 116 139;
+    --v2-brand: var(--theme-primary-600);
+    --v2-brand-text: var(--theme-primary-700);
+    --v2-brand-soft: var(--theme-primary-50);
+    --v2-on-brand: 255 255 255;
+    /* Status families: text, surface, border. */
+    --v2-draft-text: 51 65 85;
+    --v2-draft-surface: 241 245 249;
+    --v2-draft-border: 203 213 225;
+    --v2-waiting-text: 146 64 14;
+    --v2-waiting-surface: 255 251 235;
+    --v2-waiting-border: 252 211 77;
+    --v2-active-text: 29 78 216;
+    --v2-active-surface: 239 246 255;
+    --v2-active-border: 191 219 254;
+    --v2-done-text: 4 120 87;
+    --v2-done-surface: 236 253 245;
+    --v2-done-border: 167 243 208;
+    --v2-problem-text: 185 28 28;
+    --v2-problem-surface: 254 242 242;
+    --v2-problem-border: 254 202 202;
+    --v2-closed-text: 71 85 105;
+    --v2-closed-surface: 248 250 252;
+    --v2-closed-border: 203 213 225;
+    --v2-brand-status-text: var(--theme-primary-700);
+    --v2-brand-status-surface: var(--theme-primary-50);
+    --v2-brand-status-border: var(--theme-primary-200);
+}
+
+/* Only values that differ from light. The --brand-dark-* helpers come from the tenant brand (utils/theme.ts). */
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+    --theme-surface: 18 29 47;
+    --theme-app-bg: 11 18 32;
+    --theme-text-main: 226 232 240;
+    --theme-text-muted: 176 191 210;
+    --surface-raised: 27 41 64;
+    --surface-muted: 30 45 67;
+    --surface-hover: 42 58 82;
+    --field: 18 29 47;
+    --solid-dark: 226 232 240;
+    --on-solid-dark: 15 23 42;
+    --skeleton: 49 67 92;
+
+    --theme-primary-text: var(--brand-dark-text, 165 180 252);
+    --background: 220 49% 8%;
+    --foreground: 214 32% 91%;
+    --card: 217 45% 13%;
+    --card-foreground: 214 32% 91%;
+    --secondary: 216 38% 19%;
+    --secondary-foreground: 214 32% 91%;
+    --muted: 216 38% 19%;
+    --muted-foreground: 214 27% 76%;
+    --accent: 230 37% 23%;
+    --accent-foreground: 214 32% 91%;
+    --border: 214 31% 29%;
+    --input: 215 16% 47%;
+    --ring: var(--brand-dark-ring, 230 94% 82%);
+    --danger-surface: var(--dk-red-surface);
+    --danger-text: var(--dk-red-text);
+    --danger-border: var(--dk-red-border);
+    --success-surface: var(--dk-emerald-surface);
+    --success-text: var(--dk-emerald-text);
+    --success-border: var(--dk-emerald-border);
+    --warning-surface: var(--dk-amber-surface);
+    --warning-text: var(--dk-amber-text);
+    --warning-border: var(--dk-amber-border);
+    --info-surface: var(--dk-sky-surface);
+    --info-text: var(--dk-sky-text);
+    --info-border: var(--dk-sky-border);
+    /* v2 roles on dark screens (the --dk-* hue purposes come from theme/legacyPalette.ts). */
+    --v2-canvas: var(--theme-app-bg);
+    --v2-surface: var(--theme-surface);
+    --v2-subtle: var(--surface-muted);
+    --v2-text-strong: 241 245 249;
+    --v2-text: var(--theme-text-main);
+    --v2-text-muted: var(--theme-text-muted);
+    --v2-border: 51 71 97;
+    --v2-border-strong: 120 137 160;
+    --v2-brand-text: var(--theme-primary-text);
+    --v2-brand-soft: var(--dk-primary-50);
+    --v2-draft-text: var(--theme-text-main);
+    --v2-draft-surface: var(--surface-muted);
+    --v2-draft-border: 59 76 102;
+    --v2-waiting-text: var(--dk-amber-text);
+    --v2-waiting-surface: var(--dk-amber-surface);
+    --v2-waiting-border: var(--dk-amber-border);
+    --v2-active-text: var(--dk-blue-text);
+    --v2-active-surface: var(--dk-blue-surface);
+    --v2-active-border: var(--dk-blue-border);
+    --v2-done-text: var(--dk-emerald-text);
+    --v2-done-surface: var(--dk-emerald-surface);
+    --v2-done-border: var(--dk-emerald-border);
+    --v2-problem-text: var(--dk-red-text);
+    --v2-problem-surface: var(--dk-red-surface);
+    --v2-problem-border: var(--dk-red-border);
+    --v2-closed-text: var(--theme-text-muted);
+    --v2-closed-surface: var(--theme-app-bg);
+    --v2-closed-border: 59 76 102;
+    --v2-brand-status-text: var(--theme-primary-text);
+    --v2-brand-status-surface: var(--dk-primary-50);
+    --v2-brand-status-border: var(--dk-primary-soft);
+  }
+}
+
+/* Zero specificity: a sheet's own bg-white / text-slate-800 classes still win (and are light on paper). */
+:where(.theme-paper) { background: rgb(255 255 255); color: rgb(15 23 42); }
+
+/* Preserve outlines in Windows High Contrast; native controls follow the active colour scheme. */
+@media (forced-colors: active) {
+  :root :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}

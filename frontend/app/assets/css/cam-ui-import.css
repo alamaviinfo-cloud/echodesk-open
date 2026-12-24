@@ -1,0 +1,74 @@
+/* Cam orphan import and photo import. Same mechanism
+ * as `cam-ui.css` (components layer, `:where(html[class~="cam"])`); with Cam off nothing here applies. Transform and
+ * opacity only, no glass (all of it is content). Steps slide on the spring, lists and folds move on the firm spring,
+ * a finish or a new draft sends one echo ring. Reduced motion: a short fade, no ring. RTL slides mirror. */
+
+@layer components {
+  /* The import wizard: a step enters from the side it comes from (only after a move, never on the first paint);
+   * nothing waits for it, no leave animation; it always ends fully opaque. */
+  :where(html[class~="cam"]) .cam-import-step[data-dir] { animation: cam-import-forward var(--cam-dur-spring) var(--cam-ease-spring) backwards; }
+  :where(html[class~="cam"]) .cam-import-step[data-dir="back"] { animation-name: cam-import-back; }
+  :where(html[class~="cam"][dir="rtl"]) .cam-import-step[data-dir] { animation-name: cam-import-back; }
+  :where(html[class~="cam"][dir="rtl"]) .cam-import-step[data-dir="back"] { animation-name: cam-import-forward; }
+
+  /* Done: the check arrives on the spring and sends one echo ring; the count beside it counts up (script). */
+  :where(html[class~="cam"]) .cam-import-done {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 999px;
+    background: rgb(var(--v2-done-surface));
+    color: rgb(var(--v2-done-text));
+    animation: cam-import-pop var(--cam-dur-spring) var(--cam-ease-spring) backwards;
+  }
+
+  /* A new draft's status in the list: the row's ring echoes once, the list itself does not move. */
+  :where(html[class~="cam"]) .cam-import-fresh {
+    position: relative;
+    display: inline-flex;
+    border-radius: 999px;
+    animation: cam-import-rise var(--cam-dur-spring) var(--cam-ease-spring-firm) backwards;
+  }
+
+  :where(html[class~="cam"]) .cam-import-done::after,
+  :where(html[class~="cam"]) .cam-import-fresh::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px rgb(var(--v2-done-border));
+    opacity: 0;
+    pointer-events: none;
+    animation: cam-import-echo var(--dur-echo) var(--ease-out) 160ms;
+  }
+
+  /* A confirmed field folds to one line on the firm spring (no overshoot). */
+  :where(html[class~="cam"]) .cam-import-fold {
+    transform-origin: top;
+    animation: cam-import-fold-in var(--cam-dur-spring) var(--cam-ease-spring-firm) backwards;
+  }
+
+  @keyframes cam-import-forward { from { opacity: 0; transform: translateX(32px); } }
+  @keyframes cam-import-back { from { opacity: 0; transform: translateX(-32px); } }
+  @keyframes cam-import-pop { from { opacity: 0; transform: scale(0.6); } }
+  @keyframes cam-import-rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes cam-import-fold-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+  @keyframes cam-import-echo {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.6); }
+  }
+  @keyframes cam-import-fade { from { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(html[class~="cam"]) .cam-import-step[data-dir],
+    :where(html[class~="cam"]) .cam-import-done,
+    :where(html[class~="cam"]) .cam-import-fresh,
+    :where(html[class~="cam"]) .cam-import-fold { animation: cam-import-fade 120ms linear backwards; }
+    :where(html[class~="cam"]) .cam-import-done::after,
+    :where(html[class~="cam"]) .cam-import-fresh::after { animation: none; }
+  }
+}

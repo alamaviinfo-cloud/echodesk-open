@@ -1,0 +1,247 @@
+/* Cam primitives: imported first so its `@layer components` rules sit between the
+   preflight and the utilities; they apply only under `html.cam`. */
+@import "./cam-ui.css";
+@import "./cam-ui-page.css";
+@import "./cam-ui-auth.css";
+@import "./cam-ui-public.css";
+@import "./cam-ui-settings.css";
+@import "./cam-ui-team.css";
+@import "./cam-ui-import.css";
+@import "./cam-ui-tasks.css";
+@import "./cam-ui-motion.css";
+@import "./cam-ui-moments.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Motion — enter with ease-out, leave faster with ease-in. Overshooting
+       springs are reserved for tiny reward moments (checkbox pop, confetti). */
+    --dur-instant: 100ms;
+    --dur-fast: 150ms;
+    --dur-base: 200ms;
+
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html, body {
+    background-color: rgb(var(--theme-app-bg));
+    color: rgb(var(--theme-text-main));
+    font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * { @apply border-border; }
+
+  /* Scroll boxes contain their absolutely-positioned children (sr-only labels in
+     tables): otherwise those escape the box and widen or lengthen the page behind
+     it. :where() keeps this at zero specificity so sticky/absolute utilities win. */
+  :where(.overflow-auto, .overflow-x-auto, .overflow-y-auto) { position: relative; }
+
+  /* Native number spinners invite accidental wheel/arrow edits on money fields. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  /* Native feel on phones: no grey tap flash, no double-tap-zoom delay. */
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, input, select, textarea, label, summary, [role="button"], [role="tab"] { touch-action: manipulation; }
+
+  /* A solid keyboard outline where a control draws no focus style of its own. Zero specificity, so any
+     outline-none / ring utility still wins; panels focused by script (tabindex=-1) and the editor opt out. */
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+/* iOS zooms into any field under 16 px on focus; finger devices always get 16 px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  select,
+  textarea { font-size: 16px !important; }
+}
+
+@layer utilities {
+  /* Safe areas (notch, home indicator) once the app runs full-screen (viewport-fit=cover). */
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pl-safe { padding-left: env(safe-area-inset-left, 0px); }
+  .pr-safe { padding-right: env(safe-area-inset-right, 0px); }
+  /* Bottom padding that never drops below 0.75 rem but grows with the home indicator. */
+  .pb-safe-3 { padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)); }
+}
+
+@layer components {
+  /* Shared look for native <select> elements that are not (yet) UiSelect. */
+  .ui-select {
+    @apply h-10 w-full appearance-none rounded-lg border border-input bg-background bg-no-repeat px-3 pr-8 text-base text-foreground sm:text-sm shadow-sm transition-colors duration-150 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50;
+    /* Same chevron as UiSelect (which draws an icon instead and sets bg-none). */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.625rem center;
+    background-size: 1rem;
+  }
+  .ui-select-sm { @apply h-9 text-xs; }
+}
+
+/* Page transitions (utils/pageTransition.ts): the new page fades in, the old one is hidden at once. Both are in the
+   DOM for one frame (no out-in mode), so the leaving page must not take space or animate. */
+.page-enter-active {
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.page-leave-active {
+  display: none;
+}
+
+/*
+ * A closing overlay is already gone for the pointer: during its leave transition (UiModal, UiDrawer,
+ * bottom sheets) clicks reach the page below — e.g. Esc closes the task drawer and the next click on the
+ * menu lands at once instead of hitting the fading backdrop.
+ */
+.modal-leave-active,
+.drawer-leave-active,
+.sheet-leave-active { pointer-events: none; }
+
+/* UiModal: the backdrop only fades; the panel settles into place. */
+.modal-enter-active .modal-backdrop { transition: opacity var(--dur-fast) linear; }
+.modal-leave-active .modal-backdrop { transition: opacity 120ms var(--ease-in); }
+.modal-enter-active .modal-panel { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.modal-leave-active .modal-panel { transition: opacity 120ms var(--ease-in), transform 120ms var(--ease-in); }
+.modal-enter-from .modal-backdrop,
+.modal-leave-to .modal-backdrop { opacity: 0; }
+.modal-enter-from .modal-panel { opacity: 0; transform: translateY(12px) scale(0.98); }
+.modal-leave-to .modal-panel { opacity: 0; transform: scale(0.98); }
+
+/* UiDrawer: slides from its edge; backdrop fades. */
+.drawer-enter-active .drawer-backdrop { transition: opacity var(--dur-base) linear; }
+.drawer-leave-active .drawer-backdrop { transition: opacity var(--dur-fast) var(--ease-in); }
+.drawer-enter-active .drawer-panel { transition: transform var(--dur-base) var(--ease-out); }
+.drawer-leave-active .drawer-panel { transition: transform var(--dur-fast) var(--ease-in); }
+.drawer-enter-from .drawer-backdrop,
+.drawer-leave-to .drawer-backdrop { opacity: 0; }
+.drawer-enter-from .drawer-panel.from-right,
+.drawer-leave-to .drawer-panel.from-right { transform: translateX(100%); }
+.drawer-enter-from .drawer-panel.from-left,
+.drawer-leave-to .drawer-panel.from-left { transform: translateX(-100%); }
+
+/* Bottom sheets (UiActionSheet, and UiModal under `sm`): slide up from the bottom edge. */
+.sheet-enter-active .sheet-backdrop { transition: opacity var(--dur-base) linear; }
+.sheet-leave-active .sheet-backdrop { transition: opacity var(--dur-fast) var(--ease-in); }
+.sheet-enter-active .sheet-panel { transition: transform 250ms var(--ease-out); }
+.sheet-leave-active .sheet-panel { transition: transform var(--dur-fast) var(--ease-in); }
+.sheet-enter-from .sheet-backdrop,
+.sheet-leave-to .sheet-backdrop { opacity: 0; }
+.sheet-enter-from .sheet-panel,
+.sheet-leave-to .sheet-panel { transform: translateY(100%); }
+
+/* The wide-screen "⋯" menu (UiActionSheet with an `anchor`): a small panel beside its button that grows out of it
+   (`transform-origin` is the button's centre, set by the component) and leaves quickly. Rows a step denser than the sheet's. */
+.action-menu-panel {
+  width: 16rem;
+  max-height: min(70vh, 28rem);
+  padding-block: 0.375rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+}
+.action-menu-panel .action-row { height: 2.5rem; border-radius: 0.625rem; font-size: 0.9375rem; }
+.action-menu-leave-active { pointer-events: none; }
+.action-menu-enter-active .action-menu-panel { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.action-menu-leave-active .action-menu-panel { transition: opacity 100ms var(--ease-in), transform 100ms var(--ease-in); }
+.action-menu-enter-from .action-menu-panel { opacity: 0; transform: scale(0.9); }
+.action-menu-leave-to .action-menu-panel { opacity: 0; transform: scale(0.96); }
+@media (max-width: 639px) {
+  /* Same durations as UiModal's <Transition :duration>, which ends them. */
+  .modal-enter-active .modal-panel { transition: transform var(--dur-base) var(--ease-out); }
+  .modal-leave-active .modal-panel { transition: transform 120ms var(--ease-in); }
+  .modal-enter-from .modal-panel,
+  .modal-leave-to .modal-panel { opacity: 1; transform: translateY(100%); }
+}
+
+/* Toasts clear the phone tab bar while the app shell shows it (MobileTabBar sets the class). */
+@media (max-width: 1023px) {
+  .has-tabbar .toast-region { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  .toasts-top .toast-region { top: calc(0.75rem + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
+/* A sticky save/action bar (`cam-stickybar`, useCamStickyBar) owns the bottom edge: toasts rise above it so they never
+   cover its Cancel / Save. `translate` adds to whichever bottom offset and transform the region
+   has (phone tab bar, Cam's centred stack), at every width; the lift is a little taller than one row of bar buttons.
+   Not while toasts sit at the top (a phone conversation). */
+html:has(.cam-stickybar):not(.toasts-top) .toast-region { translate: 0 -5rem; }
+
+/* Skeletons (UiSkeleton, UiSkeletonList) stay invisible for 200 ms and then fade in, so a fast load never flashes
+   one (`useDelayedLoading` holds a shown one for 400 ms). Under reduced motion the blanket rule
+   shortens the fade but keeps the delay. The Cam pulse is chained after the fade in `cam-ui.css`. */
+.skeleton-delay { animation: skeleton-in var(--dur-fast) var(--ease-out) 200ms both; }
+@keyframes skeleton-in { from { opacity: 0; } }
+.skeleton-delay.animate-pulse { animation: skeleton-in var(--dur-fast) var(--ease-out) 200ms both, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 350ms infinite; }
+
+/* Fade (Transition name="fade") — skeleton → content and similar swaps. */
+.fade-enter-active { transition: opacity var(--dur-fast) var(--ease-out); }
+.fade-leave-active { transition: opacity var(--dur-instant) var(--ease-in); }
+.fade-enter-from,
+.fade-leave-to { opacity: 0; }
+
+/* Collapsible region: animate height without measuring (wrap content in one child). */
+.collapse-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-base) var(--ease-out);
+}
+.collapse-grid > * { overflow: hidden; min-height: 0; }
+.collapse-grid[data-open="true"] { grid-template-rows: 1fr; }
+
+/* Soft scrollbar */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 20px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+/* Respect the OS "reduce motion" setting. Without Cam: everything is instant, including one-off keyframes; state
+   still changes, it just doesn't travel. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.cam) *,
+  html:not(.cam) *::before,
+  html:not(.cam) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Cam: movement goes, a 120 ms fade stays. Only colour, opacity and shadow
+     still transition, so translate / scale / clip / height changes land at once while panels, toasts, pages and
+     sheets fade. Cam's keyframes carry their own reduced variants (`cam-*-fade`), so animations are left alone
+     here; the Tailwind loops below are the only shared ones. */
+  html.cam *,
+  html.cam *::before,
+  html.cam *::after {
+    transition-property: opacity, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow !important;
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.cam .animate-pulse { animation: none !important; }
+  html.cam .animate-spin { animation-duration: 1.6s !important; }
+  /* Overlays that only slid (drawer, bottom sheet, phone modal) fade in place instead of popping. */
+  html.cam .drawer-enter-from .drawer-panel, html.cam .drawer-leave-to .drawer-panel,
+  html.cam .sheet-enter-from .sheet-panel, html.cam .sheet-leave-to .sheet-panel,
+  html.cam .action-menu-enter-from .action-menu-panel, html.cam .action-menu-leave-to .action-menu-panel,
+  html.cam .modal-enter-from .modal-panel, html.cam .modal-leave-to .modal-panel { opacity: 0; transform: none; }
+}
+
+/* A colour-mode switch repaints in one frame: without this, every element with its own colour transition would
+   fade on its own clock and the page would turn piece by piece (`utils/colorMode.ts` sets the class for 2 frames). */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after { transition: none !important; }

@@ -1,0 +1,70 @@
+/* Cam public pages: e-mail preferences, unsubscribe, feedback, application, application status and survey. The light field (lit in the
+ * organization's colour when the page has one), and every card of the page is its own opaque sheet on it. No glass:
+ * nothing floats here. Same mechanism as `cam-ui.css` (components layer, `:where(html[class~="cam"])`), so with Cam off
+ * no hook is rendered and nothing here applies. Logical properties only (RTL); dark comes from the remapped v2 roles.
+ * An embedded form (`?embed=1`) never gets `html.cam`, so it keeps its transparent frame. */
+
+@layer components {
+  /* The field: re-derived here so an organization colour set on this element (useCamPublicField) lights it. */
+  :where(html[class~="cam"]) .cam-public {
+    --cam-field-light-1: color-mix(in oklch, rgb(var(--theme-primary-600)) 20%, transparent);
+    --cam-field-light-2: color-mix(in oklch, rgb(var(--theme-primary-600)) 9%, transparent);
+    min-height: 100dvh;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+    color: rgb(var(--v2-text-strong));
+  }
+  :where(html[class~="cam"][class~="dark"]) .cam-public {
+    --cam-field-light-1: color-mix(in oklch, rgb(var(--theme-primary-600)) 30%, transparent);
+    --cam-field-light-2: color-mix(in oklch, rgb(var(--theme-primary-600)) 14%, transparent);
+  }
+
+  /* Each card is a sheet on the field (the answer, the form); a card inside a card stays flat. */
+  :where(html[class~="cam"]) .cam-public .cam-card {
+    border-color: transparent;
+    border-radius: 24px;
+    background: var(--cam-sheet);
+    box-shadow: 0 0 0 1px rgb(var(--v2-border));
+  }
+  :where(html[class~="cam"]) .cam-public .cam-card .cam-card { border-radius: var(--v2-radius-md); box-shadow: none; }
+
+  /* Head of a sheet: start-aligned title and lede (the sign-in face's sizes, without the display step). */
+  :where(html[class~="cam"]) .cam-public-title {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 650;
+    letter-spacing: -0.024em;
+    color: rgb(var(--v2-text-strong));
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  :where(html[class~="cam"]) .cam-public-lede { font-size: var(--v2-type-body); line-height: var(--v2-leading-body); color: rgb(var(--v2-text-muted)); }
+
+  /* A state on a sheet (not found, done, answered): the ring, then the words, start-aligned. */
+  :where(html[class~="cam"]) .cam-public-state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: start; }
+  :where(html[class~="cam"]) .cam-public-ring { width: 40px; height: 40px; margin-bottom: 8px; }
+
+  /* The reference code to keep: a quiet dashed box on the sheet. */
+  :where(html[class~="cam"]) .cam-public-code {
+    border: 1px dashed rgb(var(--v2-border-strong));
+    border-radius: var(--v2-radius-md);
+    background: rgb(var(--v2-subtle));
+  }
+
+  /* Phones: a long form's actions stay under the thumb (application). */
+  @media (max-width: 639px) {
+    /* A field reached with Tab (the consent box above the bar too) scrolls clear of the bar, never under it. */
+    :where(html[class~="cam"]):has(.cam-public-actions) { scroll-padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
+    :where(html[class~="cam"]) .cam-public-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      margin-inline: -20px;
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+      background: var(--cam-sheet);
+      box-shadow: 0 -1px 0 rgb(var(--v2-border));
+    }
+  }
+  @media (min-width: 640px) {
+    :where(html[class~="cam"]) .cam-public { padding-top: 32px; }
+  }
+}
