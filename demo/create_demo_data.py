@@ -125,10 +125,16 @@ FAMILIES = (
      (("Ilvara", 1989, "female", "head", "unemployed"), ("Tobin", 2015, "male", "child", "out_of_school"),
       ("Marlo", 2018, "female", "child", "in_school")),
      {"head_marital_status": "widowed", "monthly_income_band": "under_5000", "income_sources": ["ngo_aid"],
-      "housing_type": "rent", "housing_problems": ["damp", "no_heating"], "meal_skipping": "often",
+      "housing_type": "rent", "housing_problems": ["damp"], "meal_skipping": "often",
       "food_access": "insufficient", "school_age_out_of_school": 1, "chronic_illness": "no",
       "interventions": ["orphan_sponsorship", "monthly_food", "winter_kit", "education_support"],
-      "mother_needs": ["vocational_training"], "observation": "One room is heated. The boy stopped school last spring."}),
+      "mother_needs": ["vocational_training"], "mother_vocational_field": "Tailoring", "mother_education": "primary",
+      "father_education": "unknown", "literacy": "yes", "languages": ["en"], "elderly_over_60": 0, "pregnant_or_lactating": 0,
+      "members_with_disability": 0, "has_support_nearby": "yes", "support_from": ["neighbours"],
+      "support_note": "A neighbour looks after the girl when the mother is out.", "working_members": 0, "has_debt": "yes",
+      "other_aid": ["municipality"], "other_aid_note": "Firewood, once a winter", "monthly_rent": 350, "rooms": 2,
+      "heating": "stove", "healthcare_access": "limited", "regular_medication": "no",
+      "observation": "One room is heated. The boy stopped school last spring."}),
     ("Orrin Vellacott", "male", "grandparent", "Hillside", 12,
      (("Orrin", 1958, "male", "head", "retired"), ("Pell", 2013, "male", "grandchild", "in_school"),
       ("Sunniva", 2016, "female", "grandchild", "in_school"), ("Juno", 2021, "female", "grandchild", "not_school_age")),
@@ -156,6 +162,28 @@ FAMILIES = (
       "housing_type": "free_by_relatives", "meal_skipping": "often", "food_access": "insufficient",
       "chronic_illness": "no", "interventions": ["monthly_food", "psychosocial"],
       "observation": "An aunt cares for the boy since last year."}),
+    ("Maren Holloway", "female", "mother", "Riverside", 16,
+     (("Maren", 1994, "female", "head", "working"), ("Isolde", 2017, "female", "child", "in_school"),
+      ("Bran", 2020, "male", "child", "not_school_age"), ("Edda", 2022, "female", "child", "not_school_age")),
+     {"head_marital_status": "divorced", "monthly_income_band": "5000_10000", "income_sources": ["daily_work"],
+      "housing_type": "rent", "heating": "electric", "meal_skipping": "sometimes", "food_access": "partial",
+      "chronic_illness": "no", "interventions": ["hygiene_kit", "income_project"], "mother_needs": ["new_business"],
+      "observation": "Bakes at home and would like to sell at the market."}),
+    ("Corbin Ashgrove", "male", "father", "Hillside", 17,
+     (("Corbin", 1981, "male", "head", "unable"), ("Wenna", 1985, "female", "spouse", "homemaker"),
+      ("Tamsin", 2011, "female", "child", "out_of_school"), ("Jory", 2015, "male", "child", "in_school")),
+     {"head_marital_status": "married", "monthly_income_band": "under_5000", "income_sources": ["state_aid"],
+      "housing_type": "rent", "housing_problems": ["unsafe_building"], "has_debt": "yes", "meal_skipping": "often",
+      "food_access": "insufficient", "school_age_out_of_school": 1, "chronic_illness": "yes", "wg_seeing": "cannot_do",
+      "members_with_disability": 1, "interventions": ["health", "education_support", "monthly_food"],
+      "observation": "The girl stays at home to help her father, who lost his sight."}),
+    ("Selwyn Fernhollow", "male", "grandparent", "Riverside", 18,
+     (("Selwyn", 1955, "male", "head", "retired"), ("Greta", 1957, "female", "spouse", "homemaker"),
+      ("Lowen", 2014, "male", "grandchild", "in_school")),
+     {"head_marital_status": "married", "monthly_income_band": "5000_10000", "income_sources": ["state_aid"],
+      "housing_type": "owned", "elderly_over_60": 2, "meal_skipping": "never", "food_access": "adequate",
+      "chronic_illness": "yes", "regular_medication": "yes", "interventions": ["orphan_sponsorship", "winter_kit"],
+      "observation": "The grandparents have cared for the boy for four years."}),
 )
 
 
@@ -177,7 +205,7 @@ def assessments(api: Api) -> dict[str, dict]:
             "round_id": spring["id"],
             "household": {"head_name": head, "phone": phone(number), "community": community, "city": CITY, "country": COUNTRY,
                           "address": f"{number} Example Street"},
-            "visit_date": day(-20 + 3 * index), "country": COUNTRY, "city": CITY, "region": community, "interview_place": "home",
+            "visit_date": day(-24 + 3 * index), "country": COUNTRY, "city": CITY, "region": community, "interview_place": "home",
             "consent_given": True, "consent_by": "head", "consent_language": "en", "head_full_name": head,
             "head_gender": gender, "head_birth_year": members[0][1], "head_relation_to_children": relation,
             "total_members": len(members), "adults": len(members) - len(children), "children_under_18": len(children),
@@ -215,17 +243,22 @@ def aid(api: Api, saved: dict[str, dict]) -> None:
 
 def child_file(api: Api, household_id: str, child: dict, **answers) -> dict:
     return api.post("/orphans", {
-        "household_id": household_id, "child": child, "languages": ["en"], "attends_school": True,
+        "household_id": household_id, "child": child, "languages": ["English"], "attends_school": True,
         "legal_representative": "custodial_parent", **answers,
     })  # fmt: skip
 
 
 def child_files(api: Api, saved: dict[str, dict]) -> None:
     api.put("/orphans/settings", {"file_prefix": "CF", "visit_interval_months": 3})
+    worker = api.get("/members")[0]["user_id"]
+    # The assessment asks only for a birth year; the papers of a child file give the day.
+    birthdays = {given: date(year, 1 + len(given) % 9, 3 + 2 * len(given)).isoformat()
+                 for family in FAMILIES for given, year, *_ in family[5]}  # fmt: skip
     people = {}
     for assessment in saved.values():
         for row in api.get(f"/beneficiaries?household_id={assessment['household']['id']}")["results"]:
             people[row["first_name"]] = row["id"]
+            api.patch(f"/beneficiaries/{row['id']}", {"date_of_birth": birthdays[row["first_name"]]})
 
     # A file with everything in it: the one to open first.
     quenby = saved["Ilvara Quenby"]["household"]["id"]
@@ -234,6 +267,9 @@ def child_files(api: Api, saved: dict[str, dict]) -> None:
         father_cause="illness", father_evidence="document", mother_status="alive", mother_name="Ilvara Quenby",
         lives_with="mother", caregiver_name="Ilvara Quenby", caregiver_relation="mother", caregiver_birth_year=1989,
         caregiver_phone=phone(11), caregiver_work="unemployed", attends_school=False, not_attending_reason="cost",
+        responsible_worker_id=worker, intake_date=day(-75), mother_tongue="English", hobbies="Football, drawing",
+        favourite_subjects="Maths", talents="Repairs small things at home", dream="To build bridges",
+        own_words="I want to sit next to my friend again.",
     )  # fmt: skip
     follow_up(api, tobin["id"], "Ilvara Quenby", [(-75, "intake"), (-8, "presence")], wellbeing=[(-75, 2), (-8, 3)])
     api.post(f"/orphans/{tobin['id']}/goals", {
@@ -251,7 +287,8 @@ def child_files(api: Api, saved: dict[str, dict]) -> None:
         api, ostrey, None, beneficiary_id=people["Odalie"], father_status="alive", father_name="Bramwell Ostrey",
         mother_status="deceased", mother_status_year=TODAY.year - 1, mother_cause="illness", mother_evidence="caregiver_declaration",
         lives_with="father", caregiver_name="Bramwell Ostrey", caregiver_relation="father", caregiver_phone=phone(14),
-        caregiver_work="daily",
+        caregiver_work="daily", responsible_worker_id=worker, intake_date=day(-12), school_type="middle", grade="8",
+        attendance="regular", performance="above", favourite_subjects="Biology", dream="To become a nurse",
     )  # fmt: skip
     follow_up(api, odalie["id"], "Bramwell Ostrey", [(-12, "intake")], wellbeing=[(-12, 3)], assent="given")
     api.post(f"/orphans/{odalie['id']}/submit", {"note": "All papers seen at the first visit."})
@@ -261,7 +298,7 @@ def child_files(api: Api, saved: dict[str, dict]) -> None:
         api, saved["Orrin Vellacott"]["household"]["id"], None, beneficiary_id=people["Sunniva"], father_status="missing",
         mother_status="deceased", mother_status_year=TODAY.year - 3, lives_with="grandparent", caregiver_name="Orrin Vellacott",
         caregiver_relation="grandfather", caregiver_phone=phone(12), caregiver_work="retired",
-        legal_representative="de_facto_caregiver",
+        legal_representative="de_facto_caregiver", responsible_worker_id=worker, school_type="primary", grade="4",
     )  # fmt: skip
 
 
@@ -277,11 +314,19 @@ def follow_up(api: Api, file_id: str, caregiver: str, visits, wellbeing, assent:
         f"/orphans/{file_id}/documents/birth_certificate/file",
         form={}, files={"file": ("birth-certificate.png", "image/png", picture())},
     )  # fmt: skip
+    said = {
+        "intake": {"school_attendance": "not_attending", "support_received": "no", "new_needs": "Winter shoes, a school place",
+                   "note": "First talk at home. The child was shy at first."},
+        "presence": {"school_attendance": "not_attending", "support_received": "partly", "new_needs": "A school place",
+                     "note": "The winter kit arrived. The child was at home and talked with us."},
+    } if len(visits) > 1 else {
+        "intake": {"school_attendance": "regular", "support_received": "no", "new_needs": "A desk to study at",
+                   "note": "The child was at home and talked with us."},
+    }  # fmt: skip
     for (offset, kind), (_, score) in zip(visits, wellbeing):
         visit = api.post(f"/orphans/{file_id}/visits", {
             "kind": kind, "outcome": "done", "visit_date": day(offset), "child_seen": True, "same_address": True,
-            "same_caregiver": True, "school_attendance": "irregular", "health_status": "fair", "support_received": "partly",
-            "new_needs": "Winter shoes", "note": "The child was at home and talked with us.",
+            "same_caregiver": True, "health_status": "fair", **said[kind],
         })  # fmt: skip
         api.post(f"/orphans/{file_id}/wellbeing", {
             "assessed_on": day(offset), "visit_id": visit["id"], "nutrition": score, "shelter_care": score, "protection": score,
