@@ -41,6 +41,15 @@ def sees_orphan_children(user, charity) -> bool:
     return stepup.is_open(user.pk, charity.id)
 
 
+def child_files_in_use(charity) -> bool:
+    """Whether this organization works with child files at all: the module is on, or files are left from when it was."""
+    from apps.modules.gate import module_enabled_sync
+
+    from .models import OrphanFile
+
+    return module_enabled_sync(charity.id, "orphans") or OrphanFile.objects.filter(charity=charity).exists()
+
+
 def link_sees_orphan_children(user, charity) -> bool:
     """`sees_orphan_children` for a per-viewer link (no sign-in to check): while some sign-in of the person is
     unlocked (`stepup.links_open`)."""
@@ -152,14 +161,16 @@ def history_visible(qs, charity, user):
 def history_hidden_q(charity):
     """Generic-history rows about a child with an orphan file: the child's own beneficiary row, the rows filed under
     it (aid records, notes) and the feedback about the child, deleted ones too (the feedback list leaves it out as
-    well). `object_id` / `root_id` hold the id as text."""
+    well). Rows about household members on an assessment go as a whole: they hold no readable value, and a decision on one
+    of them by someone who sees the children would point at the child. `object_id` / `root_id` hold the id as text."""
     from apps.history.models import ChangeLog
 
     from .models import OrphanFile
 
     ids = [str(child_id) for child_id in OrphanFile.objects.filter(charity=charity).values_list("child_id", flat=True)]
+    members = Q(model_label="assessments.AssessmentMember")
     if not ids:
-        return None
+        return members if child_files_in_use(charity) else None
     label = "beneficiaries.Beneficiary"
     feedback = "beneficiaries.BeneficiaryFeedback"
     about_a_child = ChangeLog.objects.filter(
@@ -168,7 +179,8 @@ def history_hidden_q(charity):
         model_label=feedback,
     )
     return (
-        Q(model_label=label, object_id__in=ids)
+        members
+        | Q(model_label=label, object_id__in=ids)
         | Q(root_model=label, root_id__in=ids)
         | Q(model_label=feedback, object_id__in=about_a_child.values("object_id"))
     )

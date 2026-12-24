@@ -1,5 +1,5 @@
 """The household members roster: each row is linked to a `Beneficiary` of the household, made into one, or left
-for a person to decide. Never a silent duplicate:
+for a person to decide:
 
 1. a row that names a member (`beneficiary_id`) is linked to it (it must belong to the household);
 2. a row the person marked `create_new` becomes a new member;
@@ -15,6 +15,12 @@ A child with an orphan file is matched only for a saver who may see the child (`
 else the row goes the way it would if the child did not exist, usually a new member: a link, a review or a refusal
 would tell them of the child. The child's id is kept on the row (`candidate_ids`) and shown only to people who may see
 the child; they link the row to the child.
+
+Reading a roster keeps to the same rule (`shown_link`). Whoever may not see the children of an organization that uses
+child files is not told which person any settled row is: a missing link on one row would point at a hidden child, and a
+false one would mislead. A row they may decide on still shows its candidates. A new version they make is matched by name again.
+A field naming the earlier row would keep a renamed person, but it would also be a way to ask about one row at a time;
+to keep someone whose name changed, the row names the person from the household's member list (`beneficiary_id`).
 
 Names are compared by `text_key`, which keeps letters of every script (Arabic, Cyrillic…): the shared
 spreadsheet `fold` keeps only a–z and digits, so two different non-Latin names would both fold to "" and match.
@@ -96,11 +102,26 @@ def hidden_children(ids, sees_children: bool) -> set[str]:
     return {str(pk) for pk in found}
 
 
-def shown_link(member: AssessmentMember, hidden: set[str]) -> tuple:
-    """(beneficiary id, match status) of a roster row for a reader; `hidden` from `hidden_children`."""
-    if str(member.beneficiary_id) in hidden:
-        return None, AssessmentMember.Match.REVIEW
-    return member.beneficiary_id, member.match_status
+def shows_links(charity, sees_children: bool) -> bool:
+    """Whether a reader is told which person a roster row is."""
+    return sees_children or not shield.child_files_in_use(charity)
+
+
+def under_review(member: AssessmentMember, links: bool, hidden: set[str]) -> bool:
+    """Whether the row waits for a decision as this reader sees it. Someone who is told no links sees only a row with
+    a candidate they may see: any other row under review (the person left the register, or the only candidate is a
+    hidden child) looks settled to them, as a row linked to a hidden child does."""
+    if member.match_status != AssessmentMember.Match.REVIEW:
+        return False
+    return links or any(value not in hidden for value in member.candidate_ids or [])
+
+
+def shown_link(member: AssessmentMember, links: bool, hidden: set[str]) -> tuple:
+    """(beneficiary id, match status) of a roster row for a reader; `hidden` from `hidden_children`. (None, None): not
+    told."""
+    if links:
+        return member.beneficiary_id, member.match_status
+    return None, AssessmentMember.Match.REVIEW if under_review(member, links, hidden) else None
 
 
 def _years_agree(a, b, slack: int = 0) -> bool:

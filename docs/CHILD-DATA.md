@@ -20,6 +20,8 @@ This software can hold some of the most sensitive information an organisation ha
 | Health | Chronic illness, medication, functional difficulties | Its own permission, and each opening is logged |
 | Protection | A concern about a child's safety | Its own permission, and each opening is logged |
 
+Someone who may not open child files is not told which person in the register a household member on an assessment is. The names on the form stay visible to people with the permission for household members, but no row shows whether it belongs to a child with a file.
+
 This table describes assessments and child files. Two other places need attention:
 
 - **A person's general record** can hold an ID number and a type of disability. People who can view sensitive person data see both, and opening them is not logged.

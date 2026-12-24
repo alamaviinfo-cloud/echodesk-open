@@ -6,9 +6,11 @@ import uuid
 from datetime import date
 
 import pytest
+from asgiref.sync import sync_to_async
 
 from apps.assessments.models import AssessmentMember, HouseholdAssessment
 from apps.beneficiaries.models import Beneficiary
+from apps.history.models import ChangeLog
 from apps.orphans.models import OrphanFile
 from tests.assessment_forms import (
     ADAM,
@@ -27,6 +29,7 @@ from tests.assessment_forms import (
 )
 from tests.child_files import modules_on, new_household, staff_with
 from tests.conftest import auth_headers
+from tests.people import switch_modules
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -76,6 +79,13 @@ async def _linked(client, charity, seer, household, round_id) -> dict:
     return made
 
 
+# What the person holding the pen wrote, and the row's own id and place.
+PERSONAL = {
+    "id", "position", "given_name", "family_name", "birth_year", "gender", "relation", "school_work", "needs",
+    "vocational_field",
+}  # fmt: skip
+
+
 def _named(value) -> str:
     return json.dumps(value, default=str)
 
@@ -84,7 +94,7 @@ async def test_saving_a_roster_treats_the_child_as_an_unknown_person(client, cha
     r = await make_round(client, charity, worker)
     exact = await saved(client, charity, worker, form(r["id"], household_id=household.id, members=[SARA, ADAM]))
     # Sara fits the hidden child, Adam fits nobody: the same answer for both.
-    assert [m["match_status"] for m in exact["members"]] == ["created", "created"]
+    assert [m["match_status"] for m in exact["members"]] == [None, None]
     assert exact["review_count"] == 0 and str(child.id) not in _named(exact)
     assert exact["members"][0]["candidate_ids"] == exact["members"][1]["candidate_ids"] == []
     # The person who sees the child finds the row waiting, with the child as the candidate.
@@ -93,33 +103,87 @@ async def test_saving_a_roster_treats_the_child_as_an_unknown_person(client, cha
     assert [c["id"] for c in seen["members"][0]["candidates"]] == [str(child.id)]
 
 
-async def test_the_detail_carries_nothing_of_the_child(client, charity, household, child, worker, locked, seer):
+async def test_no_row_tells_which_one_is_the_child(client, charity, household, child, worker, locked, seer):
+    """One roster with every kind of row there is: a made person, the hidden child, a person who left the register, and
+    a row whose only candidate is the child. Without the child file all of them read alike."""
     r = await make_round(client, charity, seer)
-    made = await _linked(client, charity, seer, household, r["id"])
+    similar = {**SARA, "birth_year": 2016, "family_name": "Exampel"}
+    made = await saved(client, charity, seer, form(r["id"], household_id=household.id, members=[MARY, SARA, ADAM]))
+    waiting = await saved(client, charity, seer, form(r["id"], household_id=household.id, members=[similar]))
+    assert [m["match_status"] for m in made["members"]] == ["created", "linked", "created"]
+    assert waiting["members"][0]["match_status"] == "review"
+    await Beneficiary.objects.filter(id=made["members"][2]["beneficiary_id"]).adelete()
     for user in (worker, locked):
-        seen = await read(client, charity, user, f"/assessments/{made['id']}")
-        row = seen["members"][1]
-        assert (row["beneficiary_id"], row["match_status"]) == (None, "review")
-        assert row["candidate_ids"] == row["candidates"] == []
-        assert str(child.id) not in _named(seen)
+        rows = []
+        for one in (made, waiting):
+            seen = await read(client, charity, user, f"/assessments/{one['id']}")
+            assert (seen["links_hidden"], seen["review_count"]) == (True, 0)
+            assert str(child.id) not in _named(seen)
+            rows += [{k: v for k, v in m.items() if k not in PERSONAL} for m in seen["members"]]
+        assert len(rows) == 4 and all(row == rows[0] for row in rows)
+        assert (rows[0]["beneficiary_id"], rows[0]["match_status"]) == (None, None)
+        assert rows[0]["candidate_ids"] == rows[0]["candidates"] == []
+        listed = await read(client, charity, user, "/assessments", latest_only="false")
+        assert [a["review_count"] for a in listed["results"]] == [0, 0]
+        # Deciding on any of them is the same refusal.
+        answers = set()
+        for one in (made, waiting):
+            await HouseholdAssessment.objects.filter(household=household).aupdate(is_latest=False)
+            await HouseholdAssessment.objects.filter(id=one["id"]).aupdate(is_latest=True)
+            for row in one["members"]:
+                path = url(charity, f"/assessments/{one['id']}/members/{row['id']}/resolve")
+                refused = await client.post(path, json={"action": "create"}, headers=auth_headers(user))
+                answers.add((refused.status_code, refused.text))
+        assert answers == {(409, '{"detail":"error.assessments.member_not_in_review"}')}
     seen = await read(client, charity, seer, f"/assessments/{made['id']}")
-    assert (seen["members"][1]["beneficiary_id"], seen["members"][1]["match_status"]) == (str(child.id), "linked")
+    assert [m["match_status"] for m in seen["members"]] == ["created", "linked", "review"]
+    assert (seen["members"][1]["beneficiary_id"], seen["links_hidden"]) == (str(child.id), False)
 
 
-async def test_a_linked_child_reads_like_a_row_whose_person_left(client, charity, household, child, worker, seer):
-    """The same roster row, once linked to the hidden child and once to a person deleted since."""
+async def test_an_organization_without_child_files_keeps_its_links(client, charity, worker):
+    await sync_to_async(modules_on)(charity)
+    r = await make_round(client, charity, worker)
+    made = await saved(client, charity, worker, form(r["id"], members=[MARY]))
+    assert (made["links_hidden"], made["members"][0]["match_status"]) == (True, None)
+    await sync_to_async(switch_modules)(charity, orphans=False)
+    seen = await read(client, charity, worker, f"/assessments/{made['id']}")
+    assert (seen["links_hidden"], seen["members"][0]["match_status"]) == (False, "created")
+    assert seen["members"][0]["beneficiary_id"]
+
+
+async def test_a_worker_s_new_version_keeps_what_waits_for_the_childs_team(
+    client, charity, household, child, worker, seer
+):
     r = await make_round(client, charity, seer)
-    made = await _linked(client, charity, seer, household, r["id"])
-    other = await saved(
-        client, charity, seer,
-        form(r["id"], household={"head_name": "Other Example", "phone": "+90 555 000 00 02"}, members=[MARY, SARA]),
-    )  # fmt: skip
-    await Beneficiary.objects.filter(id=other["members"][1]["beneficiary_id"]).adelete()
-    rows = []
-    for one in (made, other):
-        seen = await read(client, charity, worker, f"/assessments/{one['id']}")
-        rows.append({k: v for k, v in seen["members"][1].items() if k != "id"} | {"count": seen["review_count"]})
-    assert rows[0] == rows[1]
+    first = await saved(client, charity, worker, form(r["id"], household_id=household.id, members=[SARA]))
+    second = await saved(client, charity, worker, next_version(first, r["id"], members=[SARA]))
+    assert (second["members"][0]["match_status"], second["review_count"]) == (None, 0)
+    seen = await read(client, charity, seer, f"/assessments/{second['id']}")
+    assert seen["review_count"] == 1 and str(child.id) in seen["members"][0]["candidate_ids"]
+
+
+async def test_the_history_does_not_show_which_row_was_decided(client, charity, household, child, worker, seer):
+    r = await make_round(client, charity, seer)
+    made = await saved(client, charity, worker, form(r["id"], household_id=household.id, members=[MARY, SARA]))
+    row = made["members"][1]["id"]
+    path = url(charity, f"/assessments/{made['id']}/members/{row}/resolve")
+    body = {"action": "link", "beneficiary_id": str(child.id)}
+    assert (await client.post(path, json=body, headers=auth_headers(seer))).status_code == 200
+    assert await ChangeLog.objects.filter(object_id=row, action="update").aexists()
+    query = {"root_model": "beneficiaries.BeneficiaryHousehold", "root_id": str(household.id)}
+    listed = await read(client, charity, worker, "/history", **query)
+    assert listed["results"] and row not in _named(listed)
+    # Also after the only file is gone.
+    await OrphanFile.objects.filter(child=child).adelete()
+    assert row not in _named(await read(client, charity, worker, "/history", **query))
+
+
+async def test_a_file_opened_by_mistake_leaves_no_mark_on_the_row(client, charity, household, child, worker, seer):
+    r = await make_round(client, charity, seer)
+    made = await saved(client, charity, worker, form(r["id"], household_id=household.id, members=[SARA]))
+    await OrphanFile.objects.filter(child=child).adelete()
+    seen = await read(client, charity, worker, f"/assessments/{made['id']}")
+    assert (seen["members"][0]["match_status"], seen["members"][0]["candidate_ids"]) == (None, [])
 
 
 async def test_the_needs_map_names_no_child_and_its_counts_agree(
@@ -136,7 +200,7 @@ async def test_the_needs_map_names_no_child_and_its_counts_agree(
         listed = await read(client, charity, user, "/assessments/needs/children_support")
         assert listed["people"] == counted["count"] and str(child.id) not in _named(listed)
         person = listed["results"][0]["people"][0]
-        assert (person["beneficiary_id"], person["match_status"]) == (None, "review")
+        assert (person["beneficiary_id"], person["match_status"], listed["links_hidden"]) == (None, None, True)
     listed = await read(client, charity, seer, "/assessments/needs/children_support")
     person = listed["results"][0]["people"][0]
     assert (person["beneficiary_id"], person["match_status"]) == (str(child.id), "linked")

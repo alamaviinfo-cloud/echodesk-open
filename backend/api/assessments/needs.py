@@ -226,10 +226,10 @@ def list_sync(charity, viewer: Viewer, key: str, round_id=None, region=None, com
                 "people": [
                     {
                         "member_id": m.id,
-                        "beneficiary_id": shown_link(m, hidden)[0],
+                        "beneficiary_id": shown_link(m, viewer.links, hidden)[0],
                         "name": m.full_name if sees_names else "",
                         "age": _age(m, today) if sees_names else None,
-                        "match_status": shown_link(m, hidden)[1],
+                        "match_status": shown_link(m, viewer.links, hidden)[1],
                     }
                     for m in hit.people
                 ],
@@ -240,5 +240,6 @@ def list_sync(charity, viewer: Viewer, key: str, round_id=None, region=None, com
         "households": len(rows),
         "people": sum(len(r["people"]) for r in rows),
         "names_hidden": not sees_names,
+        "links_hidden": not viewer.links,
         "results": rows,
     }

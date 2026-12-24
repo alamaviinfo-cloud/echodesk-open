@@ -10,6 +10,8 @@ from apps.assessments.sensitive import SPECIAL_GROUPS, SPECIAL_PERMISSIONS
 from apps.orphans import shield
 from apps.rbac.services import RBACService
 
+from . import roster
+
 VIEW = "assessments.view"
 COLLECT = "assessments.collect"
 MANAGE = "assessments.manage"
@@ -35,6 +37,9 @@ class Viewer:
     beneficiaries_view: bool = False
     # May see children with an orphan file (`apps/orphans/shield.py`).
     children: bool = False
+    # Which person of the register a roster row is. Without this right to see the children it is told for no row at all
+    # where child files are in use: one row without it would name the child (`roster.shown_link`).
+    links: bool = False
 
     @property
     def reads(self) -> bool:
@@ -51,10 +56,11 @@ class Viewer:
 
 def viewer_sync(user, charity) -> Viewer:
     children = shield.sees_orphan_children(user, charity)
+    links = roster.shows_links(charity, children)
     if RBACService.is_owner(user, charity):
         return Viewer(
             user, view=True, collect=True, manage=True, sensitive=True, special=frozenset(SPECIAL_GROUPS),
-            export_sensitive=True, beneficiaries_view=True, children=children,
+            export_sensitive=True, beneficiaries_view=True, children=children, links=links,
         )  # fmt: skip
     granted = RBACService.get_user_permissions(user, charity)
     return Viewer(
@@ -67,6 +73,7 @@ def viewer_sync(user, charity) -> Viewer:
         export_sensitive=EXPORT_SENSITIVE in granted,
         beneficiaries_view="beneficiaries.view" in granted,
         children=children,
+        links=links,
     )
 
 

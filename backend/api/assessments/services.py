@@ -351,8 +351,9 @@ def _save_roster(charity, user, assessment, household, rows: list[dict], on_crea
 def resolve_member_sync(charity, user, assessment_id, member_id, action: str, beneficiary_id=None) -> dict:
     """The decision on a row under review. Someone who may see orphan children also decides on a row that was saved by
     someone who may not and fits such a child: "link" puts the child on the row (the member made in the child's place
-    stays in the register until it is removed there), "create" says they are two people. A row linked to a child this
-    person may not see is under review for them (`_waits`); their decision keeps the child's id on the row."""
+    stays in the register until it is removed there), "create" says they are two people. Someone who may not decides only
+    on rows they see under review (`roster.under_review`); every other row gets one and the same 409, and what they
+    decide keeps the child's id on the row."""
     sees_children = shield.sees_orphan_children(user, charity)
     with transaction.atomic():
         member = (
@@ -368,7 +369,7 @@ def resolve_member_sync(charity, user, assessment_id, member_id, action: str, be
             raise HTTPException(status_code=409, detail="error.assessments.stale_version")
         ids = [str(value) for value in (member.beneficiary_id, *(member.candidate_ids or [])) if value]
         hidden = roster.hidden_children([beneficiary_id, *ids], sees_children)
-        in_review = member.match_status == AssessmentMember.Match.REVIEW or str(member.beneficiary_id) in hidden
+        in_review = roster.under_review(member, roster.shows_links(charity, sees_children), hidden)
         if not in_review and not (sees_children and member.candidate_ids):
             raise HTTPException(status_code=409, detail="error.assessments.member_not_in_review")
         household = member.assessment.household
@@ -444,26 +445,32 @@ def _blank(value):
 
 def _waits(m: AssessmentMember, viewer: Viewer, hidden: set[str]) -> bool:
     """A decision waits on the row: it is under review or, for someone who may see orphan children, it was saved by
-    someone who may not and fits such a child. For someone who may not, a row linked to such a child looks like any
-    row whose person left the register: under review, no person (a link without a person would name the child)."""
-    if viewer.children and m.candidate_ids:
-        return True
-    return roster.shown_link(m, hidden)[1] == AssessmentMember.Match.REVIEW
+    someone who may not and fits such a child."""
+    return bool(viewer.children and m.candidate_ids) or roster.under_review(m, viewer.links, hidden)
 
 
-def _waiting_rows(viewer: Viewer) -> Count:
+def _waiting_rows(charity, viewer: Viewer) -> Count:
     """`_waits`, counted per assessment in the database."""
     waits = Q(members__match_status=AssessmentMember.Match.REVIEW)
     if viewer.children:
         waits |= Q(members__candidate_ids__0__isnull=False)
-    else:
-        waits |= shield.has_file_q("members__beneficiary__")
+    elif not viewer.links:
+        # Open decisions are few, and their candidates are a JSON list: read here, for every database alike.
+        rows = list(
+            AssessmentMember.objects.filter(
+                assessment__charity=charity, match_status=AssessmentMember.Match.REVIEW, candidate_ids__0__isnull=False
+            ).only("match_status", "candidate_ids")
+        )
+        hidden = roster.hidden_children([c for m in rows for c in m.candidate_ids], viewer.children)
+        waits = Q(members__in=[m.id for m in rows if roster.under_review(m, viewer.links, hidden)])
     return Count("members", filter=waits)
 
 
 def _member_out(m: AssessmentMember, viewer: Viewer, candidates: dict, hidden: set[str]) -> dict:
-    shown = [c for c in (m.candidate_ids or []) if c not in hidden]
-    beneficiary_id, match_status = roster.shown_link(m, hidden)
+    # On a settled row a candidate is kept only for people who see the children: it is, or once was, a child with a file.
+    open_row = viewer.children or roster.under_review(m, viewer.links, hidden)
+    shown = [c for c in (m.candidate_ids or []) if c not in hidden] if open_row else []
+    beneficiary_id, match_status = roster.shown_link(m, viewer.links, hidden)
     out = {
         "id": m.id,
         "position": m.position,
@@ -563,6 +570,7 @@ def serialize(assessment: HouseholdAssessment, viewer: Viewer, *, detail: bool =
         candidates = _review_candidates(assessment, members, viewer)
         named = [value for m in members for value in (m.beneficiary_id, *(m.candidate_ids or []))]
         hidden = roster.hidden_children(named, viewer.children)
+        out["links_hidden"] = not viewer.links
         out["members"] = [_member_out(m, viewer, candidates, hidden) for m in members]
         out["review_count"] = sum(1 for m in members if _waits(m, viewer, hidden))
         out["possible_duplicates"] = _possible_duplicates_out(assessment)
@@ -682,7 +690,7 @@ def filtered_rows(charity, viewer: Viewer, filters: dict) -> list[HouseholdAsses
         HouseholdAssessment.objects.filter(charity=charity)
         .select_related("round", "household")
         .annotate(
-            n_review=_waiting_rows(viewer),
+            n_review=_waiting_rows(charity, viewer),
             n_members=Count("members"),
         )
     )
@@ -743,7 +751,7 @@ def household_summary_sync(charity, viewer: Viewer, household_id) -> dict:
         HouseholdAssessment.objects.filter(charity=charity, household_id=household_id)
         .select_related("round", "household")
         .annotate(
-            n_review=_waiting_rows(viewer),
+            n_review=_waiting_rows(charity, viewer),
             n_members=Count("members"),
         )
         .order_by("-version")
