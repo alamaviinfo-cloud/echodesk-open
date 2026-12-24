@@ -73,4 +73,5 @@ class Command(BaseCommand):
         self.stdout.write(f"Invited {owner.invitation.email} as the owner.")
         link = invitation_tokens.inviter_link(owner.invitation)
         if link:
-            self.stdout.write(f"E-mail is not delivered here. Give them this link: {link}")
+            self.stdout.write("E-mail is not delivered here. Give them this link:")
+            self.stdout.write(link)

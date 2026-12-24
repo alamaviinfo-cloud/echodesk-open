@@ -5,14 +5,14 @@ from pydantic_settings import BaseSettings
 
 
 class EmailBackend(Enum):
-    console = "console"  # prints mails to the server log (development default)
+    console = "console"  # prints the text of a mail to the server log (development default)
     smtp = "smtp"
     locmem = "locmem"  # keeps mails in django.core.mail.outbox (tests)
     dummy = "dummy"  # drops every mail
 
 
 DJANGO_EMAIL_BACKENDS = {
-    EmailBackend.console: "django.core.mail.backends.console.EmailBackend",
+    EmailBackend.console: "apps.mailer.console.EmailBackend",
     EmailBackend.smtp: "django.core.mail.backends.smtp.EmailBackend",
     EmailBackend.locmem: "django.core.mail.backends.locmem.EmailBackend",
     EmailBackend.dummy: "django.core.mail.backends.dummy.EmailBackend",

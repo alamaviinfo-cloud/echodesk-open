@@ -1,14 +1,17 @@
 """The mailer: a mail goes out once, after the transaction, is tried again when the server fails, and keeps no link."""
 
 from datetime import timedelta
+from io import StringIO
 
 import pytest
 import time_machine
+from django.core.mail import EmailMultiAlternatives
 from django.core.management import call_command
 from django.db import transaction
 from django.utils import timezone
 
 from apps.mailer import services
+from apps.mailer.console import EmailBackend as ConsoleBackend
 from apps.mailer.models import OutboundEmail
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -127,3 +130,14 @@ def test_the_content_of_an_old_mail_is_erased_and_the_log_stays(mailoutbox):
     row.refresh_from_db()
     assert (row.body_text, row.body_html, row.context) == ("", "", {})
     assert (row.to_address, row.status) == ("person@example.org", "sent")
+
+
+def test_the_development_server_prints_a_mail_as_text_with_whole_links():
+    out = StringIO()
+    link = "https://app.example.org/invite/" + "a1=" * 60
+    message = EmailMultiAlternatives("Your invitation ✓", f"Open this link:\n{link}\n", to=["person@example.org"])
+    message.attach_alternative(f"<p>{link}</p>", "text/html")
+    assert ConsoleBackend(stream=out).send_messages([message]) == 1
+    lines = out.getvalue().splitlines()
+    assert link in lines and "Subject: Your invitation ✓" in lines
+    assert "<p>" not in out.getvalue() and len(lines) < 12

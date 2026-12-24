@@ -82,7 +82,8 @@ def test_the_command_makes_a_working_organization(outsider_user, seed_permission
 
 
 def test_the_command_prints_the_link_only_while_mail_is_not_delivered(seed_permissions, monkeypatch, mailoutbox):
-    assert "/invite/" in _create(name="River Aid", owner_email="founder@example.org")
+    printed = _create(name="River Aid", owner_email="founder@example.org").splitlines()
+    assert printed[-1].startswith("http") and "/invite/" in printed[-1]  # whole, on a line of its own
     monkeypatch.setattr(invitation_tokens, "email_delivers", lambda: True)
     assert "/invite/" not in _create(slug="river-aid", owner_email="founder@example.org")
     assert len(mailoutbox) == 2
