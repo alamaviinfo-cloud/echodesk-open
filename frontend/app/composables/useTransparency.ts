@@ -3,7 +3,7 @@ import { COLOR_USER_KEY } from "~/utils/colorMode";
 import { isClient } from "~/utils/env";
 
 /**
- * The account's "Reduce transparency" on this device (next to the colour mode): Cam's glass turns opaque. Only
+ * The account's "Reduce transparency" on this device (next to the colour mode): glass turns opaque. Only
  * Chrome has the OS setting (`prefers-reduced-transparency`), so the app needs its own. The head script applies
  * the stored choice before paint (utils/cam.ts); this reads and changes it.
  */

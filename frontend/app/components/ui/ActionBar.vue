@@ -9,7 +9,7 @@ import { mediaBelow } from "~/utils/breakpoints";
 import { PREFER_PRIMARY_KEY, PRIMARY_GROUP_KEY, createPrimaryGroup } from "~/utils/camPrimary";
 
 /**
- * Renderless (no DOM): tells the buttons inside an action whether it is the one `primary` prefers, for Cam's
+ * Renderless (no DOM): tells the buttons inside an action whether it is the one `primary` prefers, for the glass design's
  * single-primary rule. Every action gets one, so a change of the preferred action never remounts anything.
  */
 const ActionSlot = defineComponent({
@@ -42,7 +42,7 @@ export default defineComponent({
     /** How many actions stay visible on phones. */
     keep: { type: Number, default: 1 },
     /**
-     * Cam simplicity: how many actions stay visible on wide screens too; the rest go into the same "⋯"
+     * Glass simplicity: how many actions stay visible on wide screens too; the rest go into the same "⋯"
      * sheet. Unset: every action shows from `md`, as before.
      */
     wideKeep: { type: Number, default: undefined },

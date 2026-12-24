@@ -9,10 +9,10 @@ export interface ConfirmOptions {
   danger?: boolean;
   /**
    * The record the action applies to, so the button reads "<verb> <subject>" (e.g.
-   * "Delete “June list”") instead of a bare "OK". Without Cam the button keeps `confirmText` as before.
+   * "Delete “June list”") instead of a bare "OK". Without the glass design the button keeps `confirmText` as before.
    */
   subject?: string;
-  /** The button's verb under Cam; defaults to `confirmText`. */
+  /** The button's verb in the glass design; defaults to `confirmText`. */
   verb?: string;
 }
 

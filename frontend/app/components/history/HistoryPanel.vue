@@ -9,7 +9,7 @@ import { usePanelRecord } from "~/composables/usePanelRecord";
 /**
  * One step of the history beside the list (`?item=<step key>`). There is no single-entry endpoint, so the panel shows
  * only a step of the list read in its own organization (`loadedFor`); a switch closes it and waits for the new list.
- * Undo asks a named confirmation first (focus on Cancel) and is the server's own revert, as without Cam.
+ * Undo asks a named confirmation first (focus on Cancel) and is the server's own revert, as without the glass design.
  */
 const props = defineProps<{ panel: RecordPanel; history: ReturnType<typeof useChangeHistory> }>();
 

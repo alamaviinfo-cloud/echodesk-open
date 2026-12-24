@@ -8,7 +8,7 @@ export function revealTabLtr(box: HTMLElement, el: HTMLElement, margin = 24) {
   else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth;
 }
 
-/** Cam's reveal: measured on screen, so it also holds right to left (where `scrollLeft` runs negative). */
+/** The glass design's reveal: measured on screen, so it also holds right to left (where `scrollLeft` runs negative). */
 export function revealTab(box: HTMLElement, el: HTMLElement, margin = 24) {
   const strip = box.getBoundingClientRect();
   const tab = el.getBoundingClientRect();

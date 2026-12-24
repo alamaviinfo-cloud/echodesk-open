@@ -31,7 +31,7 @@ const help = useHelpUrl();
 // Brand-tinted icon disc and a clearer title, from `cam-ui.css`; flat on the sheet,
 // never a card.
 
-// Cam moment: arrives once per session, a filtered one fades. Not over hydrated server
+// Glass moment: arrives once per session, a filtered one fades. Not over hydrated server
 // markup, which is already on screen.
 const root = ref<HTMLElement | null>(null);
 const hydrating = typeof tryUseNuxtApp === "function" && !!tryUseNuxtApp()?.isHydrating;

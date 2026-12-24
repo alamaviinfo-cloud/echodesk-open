@@ -77,7 +77,7 @@ function onInput(event: Event) {
   }, props.debounce);
 }
 onBeforeUnmount(() => clearTimeout(timer));
-// The search box is a Cam field.
+// The search box is a glass field.
 const cam = useCamUi();
 </script>
 

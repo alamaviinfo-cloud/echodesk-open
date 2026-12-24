@@ -1,4 +1,4 @@
-/* Cam Tasks and Notifications parts: the
+/* Glass Tasks and Notifications parts: the
  * "Now" line between late and coming tasks and the sentence field that adds a task, the actions under a notification row and the bell layer. Same mechanism as
  * cam-ui-page.css (`:where(html[class~="cam"])`, components layer). Content stays opaque. */
 

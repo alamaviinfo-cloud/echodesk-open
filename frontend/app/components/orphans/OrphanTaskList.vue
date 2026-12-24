@@ -6,7 +6,7 @@ import { noteError } from "~/utils/orphanWorkflow";
 import OrphanTaskCloseForm from "~/components/orphans/OrphanTaskCloseForm.vue";
 
 // The module's own work items (a child never lands in the general task module): what, until when, and "Kapat" with
-// what was done. A suspension task closes only with the reinstate or exit decision. `inline` (Cam, the supervisor's
+// what was done. A suspension task closes only with the reinstate or exit decision. `inline` (the glass design, the supervisor's
 // screen): the close form opens in the task's row instead of the window.
 const props = defineProps<{ tasks: OrphanTask[]; canClose: boolean; showFile?: boolean; inline?: boolean }>();
 const emit = defineEmits<{ closed: [task: OrphanTask] }>();

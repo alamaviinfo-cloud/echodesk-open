@@ -22,7 +22,7 @@ export function camBeforePaint() {
     document.documentElement.classList.toggle("cam", !/[?&]embed=1(&|$)/.test(location.search));
     const user = localStorage.getItem("appearance:user") || "guest";
     document.documentElement.classList.toggle("reduce-transparency", localStorage.getItem("appearance:transparency:" + user) === "reduce");
-  } catch { /* Storage blocked: Cam is on (set above); "Reduce transparency" waits for the account card. */ }
+  } catch { /* Storage blocked: the glass design is on (set above); "Reduce transparency" waits for the account card. */ }
 }
 
 export const camHeadScript = () => `(${camBeforePaint.toString()})();`;

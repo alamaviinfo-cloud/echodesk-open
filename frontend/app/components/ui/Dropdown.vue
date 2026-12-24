@@ -38,7 +38,7 @@ const menuId = useId();
 /** Opens upward when there isn't room below the trigger. */
 const flipUp = ref(false);
 const fixedStyle = ref<Record<string, string>>({});
-/** Cam only: the sideways shift (px) that keeps the open menu on screen (a right-aligned "⋯" near a phone's left edge). */
+/** The glass design only: the sideways shift (px) that keeps the open menu on screen (a right-aligned "⋯" near a phone's left edge). */
 const edgeShift = ref(0);
 const triggerAttrs = computed(() => ({
   "aria-haspopup": (props.panel ? "dialog" : "menu") as "dialog" | "menu",

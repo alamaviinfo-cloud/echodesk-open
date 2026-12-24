@@ -12,7 +12,7 @@ interface SheetDragOptions {
    * dirty guard is about to ask first).
    */
   onDismiss: () => boolean;
-  /** When a release closes the sheet; default `shouldDismissSheet` (Cam passes `shouldDismissCamSheet`). */
+  /** When a release closes the sheet; default `shouldDismissSheet` (the glass design passes `shouldDismissCamSheet`). */
   dismissRule?: DismissRule;
 }
 

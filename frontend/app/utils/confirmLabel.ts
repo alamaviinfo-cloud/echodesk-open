@@ -11,8 +11,8 @@ export function shortSubject(subject: string, max = CONFIRM_SUBJECT_MAX): string
 }
 
 /**
- * The confirm button's label. Under Cam a named confirmation reads "<verb> <subject>"; the
- * verb is `verb`, else `confirmText`, else the plain "Onayla". Without Cam, or without a subject, it is today's label.
+ * The confirm button's label. In the glass design a named confirmation reads "<verb> <subject>"; the
+ * verb is `verb`, else `confirmText`, else the plain "Onayla". Without the glass design, or without a subject, it is today's label.
  */
 export function confirmLabel(options: ConfirmOptions, cam: boolean, t: Translate): string {
   const plain = options.confirmText || t("common.confirm");

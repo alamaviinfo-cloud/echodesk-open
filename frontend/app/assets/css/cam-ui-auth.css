@@ -1,7 +1,7 @@
-/* Cam sign-in face: `layouts/auth.vue` and the sign-in, password and
+/* Glass sign-in face: `layouts/auth.vue` and the sign-in, password and
  * invitation pages: the light field with the echo rings and the product's words on
  * one side, the opaque sheet with the form on the other. No glass: nothing floats here. Same mechanism as
- * `cam-ui.css` (components layer, `:where(html[class~="cam"])`), so with Cam off no hook is rendered and nothing here
+ * `cam-ui.css` (components layer, `:where(html[class~="cam"])`), so with the glass design off no hook is rendered and nothing here
  * applies. Logical properties only (RTL); dark comes from the remapped v2 roles. */
 
 @layer components {

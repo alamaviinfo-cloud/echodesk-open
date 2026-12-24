@@ -6,7 +6,7 @@ import { usePhotoImport } from "~/composables/usePhotoImport";
 /**
  * The organization's switch (off by default): only for people the server lets change it
  * (`can_toggle`). Turning it on is confirmed, because from then on photos of children's papers go to Claude.
- * `inline` (Cam's one status line): no box; the hint stays the switch's description for assistive technology and the
+ * `inline` (the glass design's one status line): no box; the hint stays the switch's description for assistive technology and the
  * confirm still says what turning it on means.
  */
 const props = defineProps<{ status: PhotoImportStatus; inline?: boolean }>();

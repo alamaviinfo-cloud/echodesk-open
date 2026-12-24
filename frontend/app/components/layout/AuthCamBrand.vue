@@ -2,7 +2,7 @@
 import { useBrand } from "~/composables/useBrand";
 
 /**
- * The product's side of the Cam sign-in face: logo B and
+ * The product's side of the glass sign-in face: logo B and
  * the live product name, the product's words, and the echo rings on the light field. Never a tenant's name or logo: the
  * organization is chosen after sign-in, and a shared device must not show whose it was (signed out, the accent is the
  * default brand's).

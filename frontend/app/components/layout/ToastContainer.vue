@@ -15,7 +15,7 @@ const ICON_COLORS = {
   warning: "text-warning",
 } as const;
 
-// Cam: dense glass at the bottom centre, risen on the spring, a thin
+// The glass design: dense glass at the bottom centre, risen on the spring, a thin
 // countdown line that stops while the pointer or focus is on the toast; an "Open" action is a real link.
 const cam = useCamLayer();
 // A pause ends on its own: a toast that rises under a resting pointer (or a tap on a phone, which never "leaves") or

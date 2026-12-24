@@ -15,8 +15,8 @@ function start() {
 }
 
 /**
- * Whether Cam is drawn on this page (`html.cam`), for the shared layer primitives (`UiModal`, `UiDrawer`). They follow
- * the class: the Cam panel only looks right where `cam.css` applies (not on `?embed=1` pages), and they also render outside the staff shell and in isolated tests, where there is no
+ * Whether the glass design is drawn on this page (`html.cam`), for the shared layer primitives (`UiModal`, `UiDrawer`). They follow
+ * the class: the glass panel only looks right where `cam.css` applies (not on `?embed=1` pages), and they also render outside the staff shell and in isolated tests, where there is no
  * charity context. `plugins/cam.client.ts` and the head script own the class.
  */
 export function useCamLayer(): Readonly<Ref<boolean>> {

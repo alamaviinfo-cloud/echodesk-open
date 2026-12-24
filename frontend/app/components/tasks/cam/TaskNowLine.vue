@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
 /**
- * Cam's "Now" line on Tasks: a thin accent rule with the clock where the late
+ * The glass design's "Now" line on Tasks: a thin accent rule with the clock where the late
  * tasks end and the ones still ahead begin. A task has a due day and no time, so "now" sits between the
  * groups. Decorative: the group titles already say the same thing to screen readers.
  */

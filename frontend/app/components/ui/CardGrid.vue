@@ -4,7 +4,7 @@ import { useCamFlip } from "~/composables/useCamFlip";
 
 /**
  * A grid of record cards: as many columns as fit, never a card narrower than its minimum, one
- * column on phones. Children are `<li>`s, usually each holding a `UiRecordCard`. Under Cam the cards slide to their
+ * column on phones. Children are `<li>`s, usually each holding a `UiRecordCard`. In the glass design the cards slide to their
  * new places when a filter or a sort changes the grid (up to 50 cards).
  */
 withDefaults(defineProps<{

@@ -1,4 +1,4 @@
-/* Cam settings (`/settings`): an opened section enters on the spring. A `v-show` section restarts the animation each time it is shown
+/* Glass settings (`/settings`): an opened section enters on the spring. A `v-show` section restarts the animation each time it is shown
  * again. Outside any layer. Transform / opacity only; reduced motion keeps a short fade. */
 html.cam .settings-cam-section {
   animation: settings-cam-section-in var(--cam-dur-spring) var(--cam-ease-spring) backwards;

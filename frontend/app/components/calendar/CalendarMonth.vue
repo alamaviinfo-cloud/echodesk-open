@@ -5,7 +5,7 @@ import { addDaysIso, parseIsoDate, todayIso } from "~/utils/date";
 import { monthWeeks, sameMonth, stepDay, type CalendarItem } from "~/utils/calendarGrid";
 
 /**
- * Cam month grid: one focusable day (roving tabindex, `role="grid"`), ←→ day, ↑↓ week,
+ * Glass month grid: one focusable day (roving tabindex, `role="grid"`), ←→ day, ↑↓ week,
  * Home/End, PageUp/PageDown month, Enter or a click opens the day panel. A day shows up to three items and "+n daha";
  * the item chips are mouse shortcuts (the day's label names them for keyboard and screen readers). Phones show dots.
  */

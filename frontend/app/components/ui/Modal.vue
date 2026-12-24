@@ -30,7 +30,7 @@ const props = withDefaults(
     hideClose?: boolean;
     /** Stacking layer; confirm dialogs sit above regular modals. */
     layer?: "base" | "top";
-    /** Under Cam: the confirmation card is dense glass (short text and buttons only, never a form). */
+    /** In the glass design: the confirmation card is dense glass (short text and buttons only, never a form). */
     glass?: boolean;
   }>(),
   { size: "md", layer: "base", guard: true },

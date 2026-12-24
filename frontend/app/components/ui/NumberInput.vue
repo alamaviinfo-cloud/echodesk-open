@@ -88,7 +88,7 @@ function onInput(event: Event) {
   const fixed = parsed.toFixed(props.decimals);
   emit("update:modelValue", props.padDecimals ? fixed : String(Number(fixed)));
 }
-// A standalone field takes the Cam field look; `bare` (inside tables) the quiet
+// A standalone field takes the glass field look; `bare` (inside tables) the quiet
 // in-cell look.
 const cam = useCamUi();
 </script>

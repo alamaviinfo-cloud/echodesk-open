@@ -21,7 +21,7 @@ export type FilterDef =
    */
   | { type: "select"; key: string; label: string; options: FilterOption[]; placeholder?: string; labelled?: boolean }
   /**
-   * `defaultValue`: the option that applies when none is chosen (the API's fallback); Cam's segmented control shows it
+   * `defaultValue`: the option that applies when none is chosen (the API's fallback); the glass design's segmented control shows it
    * chosen instead of a leading "All".
    */
   | { type: "chips"; key: string; label: string; options: FilterOption[]; multiple?: boolean; labelled?: boolean; defaultValue?: string }
@@ -75,7 +75,7 @@ export function toggleChip(current: FilterValue | undefined, value: string, mult
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-/** Cam draws a single-choice chip filter with a few options as one segmented control (wide screens only). */
+/** The glass design draws a single-choice chip filter with a few options as one segmented control (wide screens only). */
 export const SEGMENT_MAX_OPTIONS = 6;
 export function segmentedChips(def: FilterDef): boolean {
   return def.type === "chips" && !def.multiple && def.options.length > 0 && def.options.length <= SEGMENT_MAX_OPTIONS;
@@ -101,7 +101,7 @@ export function chipOn(current: FilterValue | undefined, value: string): boolean
   return Array.isArray(current) ? current.includes(value) : current === value;
 }
 
-/** A filter chip without Cam (Cam draws `cam-chip`): pressed = brand soft. */
+/** A filter chip without the glass design (the glass design draws `cam-chip`): pressed = brand soft. */
 export const FILTER_CHIP_CLASS = "inline-flex min-h-9 items-center gap-v2-4 rounded-full border px-v2-12 text-v2-body-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:min-h-11";
 export const FILTER_CHIP_ON = "border-v2-brand bg-v2-brand-soft text-v2-brand-text";
 export const FILTER_CHIP_OFF = "border-v2-border bg-v2-surface text-v2-text hover:bg-v2-subtle";

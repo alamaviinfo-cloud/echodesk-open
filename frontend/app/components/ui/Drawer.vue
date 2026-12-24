@@ -38,7 +38,7 @@ const titleId = useId();
 provide(ACTION_LIST_KEY, false);
 provide(FORM_SHELL, null);
 
-// Cam draws a right-hand drawer as its floating panel (bottom sheet on phones); left drawers (navigation) stay.
+// The glass design draws a right-hand drawer as its floating panel (bottom sheet on phones); left drawers (navigation) stay.
 const cam = useCamLayer();
 const camPanel = computed(() => cam.value && props.side === "right");
 

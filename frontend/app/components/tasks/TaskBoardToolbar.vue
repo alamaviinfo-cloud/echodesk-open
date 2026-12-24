@@ -25,7 +25,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 // The kanban view is "Columns", never "Board". The views are chips (pressed = brand soft) and the
-// progress bar takes the Cam roles.
+// progress bar takes the glass roles.
 const viewLabel = (key: string) => t(key === "kanban" ? "tasks.views.columns" : `tasks.view.${key}`);
 const VIEWS = [
   { key: "list", icon: List },

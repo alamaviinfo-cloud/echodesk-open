@@ -1,7 +1,7 @@
 import type { SurveyListItem, SurveyOut, SurveyStatus } from "~/types/surveys";
 import type { StatusFamily } from "~/utils/status";
 
-/** Cam's ring for a survey's state: a draft is an empty ring, an open survey active, a closed one struck through. */
+/** The glass design's ring for a survey's state: a draft is an empty ring, an open survey active, a closed one struck through. */
 export const SURVEY_FAMILY: Record<SurveyStatus, StatusFamily> = { draft: "draft", open: "active", closed: "closed" };
 
 /** The ways a survey collects answers (internal, field, public link) in the list's order, as message keys. */
@@ -13,7 +13,7 @@ export function surveyModeKeys(survey: Pick<SurveyListItem, "internal_enabled" |
   return keys;
 }
 
-/** A single survey read in the list row's shape (the Cam panel shows either). */
+/** A single survey read in the list row's shape (the glass panel shows either). */
 export function surveyListRow(survey: SurveyOut): SurveyListItem {
   return {
     id: survey.id, title: survey.title, purpose: survey.purpose, status: survey.status, languages: survey.languages,

@@ -1,11 +1,11 @@
 /**
- * Cam's accent-derived colours, computed from the tenant's brand so per-org colours keep working.
+ * The glass design's accent-derived colours, computed from the tenant's brand so per-org colours keep working.
  *
  * The accent is mixed into near-neutral greys, as CSS would with `color-mix(in oklch, …)`. The v2 role variables
  * are RGB triplets (Tailwind's `rgb(var(--v2-x) / <alpha>)`), which CSS cannot compute from a colour, so the same
  * mixes are done here and set inline on `<html>` as `--cam-light-<role>` / `--cam-dark-<role>`; `cam.css` picks
  * the set for the active theme. Text and strong borders are then nudged until they meet AA (4.5:1, 3:1) on every
- * Cam surface, whatever the tenant colour.
+ * glass surface, whatever the tenant colour.
  */
 import { contrastRatio, themeScale, type Rgb } from "~/utils/theme";
 
@@ -123,7 +123,7 @@ export function camPalette(brandHex: string): { light: CamRoles; dark: CamRoles 
 }
 
 /**
- * Roles the older shadcn tokens (`--background`, `--card`, `--border`, `--input`, `--ring`, …) take under Cam.
+ * Roles the older shadcn tokens (`--background`, `--card`, `--border`, `--input`, `--ring`, …) take in the glass design.
  * Tailwind reads those as `hsl(var(--x) / <alpha>)`, so these roles are also set as HSL triplets (`…-hsl`).
  */
 export const CAM_HSL_ROLES = ["sheet", "raised", "subtle", "hover", "text-strong", "text-muted", "border", "border-strong", "brand-text"] as const satisfies readonly CamRole[];
@@ -151,7 +151,7 @@ const NAMES = [
   ...CAM_HSL_ROLES.flatMap((role) => [`--cam-light-${role}-hsl`, `--cam-dark-${role}-hsl`]),
 ];
 
-/** Sets the tenant's Cam roles on `<html>`, or clears them (Cam off, or no brand: the stylesheet's defaults). */
+/** Sets the tenant's glass roles on `<html>`, or clears them (the glass design off, or no brand: the stylesheet's defaults). */
 export function applyCamPalette(root: HTMLElement, brandHex: string | null | undefined): void {
   const palette = brandHex ? camPalette(brandHex) : null;
   if (!palette) {

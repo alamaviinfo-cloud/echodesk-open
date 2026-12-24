@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from "vue-router";
 
-/** One fact of a Cam record panel: a label, its value and, when the viewer may open it, a link. */
+/** One fact of a glass record panel: a label, its value and, when the viewer may open it, a link. */
 export interface PanelFact {
   key: string; label: string; value: string; to?: RouteLocationRaw; /** Figures: tabular digits. */ numeric?: boolean;
   /** The server withheld the value from this role: the locked "Gizli" pill, never "—". */ hidden?: boolean;

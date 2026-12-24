@@ -9,7 +9,7 @@ import CalendarMonth from "~/components/calendar/CalendarMonth.vue";
 import CalendarDayPanel from "~/components/calendar/CalendarDayPanel.vue";
 
 /**
- * The task month (`TaskCalendar`, `/tasks/board/[id]`) in the Cam calendar frame. The month is `TaskCalendar`'s cursor, so the range it reports (and loads) is unchanged.
+ * The task month (`TaskCalendar`, `/tasks/board/[id]`) in the glass calendar frame. The month is `TaskCalendar`'s cursor, so the range it reports (and loads) is unchanged.
  */
 const props = defineProps<{ tasks: TaskListItem[] }>();
 const cursor = defineModel<Date>("cursor", { required: true });

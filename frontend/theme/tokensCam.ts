@@ -1,6 +1,6 @@
 /**
- * Cam-only scales with no v2 equivalent. They read variables that `app/assets/css/cam.css` sets
- * under `html.cam`, so use them only in Cam code: `rounded-cam-layer` (glass shell, 28) · `rounded-cam-sheet`
+ * Scales of the glass design with no v2 equivalent. They read variables that `app/assets/css/cam.css` sets
+ * under `html.cam`, so use them only in glass code: `rounded-cam-layer` (glass shell, 28) · `rounded-cam-sheet`
  * (content sheet, 32) · `ease-cam-spring` / `ease-cam-spring-lively` / `ease-cam-spring-firm` (no overshoot) with `duration-cam-spring` /
  * `duration-cam-spring-lively` · `ease-cam-out`. Glass itself is the `UiGlass` component (or `.cam-glass`).
  */

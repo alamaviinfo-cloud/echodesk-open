@@ -9,7 +9,7 @@ import { arrowStepFor } from "~/utils/recordPanel";
 import { shouldDismissCamSheet } from "~/utils/sheetDrag";
 
 /**
- * The Cam layer behind `UiDrawer` and `UiModal`, rendered only while Cam is on. From `lg` a
+ * The glass layer behind `UiDrawer` and `UiModal`, rendered only while the glass design is on. From `lg` a
  * panel floats at the side over the sheet (`side`) or a card rises at the bottom (`confirm`); below `lg` both are a
  * bottom sheet with a handle that closes on a drag past 35 % or a flick above 0.6 px/ms. Dialog plumbing (Esc, focus
  * trap and return, scroll lock) is `useOverlay`; ↑/↓ are reported as `step` only while this is the top layer.

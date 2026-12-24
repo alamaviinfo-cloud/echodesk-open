@@ -24,7 +24,7 @@ const props = withDefaults(
     idPrefix?: string;
     /** Tighter padding for long tab bars (8+ tabs) so they fit before they have to scroll. */
     dense?: boolean;
-    /** Money tabs: the Cam indicator settles on the firm spring, without overshoot. */
+    /** Money tabs: the glass indicator settles on the firm spring, without overshoot. */
     firm?: boolean;
     class?: string;
   }>(),
@@ -44,7 +44,7 @@ function tabEl(key: string) {
 // on screen so right-to-left keeps the active tab in view. Flag off: today's classes and left-to-right maths.
 const cam = useCamUi();
 const rtl = () => !!list.value && getComputedStyle(list.value).direction === "rtl";
-// The Cam indicator slides only once it stands under the first tab (two frames later), so it never grows in on load.
+// The glass indicator slides only once it stands under the first tab (two frames later), so it never grows in on load.
 const camSliding = ref(false);
 
 // The open section may live outside the row ("More" in place): the first tab keeps the row reachable by Tab.
@@ -122,7 +122,7 @@ watch(() => props.modelValue, (next, prev) => {
   const step = Math.sign(keys.indexOf(next) - keys.indexOf(prev));
   void nextTick(() => camSwapIn(document.getElementById(`${props.idPrefix}-panel-${next}`), rtl() ? -step : step));
 });
-// The Cam look switches after hydration and changes the tab sizes.
+// The glass look switches after hydration and changes the tab sizes.
 watch(cam, () => nextTick(() => {
   syncIndicator();
   syncOverflow();

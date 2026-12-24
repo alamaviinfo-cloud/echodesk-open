@@ -3,7 +3,7 @@ import type { PhotoImportDraftSummary, PhotoImportMode, PhotoImportStatus } from
 import PhotoImportUpload from "~/components/photoImport/PhotoImportUpload.vue";
 
 /**
- * Cam `/orphans/photo-import`: the upload folded above the list, opened
+ * Glass `/orphans/photo-import`: the upload folded above the list, opened
  * and closed by the header's "Upload photos". Folding only hides it (`v-show`): a send that is still out keeps its
  * form, its step-up and its answer, and the picked pages stay until they are sent or the organization changes.
  */

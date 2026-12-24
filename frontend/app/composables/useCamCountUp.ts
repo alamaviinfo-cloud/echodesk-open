@@ -2,7 +2,7 @@ import { getCurrentScope, onScopeDispose, ref, watch, type Ref } from "vue";
 import { isClient } from "~/utils/env";
 
 /**
- * Cam motion: a finished count counts up from 0 to its value once,
+ * Glass motion: a finished count counts up from 0 to its value once,
  * easing out over `duration` ms. Only the shown text moves; the caller keeps the real value for assistive
  * technology (mark the moving number `aria-hidden`). Under reduced motion, without animation frames or for 0 the
  * value is shown at once.

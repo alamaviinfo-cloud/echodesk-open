@@ -7,7 +7,7 @@ import NotificationRowActions from "~/components/notifications/NotificationRowAc
 import { useNotificationRowActions } from "~/composables/useNotificationRowActions";
 
 /**
- * Cam's bell layer: a glass head (title, "Mark all read", close) over an opaque sheet — glass never on content. All / Unread, the latest rows with their actions
+ * The glass design's bell layer: a glass head (title, "Mark all read", close) over an opaque sheet — glass never on content. All / Unread, the latest rows with their actions
  * (tick off the task, mark read; the row itself opens the record), "All notifications" and the keys at the foot.
  * ↑/↓ move between rows, Esc closes (the bell takes the focus back). Phones open `/notifications` instead.
  */

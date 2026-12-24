@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * `UiButton :saved`: the label and "✓ Kaydedildi" share one grid cell, so the button is
- * as wide as the wider of the two and keeps that width when the confirmation shows. The tick draws in 240 ms under
- * Cam (`cam-ui-moments.css`); the swap itself is a 100 ms fade.
+ * as wide as the wider of the two and keeps that width when the confirmation shows. The tick draws in 240 ms in
+ * the glass design (`cam-ui-moments.css`); the swap itself is a 100 ms fade.
  */
 defineProps<{ saved: boolean }>();
 const { t } = useI18n();

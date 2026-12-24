@@ -10,7 +10,7 @@ const { queue, settle } = useConfirm();
 
 const current = computed(() => queue.value[0] ?? null);
 // The bottom card in dense glass (a prompt keeps the opaque sheet: it is a form) and a
-// named button ("Delete “June list”") when the call passes `subject`. Without Cam this renders as before.
+// named button ("Delete “June list”") when the call passes `subject`. Without the glass design this renders as before.
 const cam = useCamLayer();
 const acceptLabel = computed(() => {
   const request = current.value;

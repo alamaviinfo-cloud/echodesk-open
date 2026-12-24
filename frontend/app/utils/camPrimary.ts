@@ -1,7 +1,7 @@
 import { computed, shallowRef, type ComputedRef, type InjectionKey, type Ref } from "vue";
 
 /**
- * Cam's single-primary rule: a page header shows one visually primary action; every
+ * The glass design's single-primary rule: a page header shows one visually primary action; every
  * other primary-variant `UiButton` in it draws calm (outline). Only the look changes: every action stays rendered,
  * enabled and in its place, for the same people. `PageHeader` and `UiActionBar` own a group; `UiButton` joins it.
  */

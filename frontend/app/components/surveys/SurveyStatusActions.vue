@@ -13,7 +13,7 @@ const api = useSurveysApi();
 const toast = useToast();
 const dialog = useConfirm();
 const busy = ref<string | null>(null);
-// Under Cam the confirm button names the survey ("Close “…”"); without Cam the subject is not shown.
+// In the glass design the confirm button names the survey ("Close “…”"); without the glass design the subject is not shown.
 const subject = () => anyText(props.survey.title, uiSurveyLang(locale.value), props.survey.default_language);
 
 async function run(action: SurveyAction) {

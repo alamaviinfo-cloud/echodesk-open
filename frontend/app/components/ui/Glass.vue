@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Cam's glass surface: blur + saturate, inner light line, top highlight; opaque under "Reduce transparency", `prefers-reduced-transparency` and `prefers-contrast: more`. Only for floating navigation and transient
+ * The glass surface: blur + saturate, inner light line, top highlight; opaque under "Reduce transparency", `prefers-reduced-transparency` and `prefers-contrast: more`. Only for floating navigation and transient
  * layers (rail, tab bar, menu, toast, palette, a drawer's header), never for tables, forms, long text or cards.
  * Needs `html.cam`. Animate its transform and opacity only, never the blur.
  */

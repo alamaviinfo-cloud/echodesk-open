@@ -150,7 +150,7 @@ export function useChangeHistory(query: () => HistoryQuery | null) {
     }
   }
 
-  /** `ask` (Cam's panel): a named confirmation first, focus on Cancel. */
+  /** `ask` (the glass design's panel): a named confirmation first, focus on Cancel. */
   async function revertEntry(entry: ChangeEntry, options: { ask?: boolean } = {}): Promise<boolean> {
     const path = `${base()}/${entry.id}/revert`;
     if (options.ask && busyKey.value) return false;

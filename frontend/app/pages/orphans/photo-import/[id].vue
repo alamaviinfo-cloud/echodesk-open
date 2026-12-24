@@ -12,7 +12,7 @@ import OrphanStepUpModal from "~/components/orphans/OrphanStepUpModal.vue";
 
 // Photo import: one draft beside its photographed pages. Nothing is saved until the person approves;
 // approval runs the importer's own checks and batch (undo from the importer's history). Only the uploader opens it.
-// Under Cam: the review bar sticks to the foot and asks the approval in
+// In the glass design: the review bar sticks to the foot and asks the approval in
 // place, the page photo folds above the fields on a phone, a confirmed value folds to one line.
 definePageMeta({ middleware: "auth" });
 
@@ -30,7 +30,7 @@ const title = computed(() => (draft.value ? t(`photoImport.review.title.${draft.
 usePageTitle(title);
 const ready = computed(() => draft.value?.status === "ready");
 
-// Tenant (Cam on or off): another charity or another draft drops this draft (values, page links, selection, duplicate
+// Tenant (the glass design on or off): another charity or another draft drops this draft (values, page links, selection, duplicate
 // choice, a step-up still asked) in the same tick and voids what is still out; the new one is read afterwards, after
 // the new permissions are set. Another charity's draft id is the "not found" state.
 function forget() {

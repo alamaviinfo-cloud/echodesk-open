@@ -1,7 +1,7 @@
 import type { StatusFamily } from "~/utils/status";
 
 /**
- * Cam's ring vocabulary: every status family
+ * The glass design's ring vocabulary: every status family
  * has its own shape, so a status reads without colour. The word always stands beside it; the shape is decoration
  * for sighted readers (aria-hidden). Drawn in a 16 × 16 box with `currentColor`.
  */
@@ -29,7 +29,7 @@ export const STATUS_RING: Record<StatusFamily, { shape: string; parts: RingPart[
   brand: { shape: "dotted-ring", parts: [{ tag: "circle", attrs: RING }, { tag: "circle", attrs: { cx: 8, cy: 8, r: 2, fill: "currentColor" } }] },
 };
 
-/** Each family's Cam text colour hook, spelled out so the CSS build keeps every one (`assets/css/cam-ui-page.css`). */
+/** Each family's glass text colour hook, spelled out so the CSS build keeps every one (`assets/css/cam-ui-page.css`). */
 export const STATUS_CAM_CLASS: Record<StatusFamily, string> = {
   draft: "cam-state--draft",
   waiting: "cam-state--waiting",

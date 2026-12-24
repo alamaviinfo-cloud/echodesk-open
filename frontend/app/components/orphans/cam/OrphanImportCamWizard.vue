@@ -10,7 +10,7 @@ import OrphanImportCamRun from "~/components/orphans/cam/OrphanImportCamRun.vue"
 import OrphanImportCamDone from "~/components/orphans/cam/OrphanImportCamDone.vue";
 
 /**
- * Cam `/orphans/import`: the same flow (`useOrphanImport`) as four
+ * Glass `/orphans/import`: the same flow (`useOrphanImport`) as four
  * steps, Upload → Columns → Check → Import, each sliding in on the spring. A read file moves on to Columns by itself;
  * a sheet without its required columns cannot go past Columns. A new file, a cleared one or a charity switch starts
  * over at Upload. The finish replaces the steps until "New import".
@@ -31,7 +31,7 @@ const stepper = ref<{ focusHeading: () => void } | null>(null);
 const fieldOrder = computed(() => preview.value?.fields.map((field) => field.key) ?? []);
 const duplicates = computed(() => (preview.value ? preview.value.summary.duplicates_existing + preview.value.summary.duplicates_in_file : 0));
 const canNext = computed(() => (step.value === 0 ? !!preview.value && busy.value !== "preview" : ready.value));
-// Under Cam a refused file says what to do first; the server's own reason follows.
+// In the glass design a refused file says what to do first; the server's own reason follows.
 const uploadError = computed(() => (preview.value || !error.value ? "" : `${t("orphans.import.cam.unreadable")} ${error.value}`));
 
 function go(to: number) {

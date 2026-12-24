@@ -42,7 +42,7 @@ export const v2Colors = {
   ...statusColors,
 };
 
-/** Each size reads a variable (`--v2-type-<name>`, `--v2-leading-<name>`) that only Cam sets; the value here is the fallback. */
+/** Each size reads a variable (`--v2-type-<name>`, `--v2-leading-<name>`) that only the glass design sets; the value here is the fallback. */
 const size = (name: string, px: number, leading: number) => [`var(--v2-type-${name}, ${px}px)`, { lineHeight: `var(--v2-leading-${name}, ${leading}px)` }] as const;
 
 export const v2FontSize = {
@@ -58,7 +58,7 @@ export const v2FontWeight = { "v2-regular": "400", "v2-strong": "600" } as const
 
 export const v2Spacing = { "v2-4": "4px", "v2-8": "8px", "v2-12": "12px", "v2-16": "16px", "v2-24": "24px", "v2-32": "32px" } as const;
 
-// Radius and shadow read Cam's variables too, with the v2 value as fallback.
+// Radius and shadow read the glass design's variables too, with the v2 value as fallback.
 export const v2Radius = { "v2-sm": "var(--v2-radius-sm, 6px)", "v2-md": "var(--v2-radius-md, 10px)", "v2-lg": "var(--v2-radius-lg, 16px)" } as const;
 
 export const v2Shadow = {

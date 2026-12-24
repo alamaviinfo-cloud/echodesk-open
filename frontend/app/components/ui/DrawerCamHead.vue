@@ -5,7 +5,7 @@ import UiIconButton from "~/components/ui/IconButton.vue";
 import type { RecordPanel } from "~/composables/useRecordPanel";
 
 /**
- * The glass header strip of a Cam drawer: title, the record arrows of a `useRecordPanel` (↑/↓), ×. The arrows are
+ * The glass header strip of a glass drawer: title, the record arrows of a `useRecordPanel` (↑/↓), ×. The arrows are
  * `aria-disabled` at the ends, not `disabled`, so a focused arrow keeps focus when the last record is reached.
  */
 defineProps<{ titleId: string; title?: string; panel?: RecordPanel }>();

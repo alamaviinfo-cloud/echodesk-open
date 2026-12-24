@@ -11,7 +11,7 @@ const props = withDefaults(
     title: string;
     hint?: string;
     tone?: "neutral" | "warning" | "danger";
-    /** Cam's ring for this state; by default the tone's (neutral = over, warning = waiting, danger = problem). */
+    /** The glass design's ring for this state; by default the tone's (neutral = over, warning = waiting, danger = problem). */
     family?: StatusFamily;
   }>(),
   { tone: "neutral", hint: undefined, family: undefined },

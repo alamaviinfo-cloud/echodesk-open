@@ -40,7 +40,7 @@ const serverError = ref("");
 const { waiting, follow } = useSentForm(() => view.value === "done" && (view.value = "list"));
 useUnsavedGuard(() => view.value === "form" && dirty.value);
 
-// Tenant (Cam on or off): the list and queue shown are the open organization's only once
+// Tenant (the glass design on or off): the list and queue shown are the open organization's only once
 // its queue is ready; an open form is pinned to the organization and queue it was opened in (with that moment's files),
 // stays filled across a switch, says so, and is sent only into that queue (`useCollectFormOwner`).
 const owner = useCollectFormOwner(collector, () => view.value === "form");

@@ -1,6 +1,6 @@
-/* Cam public pages: e-mail preferences, unsubscribe, feedback, application, application status and survey. The light field (lit in the
+/* Glass public pages: e-mail preferences, unsubscribe, feedback, application, application status and survey. The light field (lit in the
  * organization's colour when the page has one), and every card of the page is its own opaque sheet on it. No glass:
- * nothing floats here. Same mechanism as `cam-ui.css` (components layer, `:where(html[class~="cam"])`), so with Cam off
+ * nothing floats here. Same mechanism as `cam-ui.css` (components layer, `:where(html[class~="cam"])`), so with the glass design off
  * no hook is rendered and nothing here applies. Logical properties only (RTL); dark comes from the remapped v2 roles.
  * An embedded form (`?embed=1`) never gets `html.cam`, so it keeps its transparent frame. */
 

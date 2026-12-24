@@ -21,7 +21,7 @@ watch(
   },
   { immediate: true },
 );
-// The state colours of the Cam roles.
+// The state colours of the glass roles.
 const cam = useCamUi();
 </script>
 

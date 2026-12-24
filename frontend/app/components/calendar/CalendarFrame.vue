@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-vue-next";
 
 /**
- * Cam calendar frame: ‹ › · the period's name · Today on the
+ * Glass calendar frame: ‹ › · the period's name · Today on the
  * start side, the page's own controls (`#end`) on the end side, the grid below. Every calendar screen gives only the
  * cells, the panel and its one primary; the frame is the same.
  */

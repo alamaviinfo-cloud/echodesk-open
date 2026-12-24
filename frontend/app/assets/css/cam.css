@@ -1,8 +1,8 @@
-/* Cam, the liquid-glass design language. Everything here waits for `html.cam`, which every page has
+/* The glass design; its class and file names start with `cam`. Everything here waits for `html.cam`, which every page has
  * except `?embed=1` (plugins/cam.client.ts): an embedded form is the only page this file does not change.
  *
  * Content stays flat and opaque; glass is only for floating navigation and transient layers (.cam-glass).
- * Cam maps onto the v2 role variables, so v2 screens take the new look as they are. Accent-derived colours come
+ * The glass design maps onto the v2 role variables, so v2 screens take the new look as they are. Accent-derived colours come
  * from the tenant brand as `--cam-light-*` / `--cam-dark-*` triplets set inline (utils/camPalette.ts); the
  * fallbacks below are the default brand's (#4F46E5). Every variable the light block sets, the dark block sets
  * again: both selectors weigh as much as `:root.dark`, and this file loads after appearance.css. */
@@ -24,7 +24,7 @@
     --v2-brand-soft: var(--cam-light-brand-soft, 230 234 255);
     --v2-brand-status-text: var(--v2-brand-text);
     --v2-brand-status-surface: var(--v2-brand-soft);
-    /* Five Cam states over the seven v2 families: always word + shape, never colour alone. */
+    /* Five glass states over the seven v2 families: always word + shape, never colour alone. */
     --v2-done-text: 34 116 74;
     --v2-done-surface: 230 242 234;
     --v2-done-border: 171 204 186;
@@ -291,7 +291,7 @@
 }
 
 /* Onest (OFL, self-hosted). The @font-face rules load a file only when text uses the family, so no font request
- * happens while Cam is off. Inputs and buttons inherit (Tailwind preflight). */
+ * happens while the glass design is off. Inputs and buttons inherit (Tailwind preflight). */
 html.cam, html.cam body, html.cam .font-sans { font-family: var(--cam-font); }
 :where(html.cam .text-v2-title, html.cam .text-v2-display) { letter-spacing: var(--cam-tracking-title); }
 
@@ -378,10 +378,10 @@ html.cam .cam-glass.sticky { position: sticky; }
   }
 }
 
-/* ---------- Older screens on the Cam sheet ----------
+/* ---------- Older screens on the glass sheet ----------
  * The shadcn HSL tokens (`bg-card`, `border-border`, `ring-ring`, inputs) and the legacy palette bridge
  * (theme/legacyPalette.ts: `bg-white`, `bg-slate-50`, `text-slate-500`, `border-slate-200`, … read `--dk-*`) take
- * the Cam roles, so an old page's cards are the sheet in both themes instead of the old navy. Screen only: print
+ * the glass roles, so an old page's cards are the sheet in both themes instead of the old navy. Screen only: print
  * and `.theme-paper` keep their colours. The HSL triplets come from utils/camPalette.ts (`--cam-*-<role>-hsl`);
  * the fallbacks are the default brand's. Light sets only the neutral purposes; the hues stay Tailwind's. */
 @media screen {
@@ -437,7 +437,7 @@ html.cam .cam-glass.sticky { position: sticky; }
     --control-track: var(--v2-border-strong);
   }
 }
-/* An old card on the sheet: Cam's radius, flat (a hairline, no shadow); focus rings are untouched. */
+/* An old card on the sheet: the glass design's radius, flat (a hairline, no shadow); focus rings are untouched. */
 html.cam .rounded-2xl.border:is(.bg-card, .bg-white) {
     border-radius: var(--v2-radius-lg);
     --tw-shadow: 0 0 #0000;
@@ -639,7 +639,7 @@ html.cam[dir="rtl"] .cam-rail-area[data-open="false"] .cam-rail-chevron-icon { t
 /* An open area's name gives its drop to the entry below it (one drop per current page). */
 .cam-rail-area[data-open="true"] > .cam-rail-area-row > .cam-rail-item[aria-current="true"] .cam-rail-drop { opacity: 0; }
 
-/* ---------- Phone tab bar (MobileTabBar under Cam): the only continuous glass on phones (~24k px²) ---------- */
+/* ---------- Phone tab bar (MobileTabBar in the glass design): the only continuous glass on phones (~24k px²) ---------- */
 html.cam .cam-tabbar {
     position: fixed;
     z-index: 30;
@@ -766,7 +766,7 @@ html.cam .cam-panel-foot {
     }
 }
 
-/* Motion: in on Cam's spring, out short with ease-in (about 40 % of the way in). */
+/* Motion: in on the glass design's spring, out short with ease-in (about 40 % of the way in). */
 html.cam .cam-panel-enter-active .cam-panel-scrim { transition: opacity var(--dur-base) linear; }
 html.cam .cam-panel-leave-active .cam-panel-scrim { transition: opacity var(--dur-exit) var(--ease-in); }
 html.cam .cam-panel-enter-from .cam-panel-scrim,
@@ -804,7 +804,7 @@ html.cam [data-panel-current="true"] { background: rgb(var(--v2-brand-soft, var(
 
 /* ---------------------------------------------------------------------------------------------------------------
  * Confirmation card, menus, toasts, sticky bars, boot skeleton. Every rule waits for
- * `html.cam`; the components add these classes only while Cam is on (`useCamLayer`).
+ * `html.cam`; the components add these classes only while the glass design is on (`useCamLayer`).
  * ------------------------------------------------------------------------------------------------------------- */
 
 /* Confirmation card (ConfirmHost → UiModal sm → CamPanel `glass`): dense glass, the header and body show through. */
@@ -923,7 +923,7 @@ html.cam .cam-stickybar {
 
 /* Boot skeleton (layouts/default.vue → ClientOnly fallback). Server-rendered before the flag is known: it is in the
  * page next to today's skeleton and shown instead of it only when the head script put `html.cam` on the page (and
- * `html.dark` already applies), so neither a Cam nor a non-Cam organization sees the other shell flash. */
+ * `html.dark` already applies), so neither a glass nor a non-glass organization sees the other shell flash. */
 .cam-boot { display: none; }
 html.cam .cam-boot { display: flex; height: 100dvh; overflow: hidden; }
 html.cam .cam-boot + * { display: none; }
@@ -1071,8 +1071,8 @@ html.cam .cam-palette-root--pointer.cam-palette-enter-from .cam-palette { transf
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Print. Cam is a screen language: on paper there is no field, glass, blur, rail, tab bar, toast or
- * floating layer, and the sheet is plain paper. Cam CSS never sets `@page`.
+ * Print. The glass design is a screen language: on paper there is no field, glass, blur, rail, tab bar, toast or
+ * floating layer, and the sheet is plain paper. Glass CSS never sets `@page`.
  * ------------------------------------------------------------------------------------------------------------- */
 @media print {
   html.cam .cam-rail,

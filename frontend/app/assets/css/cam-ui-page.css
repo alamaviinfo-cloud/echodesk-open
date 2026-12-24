@@ -1,7 +1,7 @@
-/* Cam page parts: page header, status rings, tabs, segmented switch, filter
+/* Glass page parts: page header, status rings, tabs, segmented switch, filter
  * chips, save status, action-sheet rows, the in-cell number field and the native select's picker. Same mechanism as
  * cam-ui.css (imported right after it into Tailwind's components layer; `:where(html[class~="cam"])` selectors, one
- * class of weight, so a caller's utilities still win). With Cam off no hook is rendered and nothing here applies.
+ * class of weight, so a caller's utilities still win). With the glass design off no hook is rendered and nothing here applies.
  * Content stays opaque; only the select picker floats, as glass (opaque under "Reduce transparency"). */
 
 @layer components {

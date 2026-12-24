@@ -1,4 +1,4 @@
-/* Cam roles, team and integrations (team, integrations). Only under `html.cam`;
+/* Glass roles, team and integrations (team, integrations). Only under `html.cam`;
  * transform / opacity only, never the blur. Role cards and list rows move on the firm spring (lists, no overshoot);
  * a saved check pops on the lively spring (a tiny reward); a new key or invitation lands with the shared success echo
  * (`camAnnounce`).

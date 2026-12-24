@@ -6,7 +6,7 @@ import OrphanImportOptions from "~/components/orphans/OrphanImportOptions.vue";
 import OrphanImportResult from "~/components/orphans/OrphanImportResult.vue";
 
 /**
- * Cam wizard, last step "Import": the duplicate choice, "Try" (the dry
+ * Glass wizard, last step "Import": the duplicate choice, "Try" (the dry
  * run, nothing saved) and the one primary "Import N files", N being what the dry run would open. The import is offered
  * only after a dry run of exactly these columns and this choice (`useOrphanImport` drops the trial on any change).
  */

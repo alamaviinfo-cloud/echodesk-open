@@ -26,7 +26,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const idPrefix = useId();
-// Columns flat on the sheet in the Cam roles, one column per screen on phones (swipe,
+// Columns flat on the sheet in the glass roles, one column per screen on phones (swipe,
 // snapping), cards moving on the firm spring.
 
 const keyOf = (id: string | null) => id ?? "none";
@@ -36,7 +36,7 @@ const quickAdd = reactive<Record<string, string>>({});
 const quickAddOpen = reactive<Record<string, boolean>>({});
 const quickInputs: Record<string, HTMLInputElement | null> = {};
 
-// Cam moment: the dragged card lifts, its place dims, and it settles into the new slot.
+// Glass moment: the dragged card lifts, its place dims, and it settles into the new slot.
 const board = ref<HTMLElement | null>(null);
 const settleId = ref<string | null>(null);
 let lifted: Element | null = null;

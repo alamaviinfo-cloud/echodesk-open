@@ -17,7 +17,7 @@ export function shouldDismissSheet(dy: number, elapsedMs: number, sheetHeight: n
   return dy >= distance || (dy >= 24 && velocity >= SHEET_CLOSE_VELOCITY);
 }
 
-/** Cam's bottom sheet: a drag past 35 % of its height, or released faster than 0.6 px/ms, closes it. */
+/** The glass design's bottom sheet: a drag past 35 % of its height, or released faster than 0.6 px/ms, closes it. */
 export const CAM_SHEET_CLOSE_RATIO = 0.35;
 export const CAM_SHEET_CLOSE_VELOCITY = 0.6;
 

@@ -2,7 +2,7 @@ import { camFigureBeat, camFigureDuration, camPageHidden } from "~/utils/camFigu
 import { isClient } from "~/utils/env";
 
 /**
- * Cam motion core. Zero-dependency: the Web Animations API plays "from" frames
+ * Glass motion core. Zero-dependency: the Web Animations API plays "from" frames
  * on top of the finished DOM (no `fill`), so nothing ever depends on an animation having run, and an element that is
  * removed mid-motion simply stops. Only transform and opacity move (compositor-friendly). Reduced motion: nothing
  * travels; callers pass a short fade (120 ms) or nothing.
@@ -11,7 +11,7 @@ import { isClient } from "~/utils/env";
 export type CamFrames = Keyframe[];
 export interface CamPlayOptions {
   duration?: number;
-  /** A CSS easing, or a Cam variable such as `--cam-ease-spring` (read from the root at play time). */
+  /** A CSS easing, or a glass variable such as `--cam-ease-spring` (read from the root at play time). */
   easing?: string;
   delay?: number;
 }
@@ -25,7 +25,7 @@ function rootVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-/** A Cam easing variable, or the given CSS easing; `ease-out` when the variable is not set (Cam off, tests). */
+/** A glass easing variable, or the given CSS easing; `ease-out` when the variable is not set (the glass design off, tests). */
 export function camEasing(easing: string | undefined): string {
   if (!easing) return "cubic-bezier(0.2, 0.7, 0.2, 1)";
   if (!easing.startsWith("--")) return easing;
@@ -219,7 +219,7 @@ function flipItems(container: Element, selector?: string): Element[] {
   return items.filter((item) => !item.closest(`[${GHOST}]`));
 }
 
-/** Before a list changes: where each row or card stands, relative to the list (null: Cam off, empty or too long). */
+/** Before a list changes: where each row or card stands, relative to the list (null: the glass design off, empty or too long). */
 export function camFlipCapture(container: Element | null | undefined, selector?: string): CamFlipSnapshot | null {
   if (!container || !camOn()) return null;
   const items = flipItems(container, selector);

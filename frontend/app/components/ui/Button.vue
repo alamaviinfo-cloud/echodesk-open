@@ -67,7 +67,7 @@ const CAM_VARIANT: Record<NonNullable<ButtonVariants["variant"]>, string> = {
 const CAM_SIZE: Record<NonNullable<ButtonVariants["size"]>, string> = { default: "cam-btn--md", sm: "cam-btn--sm", lg: "cam-btn--lg", icon: "cam-btn--icon" };
 const CAM_ROW = "relative flex h-12 w-full items-center justify-start gap-3 [&>svg]:size-5 cam-sheet-row";
 
-// Cam's single-primary rule (utils/camPrimary.ts): in a page header only one primary button draws as primary.
+// The glass design's single-primary rule (utils/camPrimary.ts): in a page header only one primary button draws as primary.
 const el = ref<HTMLButtonElement | null>(null);
 const group = inject(PRIMARY_GROUP_KEY, null);
 const entryId = primaryEntryId();

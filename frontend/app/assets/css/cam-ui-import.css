@@ -1,5 +1,5 @@
-/* Cam orphan import and photo import. Same mechanism
- * as `cam-ui.css` (components layer, `:where(html[class~="cam"])`); with Cam off nothing here applies. Transform and
+/* Glass orphan import and photo import. Same mechanism
+ * as `cam-ui.css` (components layer, `:where(html[class~="cam"])`); with the glass design off nothing here applies. Transform and
  * opacity only, no glass (all of it is content). Steps slide on the spring, lists and folds move on the firm spring,
  * a finish or a new draft sends one echo ring. Reduced motion: a short fade, no ring. RTL slides mirror. */
 

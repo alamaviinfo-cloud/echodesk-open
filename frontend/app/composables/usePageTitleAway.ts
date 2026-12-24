@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 
 /**
- * Cam's large title: true once the page header's title has scrolled
+ * The glass design's large title: true once the page header's title has scrolled
  * out under the top bar, which then says the title itself (the look and the motion are CSS: `.cam-page-header--away`
  * and `.cam-crumbs`). Only for the header that opens the sheet (`active` = `usePageHeaderOnField`); the sheet is the
  * scroller, so the title is "away" when it has left the sheet's top edge. Without IntersectionObserver the title in

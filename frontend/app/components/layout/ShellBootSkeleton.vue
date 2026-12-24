@@ -5,7 +5,7 @@ import UiSkeletonList from "~/components/ui/SkeletonList.vue";
 
 <!-- The app shell's first paint (layouts/default.vue → ClientOnly fallback), so the page doesn't flash a lone spinner. -->
 <template>
-  <!-- Cam's frame: hidden unless the head script put html.cam on the page; then it replaces the next skeleton
+  <!-- The glass design's frame: hidden unless the head script put html.cam on the page; then it replaces the next skeleton
        (cam.css → Boot skeleton), so the flag needs no server round trip and nobody sees the other shell. -->
   <div class="cam-boot cam-field cam-field--rings" aria-busy="true">
     <div class="cam-boot-rail" />

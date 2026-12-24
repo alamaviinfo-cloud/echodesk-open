@@ -1,12 +1,12 @@
 import { addDaysIso, parseIsoDate, toIsoDate } from "~/utils/date";
 
 /**
- * The Cam calendar frame's grid: Monday-first month weeks and the
+ * The glass calendar frame's grid: Monday-first month weeks and the
  * keyboard moves of the one focusable day (←→ day, ↑↓ week, Home/End week start/end, PageUp/PageDown month).
  */
 
 /**
- * One record on a day of the Cam calendar: brand = planned, problem = late (shape + colour), done = struck, waiting =
+ * One record on a day of the glass calendar: brand = planned, problem = late (shape + colour), done = struck, waiting =
  * not decided yet (dashed), muted = a day mark such as a public holiday.
  */
 export interface CalendarItem {

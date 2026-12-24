@@ -64,7 +64,7 @@ export function useMyTaskList() {
   }
 
   /**
-   * The tick box or a right swipe. A swipe offers undo, since it is easy to do by accident. Cam folds the row with its
+   * The tick box or a right swipe. A swipe offers undo, since it is easy to do by accident. The glass design folds the row with its
    * own "Undo" instead of the confetti (`celebrate: false`).
    */
   async function setCompleted(

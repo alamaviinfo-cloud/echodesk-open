@@ -43,7 +43,7 @@ function goBack(event: MouseEvent) {
   }
 }
 
-// The Cam title block, and one primary action among the header's buttons.
+// The glass title block, and one primary action among the header's buttons.
 const root = ref<HTMLElement | null>(null);
 provide(PRIMARY_GROUP_KEY, createPrimaryGroup(root));
 // the header that opens the sheet sits on the light field above it (from `lg`, CSS).

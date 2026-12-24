@@ -27,7 +27,7 @@ const props = defineProps<{
   class?: string;
 }>();
 
-// The pill from `cam-ui.css`; the tones are the Cam states.
+// The pill from `cam-ui.css`; the tones are the glass states.
 const cam = useCamUi();
 const CAM_VARIANT: Record<NonNullable<BadgeVariants["variant"]>, string> = {
   default: "cam-badge--neutral", primary: "cam-badge--brand", info: "cam-badge--active",

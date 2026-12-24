@@ -9,9 +9,9 @@ import HistoryCamList from "~/components/history/HistoryCamList.vue";
 import HistoryPanel from "~/components/history/HistoryPanel.vue";
 
 /**
- * Cam `/history`: the filters, then one line per step on the sheet; the
+ * Glass `/history`: the filters, then one line per step on the sheet; the
  * step's whole field diff and its undo open beside the list (`?item=<step key>`, ↑/↓ through the steps loaded). No
- * primary action: the page is a filter. Same list, same filters, same "only mine" rule as without Cam.
+ * primary action: the page is a filter. Same list, same filters, same "only mine" rule as without the glass design.
  */
 const props = defineProps<{
   history: ReturnType<typeof useChangeHistory>;

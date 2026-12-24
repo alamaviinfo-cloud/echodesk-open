@@ -11,7 +11,7 @@ import ProtectionCamRows from "~/components/orphans/cam/ProtectionCamRows.vue";
 import type { RecordPanel } from "~/composables/useRecordPanel";
 
 // Protection records with their windows (new, edit, follow-up, close), highest risk first. Rendered only for
-// `orphans.protection` holders by its parents (the officers' page, the file's "Koruma" tab). With `panel` (Cam, the
+// `orphans.protection` holders by its parents (the officers' page, the file's "Koruma" tab). With `panel` (the glass design, the
 // officers' page) the records are rows that open beside the list; the forms stay the same windows.
 const props = defineProps<{ concerns: ProtectionConcern[]; file?: ConcernFile | null; emptyTitle: string; panel?: RecordPanel | null; live?: () => boolean }>();
 const emit = defineEmits<{ changed: [concern: ProtectionConcern] }>();

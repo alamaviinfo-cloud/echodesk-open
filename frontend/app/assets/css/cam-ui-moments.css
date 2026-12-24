@@ -1,4 +1,4 @@
-/* Cam moments. The played parts are in `utils/camMoments.ts`; this file
+/* Glass moments. The played parts are in `utils/camMoments.ts`; this file
  * holds their classes and the CSS-only ones. Transform / opacity (and shadow, colour) only, plus the switch knob's
  * width. Reduced motion: nothing travels, loops stop. Written as `html.cam .x` (never scoped `:global`). */
 

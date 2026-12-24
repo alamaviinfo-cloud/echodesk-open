@@ -7,7 +7,7 @@ import type { ReviewBusy } from "~/composables/usePhotoImportReview";
 import { useCamStickyBar } from "~/composables/useCamStickyBar";
 
 /**
- * Cam review bar: stuck to the page foot, one primary "Approve and import"
+ * Glass review bar: stuck to the page foot, one primary "Approve and import"
  * that names how many "not sure" values are left while it is closed, and the approval's question asked in place
  * in the bar ("Approve and import" · "Cancel", Esc closes) instead of a window. The same rules as `PhotoImportReviewBar`:
  * closed with the reason until nothing is open; unsaved edits are saved first. Reject and delete ask their own confirm.

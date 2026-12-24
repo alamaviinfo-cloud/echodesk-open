@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { NOTE_MAX, noteError } from "~/utils/orphanWorkflow";
 
-// The close form of a module task: the result and what was done (required). In the window, or in the row under Cam.
+// The close form of a module task: the result and what was done (required). In the window, or, in the glass design, in the row.
 defineProps<{ tried: boolean }>();
 const emit = defineEmits<{ submit: [] }>();
 const outcome = defineModel<"done" | "cancelled">("outcome", { required: true });

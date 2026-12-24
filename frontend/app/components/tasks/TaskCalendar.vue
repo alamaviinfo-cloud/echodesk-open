@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>();
 
 const cursor = ref(new Date());
-// The month and its tasks in the Cam calendar frame.
+// The month and its tasks in the glass calendar frame.
 const camTasks = computed(() => Object.values(tasksByDate.value).flat());
 
 const tasksByDate = computed<Record<string, TaskListItem[]>>(() => {

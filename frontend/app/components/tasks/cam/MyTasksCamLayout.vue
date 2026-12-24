@@ -11,7 +11,7 @@ import UiStatusRing from "~/components/ui/StatusRing.vue";
 import { useCamFlip } from "~/composables/useCamFlip";
 
 /**
- * `/tasks/me` under Cam: one primary "Add task", the open count as the
+ * `/tasks/me` in the glass design: one primary "Add task", the open count as the
  * description, the day filter as one segmented control with a gliding thumb (the late count is said there once, with
  * the problem ring: no badge above it, no number in the group titles), "Show completed" as a chip, the groups
  * flat on the sheet. A ticked row folds where it stands and

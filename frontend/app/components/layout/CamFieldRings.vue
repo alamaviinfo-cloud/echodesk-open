@@ -4,7 +4,7 @@
  * still rings are the field's own background (`.cam-field--rings`, cam.css); this is the one ring that leaves the
  * brand mark when something was saved (`camFieldEcho`, sent by every `camEcho`). Decoration only: hidden from
  * assistive technology, never clickable, under everything that follows it in the shell, not printed, and not drawn
- * where Cam is off (`?embed=1`).
+ * where the glass design is off (`?embed=1`).
  */
 const cam = useCamLayer();
 </script>

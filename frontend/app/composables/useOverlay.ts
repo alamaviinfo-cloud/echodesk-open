@@ -43,7 +43,7 @@ export interface OverlayOptions {
   lockScroll?: boolean;
   /**
    * When the preferred field cannot take focus (a hidden file input), focus the panel itself instead of leaving it on
-   * the page behind (the Cam panel: ↑/↓ and Esc must reach it). Off for today's dialogs, which keep their behaviour.
+   * the page behind (the glass panel: ↑/↓ and Esc must reach it). Off for today's dialogs, which keep their behaviour.
    */
   keepFocusInside?: boolean;
 }

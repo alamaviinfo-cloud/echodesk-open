@@ -5,7 +5,7 @@ import type { MyTaskGroup } from "~/utils/myTasks";
 import MyTaskRow from "~/components/tasks/MyTaskRow.vue";
 
 /**
- * A group of Cam's "Assigned to me" flat on the sheet: the late group says so with the triangle
+ * A group of the glass design's "Assigned to me" flat on the sheet: the late group says so with the triangle
  * and the word (the counts are on the day filter above, once), and a task ticked off folds where it stands, struck through, with "Done" with "Undo" (no confetti).
  */
 defineProps<{ group: MyTaskGroup; folded: ReadonlySet<string>; canSnooze: boolean }>();

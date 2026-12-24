@@ -5,7 +5,7 @@ import { useOrphanProtection } from "~/composables/useOrphanProtection";
 import { canOpenDraft, concernFamily, riskFamily } from "~/utils/orphanProtection";
 
 // One protection record for an officer: type, risk, what was seen and done, the next follow-up, the ministry answer
-// once closed; "Details" opens its follow-ups (each opening is written to the protection access log). In the Cam
+// once closed; "Details" opens its follow-ups (each opening is written to the protection access log). In the glass design
 // panel the follow-ups come with the panel's own read (`followUps`), so there is no second read and no toggle.
 const props = defineProps<{ concern: ProtectionConcern; followUps?: ProtectionFollowUp[] }>();
 const emit = defineEmits<{ edit: []; followUp: []; close: []; changed: [concern: ProtectionConcern] }>();

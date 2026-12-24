@@ -11,7 +11,7 @@ import type { RecordPanel } from "~/composables/useRecordPanel";
 
 /**
  * "Assessments": the newest version of every household, filtered in the URL (round, region, community,
- * intervention, "To complete" = consent missing, "Waiting for review" roster rows, search), 50 a page. Under Cam a
+ * intervention, "To complete" = consent missing, "Waiting for review" roster rows, search), 50 a page. In the glass design a
  * row opens the page's record panel (`panel`, `?item=`); `ids` reports the rows on screen for its ↑/↓.
  */
 const props = defineProps<{ rounds: AssessmentRound[]; panel?: RecordPanel }>();

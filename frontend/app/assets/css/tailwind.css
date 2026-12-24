@@ -1,4 +1,4 @@
-/* Cam primitives: imported first so its `@layer components` rules sit between the
+/* Glass primitives: imported first so its `@layer components` rules sit between the
    preflight and the utilities; they apply only under `html.cam`. */
 @import "./cam-ui.css";
 @import "./cam-ui-page.css";
@@ -173,13 +173,13 @@
 }
 /* A sticky save/action bar (`cam-stickybar`, useCamStickyBar) owns the bottom edge: toasts rise above it so they never
    cover its Cancel / Save. `translate` adds to whichever bottom offset and transform the region
-   has (phone tab bar, Cam's centred stack), at every width; the lift is a little taller than one row of bar buttons.
+   has (phone tab bar, the glass design's centred stack), at every width; the lift is a little taller than one row of bar buttons.
    Not while toasts sit at the top (a phone conversation). */
 html:has(.cam-stickybar):not(.toasts-top) .toast-region { translate: 0 -5rem; }
 
 /* Skeletons (UiSkeleton, UiSkeletonList) stay invisible for 200 ms and then fade in, so a fast load never flashes
    one (`useDelayedLoading` holds a shown one for 400 ms). Under reduced motion the blanket rule
-   shortens the fade but keeps the delay. The Cam pulse is chained after the fade in `cam-ui.css`. */
+   shortens the fade but keeps the delay. The glass pulse is chained after the fade in `cam-ui.css`. */
 .skeleton-delay { animation: skeleton-in var(--dur-fast) var(--ease-out) 200ms both; }
 @keyframes skeleton-in { from { opacity: 0; } }
 .skeleton-delay.animate-pulse { animation: skeleton-in var(--dur-fast) var(--ease-out) 200ms both, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 350ms infinite; }
@@ -208,7 +208,7 @@ html:has(.cam-stickybar):not(.toasts-top) .toast-region { translate: 0 -5rem; }
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
 
-/* Respect the OS "reduce motion" setting. Without Cam: everything is instant, including one-off keyframes; state
+/* Respect the OS "reduce motion" setting. Without the glass design: everything is instant, including one-off keyframes; state
    still changes, it just doesn't travel. */
 @media (prefers-reduced-motion: reduce) {
   html:not(.cam) *,
@@ -219,9 +219,9 @@ html:has(.cam-stickybar):not(.toasts-top) .toast-region { translate: 0 -5rem; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Cam: movement goes, a 120 ms fade stays. Only colour, opacity and shadow
+  /* The glass design: movement goes, a 120 ms fade stays. Only colour, opacity and shadow
      still transition, so translate / scale / clip / height changes land at once while panels, toasts, pages and
-     sheets fade. Cam's keyframes carry their own reduced variants (`cam-*-fade`), so animations are left alone
+     sheets fade. The glass design's keyframes carry their own reduced variants (`cam-*-fade`), so animations are left alone
      here; the Tailwind loops below are the only shared ones. */
   html.cam *,
   html.cam *::before,

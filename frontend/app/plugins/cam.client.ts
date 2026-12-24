@@ -2,7 +2,7 @@ import { applyCam } from "~/utils/cam";
 import { EMBED_QUERY } from "~/utils/colorMode";
 
 /**
- * Keeps `html.cam` on: Cam is the only look, signed in or out. Only an embedded page (`?embed=1`) goes without it. The head script already set it before the
+ * Keeps `html.cam` on: the glass design is the only look, signed in or out. Only an embedded page (`?embed=1`) goes without it. The head script already set it before the
  * first paint; this covers a page whose markup or class was replaced after that.
  */
 export default defineNuxtPlugin({

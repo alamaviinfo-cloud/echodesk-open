@@ -1,4 +1,4 @@
-/* Cam motion details. The moving parts are played from `utils/camMotion.ts`
+/* Glass motion details. The moving parts are played from `utils/camMotion.ts`
  * (Web Animations, "from" frames over the finished DOM); this file holds their layers and the CSS-only details.
  * Transform / opacity only; reduced motion keeps colour and short fades, nothing travels. */
 
@@ -18,7 +18,7 @@
  * field's still rings (cam.css `--cam-field-rings`), once after a success. It lies under the header, the rail and the
  * sheet, so it is only seen in the field's gutters: the shell is its own stacking context and the ring's layer sits
  * at -1, above the field's background and under everything in flow (a banner's text too). Nothing in the shell is
- * above 45, every teleported layer is 50 or more, so the context changes no other order. Nothing without Cam, on
+ * above 45, every teleported layer is 50 or more, so the context changes no other order. Nothing without the glass design, on
  * paper, or under reduced motion. */
 .cam-field-rings { display: none; }
 @media screen {

@@ -14,7 +14,7 @@ import OrphanNewFile from "~/components/orphans/OrphanNewFile.vue";
 // file step and again when the save answers 409 `possible_duplicate` (also for a new household: the same person's
 // entry of the last minutes); the person decides. The draft lives in this page's memory only. Every save sends the
 // draft's `client_uuid`, so a re-send after a lost answer gets the first file back (200, same body as the 201).
-// Tenant (Cam on or off): the draft belongs to the charity it was started in. A switch
+// Tenant (the glass design on or off): the draft belongs to the charity it was started in. A switch
 // empties it (its household and child are the other charity's) and says so; duplicate checks and the settings read
 // still out are dropped; a save that answers after the switch says where it was made and opens nothing.
 definePageMeta({ middleware: "auth" });

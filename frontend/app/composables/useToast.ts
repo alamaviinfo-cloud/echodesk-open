@@ -2,9 +2,9 @@ import type { RouteLocationRaw } from "vue-router";
 
 export interface ToastAction {
   label: string;
-  /** Runs on click (without Cam also when `to` is set). With only `to`, the click navigates there. */
+  /** Runs on click (without the glass design also when `to` is set). With only `to`, the click navigates there. */
   handler?: () => void | Promise<void>;
-  /** "Open": the record's address. Under Cam the action is then a real link (new tab, copy address) and `handler` is not run. */
+  /** "Open": the record's address. In the glass design the action is then a real link (new tab, copy address) and `handler` is not run. */
   to?: RouteLocationRaw;
 }
 

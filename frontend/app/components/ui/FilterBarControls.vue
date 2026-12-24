@@ -35,7 +35,7 @@ const asMenu = (def: FilterDef) => !props.stacked && chipGroupAsMenu(props.filte
 const anyLabelled = computed(() => props.filters.some((def) => def.type === "chips" && def.labelled));
 /**
  * Wide screens, a busy bar (three or more filters besides the status): the first chip group takes its own line and the
- * dropdown chips the line under it. A short bar, and Cam's compact segmented control, keep them side by side.
+ * dropdown chips the line under it. A short bar, and the glass design's compact segmented control, keep them side by side.
  * The default slot ("More", Clear) closes the line of chips.
  */
 const ownLine = (def: FilterDef) => !props.stacked && props.filters.length > 3 && props.filters.find((d) => d.type === "chips") === def;

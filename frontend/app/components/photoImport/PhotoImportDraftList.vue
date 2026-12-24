@@ -5,7 +5,7 @@ import type { PhotoImportDraftSummary } from "~/types/photoImport";
 import { DRAFT_STATUS_FAMILY, PHOTO_IMPORT_PATH } from "~/utils/photoImport";
 
 /**
- * My drafts (nobody else sees them), newest first; a row opens its review screen. `fresh` (Cam): the drafts just sent,
+ * My drafts (nobody else sees them), newest first; a row opens its review screen. `fresh` (the glass design): the drafts just sent,
  * whose status ring echoes once as they enter the list.
  */
 const props = defineProps<{ drafts: PhotoImportDraftSummary[]; loading: boolean; error: string | null; filtered: boolean; fresh?: string[] }>();

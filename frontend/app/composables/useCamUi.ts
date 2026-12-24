@@ -5,10 +5,10 @@ import { useCamLayer } from "~/composables/useCamLayer";
 const hydrated = shallowRef(false);
 
 /**
- * Whether the appearance-only primitives (`UiButton`, `UiInput`, `UiCard`, …) draw their Cam look. It follows `html.cam` like `useCamLayer`, but a primitive that is hydrated from server markup waits for
- * its mount: the server never knows `html.cam`, and hydration keeps the server's classes, so choosing the Cam class
+ * Whether the appearance-only primitives (`UiButton`, `UiInput`, `UiCard`, …) draw their glass look. It follows `html.cam` like `useCamLayer`, but a primitive that is hydrated from server markup waits for
+ * its mount: the server never knows `html.cam`, and hydration keeps the server's classes, so choosing the glass class
  * during hydration would leave the old one in the page. Primitives created later (client navigation, `ClientOnly`)
- * read the class directly. With Cam off this is always false and the primitives render exactly as before.
+ * read the class directly. With the glass design off this is always false and the primitives render exactly as before.
  */
 export function useCamUi(): Readonly<Ref<boolean>> {
   const layer = useCamLayer();

@@ -13,7 +13,7 @@ const props = defineProps<{
   busy?: boolean;
   /** Another undo is running. */
   disabled?: boolean;
-  /** Cam's panel puts a lone change's undo in its foot. */
+  /** The glass design's panel puts a lone change's undo in its foot. */
   hideUndo?: boolean;
 }>();
 

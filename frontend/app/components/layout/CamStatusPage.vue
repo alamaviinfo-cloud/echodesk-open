@@ -6,7 +6,7 @@ import { useLocaleDir } from "~/composables/useLocaleDir";
 import { useBrand } from "~/composables/useBrand";
 
 /**
- * Cam's status page: one sheet on the light field with the reason in a plain sentence,
+ * The glass design's status page: one sheet on the light field with the reason in a plain sentence,
  * "Back to home" first, and "Try again" for an error. A missing page and a closed one draw the echo rings; a missing page also offers a page search and "Were you looking for" (`CamNotFoundHelp`).
  * Rendered by `app/error.vue`; it reads no flag, and the organization only through the pages it may offer.
  */

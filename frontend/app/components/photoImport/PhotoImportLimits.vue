@@ -4,7 +4,7 @@ import type { PhotoImportLimits } from "~/types/photoImport";
 
 /**
  * This month's spend against the organization's cap, today's pages and the fixed limits (all from the server).
- * `inline` (Cam's one status line): the same terms as "label value" pairs in a wrapping line, no tiles.
+ * `inline` (the glass design's one status line): the same terms as "label value" pairs in a wrapping line, no tiles.
  */
 const props = defineProps<{ limits: PhotoImportLimits; inline?: boolean }>();
 const { t } = useI18n();

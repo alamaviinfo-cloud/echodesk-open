@@ -3,7 +3,7 @@ import { computed } from "vue";
 import type { StatusFamily } from "~/utils/status";
 import { STATUS_RING } from "~/utils/statusRing";
 
-/** The Cam ring of a status family (utils/statusRing.ts); decoration beside the status word. */
+/** The glass ring of a status family (utils/statusRing.ts); decoration beside the status word. */
 const props = defineProps<{ family: StatusFamily }>();
 const ring = computed(() => STATUS_RING[props.family] ?? STATUS_RING.draft);
 </script>

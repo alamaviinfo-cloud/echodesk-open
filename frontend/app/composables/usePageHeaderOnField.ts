@@ -44,7 +44,7 @@ export function fieldReach(el: HTMLElement, sheet: HTMLElement, pad: number): Fi
 }
 
 /**
- * Cam: the page header that opens the shell's sheet sits on the light field
+ * The glass design: the page header that opens the shell's sheet sits on the light field
  * above it. True only for a header at the very top of the
  * sheet (`main#main-content`, padded), so a header inside a card, a drawer or lower on a page stays on the
  * sheet. The look itself is CSS (`.cam-page-header--field`, from `lg`); this decides where it applies and how far the

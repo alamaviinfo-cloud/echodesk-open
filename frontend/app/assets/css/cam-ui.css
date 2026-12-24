@@ -1,6 +1,6 @@
-/* Cam primitives: the look of the appearance-only `Ui*` controls, surfaces
- * and states under Cam. A primitive swaps its look classes for these hooks only while `html.cam` is on
- * (`useCamUi()`); with Cam off no hook is rendered and nothing here applies.
+/* Glass primitives: the look of the appearance-only `Ui*` controls, surfaces
+ * and states in the glass design. A primitive swaps its look classes for these hooks only while `html.cam` is on
+ * (`useCamUi()`); with the glass design off no hook is rendered and nothing here applies.
  *
  * Imported at the top of tailwind.css into Tailwind's components layer: after the preflight (so it beats
  * `[type=button]` resets) and before the utilities, so a caller's utility classes (`h-12`, `w-full`, `text-danger`…)
@@ -8,7 +8,7 @@
  * reason. It is `html.cam` written as an attribute: Tailwind would otherwise key these rules on a `cam` class and copy
  * every one of them for each `!cam` it finds in the code (`html.\!cam`, which never matches).
  * Content stays opaque: no glass and no blur here, so "Reduce transparency" has nothing to turn off. Colours are the
- * v2 roles Cam remaps (light and dark), so the dark theme needs only the few overrides at the end. */
+ * v2 roles the glass design remaps (light and dark), so the dark theme needs only the few overrides at the end. */
 
 @layer components {
   /* ---------- Shared focus ring: full colour at once, the offset settles 5 → 2 px ---------- */
@@ -110,7 +110,7 @@
     border-radius: var(--cam-field-radius);
     background-color: var(--cam-field-bg);
     color: rgb(var(--v2-text-strong));
-    /* 15 px, 16 px on phones (the Cam body size), so iOS never zooms on focus. */
+    /* 15 px, 16 px on phones (the glass body size), so iOS never zooms on focus. */
     font-size: var(--v2-type-body);
     line-height: 20px;
     box-shadow: none;
@@ -236,7 +236,7 @@
   :where(html[class~="cam"]) .cam-card--interactive { cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
   :where(html[class~="cam"]) .cam-card--interactive:hover { border-color: rgb(var(--v2-border-strong)); }
 
-  /* ---------- Badge (UiBadge): a quiet pill in the Cam states ---------- */
+  /* ---------- Badge (UiBadge): a quiet pill in the glass states ---------- */
   :where(html[class~="cam"]) .cam-badge {
     padding: 2px 8px;
     border-radius: 9999px;

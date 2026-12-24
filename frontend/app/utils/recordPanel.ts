@@ -1,6 +1,6 @@
 import type { LocationQueryRaw } from "vue-router";
 /**
- * Rules of the Cam record panel, kept free of Vue and the router so they can be tested.
+ * Rules of the glass record panel, kept free of Vue and the router so they can be tested.
  * `useRecordPanel` keeps the open record in the address; `usePanelRecord` loads it; `UiDrawer`/`UiModal` draw it.
  */
 
@@ -106,5 +106,5 @@ export function panelWidth(widthClass: string | undefined): number {
   return named ? MAX_W[named[1] as keyof typeof MAX_W] : DEFAULT_PANEL_WIDTH;
 }
 
-/** Desktop width of a Cam `UiModal` by size (`sm` is the bottom confirmation, `full` is not a panel). */
+/** Desktop width of a glass `UiModal` by size (`sm` is the bottom confirmation, `full` is not a panel). */
 export const CAM_MODAL_WIDTH = { sm: 400, md: 480, lg: 640, xl: 880, full: 0 } as const;

@@ -4,7 +4,7 @@ import { addDaysIso } from "~/utils/date";
 import type { CalendarItem } from "~/utils/calendarGrid";
 
 /**
- * The day of a Cam calendar in the side panel (bottom sheet on phones): the day's items, each opening its record, and
+ * The day of a glass calendar in the side panel (bottom sheet on phones): the day's items, each opening its record, and
  * the previous / next day. Not a page of its own, so the calendar stays where it was.
  */
 const props = defineProps<{ day: string | null; items: CalendarItem[] }>();
