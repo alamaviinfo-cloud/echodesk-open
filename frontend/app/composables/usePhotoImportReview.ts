@@ -127,7 +127,12 @@ export function usePhotoImportReview(draftId: MaybeRefOrGetter<string>, charityI
     update(groupId, (group) => ({ ...group, fields: group.fields.map((field) => (field.key === key && !field.hidden ? change(field) : field)) }));
 
   const setValue = (groupId: string, key: string, value: string) => mapField(groupId, key, (field) => withValue(field, value));
-  const confirm = (groupId: string, key: string) => mapField(groupId, key, (field) => ({ ...field, confirmed: true }));
+  /** Also "leave empty" for a field that could not be read, the only thing a viewer who may not see it can do. */
+  const confirm = (groupId: string, key: string) =>
+    update(groupId, (group) => ({
+      ...group,
+      fields: group.fields.map((field) => (field.key === key && (!field.hidden || field.unread) ? { ...field, confirmed: true } : field)),
+    }));
   const clear = (groupId: string, key: string) => mapField(groupId, key, (field) => withValue(field, ""));
 
   function addField(groupId: string, spec: PhotoImportSchemaField) {

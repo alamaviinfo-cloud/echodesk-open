@@ -1,8 +1,8 @@
 """Checking a draft and approving it.
 
 Validation is the importers' own dry run (`api/orphans/photo_rows.py`, `api/assessments/photo_rows.py`; the document
-checks below mirror the documents service), plus two rules of its own: every "unsure" field is confirmed or
-cleared, and a value the person can no longer see blocks the approval.
+checks below mirror the documents service), plus two rules of its own: every "unsure" field, also an empty one that could
+not be read, is confirmed, filled in or left empty by a person, and a value the person can no longer see blocks the approval.
 
 Approval writes nothing new by itself: list → the orphan table import (an `OrphanImport` batch, the status rule,
 rollback), form → the assessment table import (an `AssessmentImport` batch, the round's code), document → the
@@ -35,6 +35,11 @@ def visible_values(group: dict, sight: catalog.Sight, doc_type: str = "") -> dic
     return {f["key"]: f["value"] for f in group["fields"] if f["value"] and f["key"] in allowed}
 
 
+def unread(field: dict) -> bool:
+    """Something is written there that could not be read: no value, whether or not a person has settled it."""
+    return bool(field["unsure"]) and not field["value"]
+
+
 def _empty() -> dict:
     return {"errors": [], "warnings": [], "duplicate": None}
 
@@ -43,11 +48,12 @@ def _own_checks(group: dict, sight: catalog.Sight, doc_type: str) -> dict:
     result = _empty()
     for f in group["fields"]:
         definition = catalog.definition(group["kind"], f["key"])
-        if not f["value"]:
+        open_question = f["unsure"] and not f["confirmed"]
+        if not f["value"] and not open_question:
             continue
-        if definition is None or not sight.sees(definition):
+        if f["value"] and (definition is None or not sight.sees(definition)):
             result["errors"].append({"field": f["key"], "code": "permission_lost"})
-        elif f["unsure"] and not f["confirmed"]:
+        elif open_question:
             result["errors"].append({"field": f["key"], "code": "unsure_unconfirmed"})
     return result
 
@@ -208,7 +214,7 @@ def validate(charity, caller: Caller, draft) -> dict:
 
 
 def unsure_left(draft) -> int:
-    return sum(1 for g in draft.groups for f in g["fields"] if f["value"] and f["unsure"] and not f["confirmed"])
+    return sum(1 for g in draft.groups for f in g["fields"] if f["unsure"] and not f["confirmed"])
 
 
 def has_errors(validation: dict) -> bool:

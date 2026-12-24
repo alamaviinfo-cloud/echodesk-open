@@ -81,16 +81,21 @@ export const isWorking = (status: PhotoImportDraftStatus) => status === "queued"
 // ── the "not sure" gate ──
 
 /**
- * A field the model was unsure of that nobody has confirmed, corrected or cleared yet: approval stays closed while one
- * is left. A field the viewer may no longer see cannot be confirmed here, so it keeps the gate closed too.
+ * A field the model was unsure of that nobody has confirmed, corrected or cleared yet, also an empty one that could not
+ * be read: approval stays closed while one is left. A field the viewer may no longer see cannot be confirmed here, so it keeps the gate closed too.
  */
 export function fieldPending(field: PhotoImportField): boolean {
-  if (!field.unsure || field.confirmed || field.edited) return false;
-  return field.hidden || field.value.trim() !== "";
+  return field.unsure && !field.confirmed && !field.edited;
 }
 
+/**
+ * Something is written on the paper here that could not be read: a person fills it in or leaves it empty. Whoever may
+ * not see the field can only leave it empty.
+ */
+export const fieldUnread = (field: PhotoImportField) => fieldPending(field) && (field.hidden ? !!field.unread : !field.value.trim());
+
 export const pendingFields = (groups: readonly PhotoImportGroup[]) => groups.flatMap((group) => group.fields.filter(fieldPending));
-export const hiddenPending = (groups: readonly PhotoImportGroup[]) => pendingFields(groups).filter((field) => field.hidden).length;
+export const hiddenPending = (groups: readonly PhotoImportGroup[]) => pendingFields(groups).filter((field) => field.hidden && !field.unread).length;
 
 export const errorCount = (groups: readonly PhotoImportGroup[], draftErrors: readonly PhotoImportIssue[] = []) =>
   draftErrors.length + groups.reduce((sum, group) => sum + group.validation.errors.length, 0);
@@ -108,12 +113,15 @@ export function approveBlock(state: { groups: readonly PhotoImportGroup[]; draft
   return null;
 }
 
-/** The PATCH body: every group, fields the viewer cannot see left out (the server keeps those as they are). */
+/**
+ * The PATCH body: every group. Fields the viewer cannot see are left out (the server keeps those as they are), except one
+ * that could not be read and was left empty here.
+ */
 export function toPatchGroups(groups: readonly PhotoImportGroup[], fresh: ReadonlySet<string> = new Set()): PhotoImportPatchGroup[] {
   return groups.map((group) => ({
     id: fresh.has(group.id) ? null : group.id,
     kind: group.kind,
-    fields: group.fields.filter((field) => !field.hidden).map((field) => ({ key: field.key, value: field.value, confirmed: field.confirmed })),
+    fields: group.fields.filter((field) => !field.hidden || (field.unread && field.confirmed)).map((field) => ({ key: field.key, value: field.value, confirmed: field.confirmed })),
   }));
 }
 

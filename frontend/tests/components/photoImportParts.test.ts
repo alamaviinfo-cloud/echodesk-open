@@ -53,6 +53,36 @@ describe("PhotoImportFieldRow", () => {
     await wrapper.setProps({ errors: [{ code: "value_too_long" }] as any });
     expect(wrapper.find("[data-folded]").exists()).toBe(false);
   });
+
+  it("says in a sentence that a field could not be read, takes 'leave empty' for it, and stays open while it is filled in", async () => {
+    const errors = [{ field: "first_name", code: "unsure_unconfirmed" }] as any;
+    const unread = makeField({ value: "", unsure: true });
+    const wrapper = mount(PhotoImportFieldRow, { props: { mode: "form", kind: "household", spec: null, errors, warnings: [], selected: false, field: unread }, global });
+    expect(wrapper.get("[data-testid=photo-import-unread]").text()).toBe("photoImport.field.unread");
+    expect(wrapper.text()).not.toContain("photoImport.issues.unsure_unconfirmed");
+    expect(wrapper.get("[data-testid=photo-import-confirm]").text()).toBe("photoImport.field.leaveEmpty");
+    await wrapper.get("[data-testid=photo-import-confirm]").trigger("click");
+    expect(wrapper.emitted("confirm")).toHaveLength(1);
+    await wrapper.get("input").setValue("D");
+    expect(wrapper.emitted("update:value")).toEqual([["D"]]);
+    await wrapper.setProps({ field: { ...unread, value: "D", edited: true, confirmed: true } });
+    expect([wrapper.find("input").exists(), wrapper.find("[data-testid=photo-import-unread]").exists()]).toEqual([true, false]);
+  });
+});
+
+describe("PhotoImportFieldRow for a field the viewer may not see", () => {
+  const row = (unread: boolean) => mount(PhotoImportFieldRow, {
+    props: { mode: "form", kind: "household", spec: null, errors: [], warnings: [], selected: false, field: makeField({ value: "", unsure: true, hidden: true, unread }) }, global,
+  });
+
+  it("offers only to leave it empty when it could not be read", async () => {
+    const wrapper = row(true);
+    expect(wrapper.get("[data-testid=photo-import-unread]").text()).toBe("photoImport.field.unreadHidden");
+    expect(wrapper.find("input").exists()).toBe(false);
+    await wrapper.get("[data-testid=photo-import-confirm]").trigger("click");
+    expect(wrapper.emitted("confirm")).toHaveLength(1);
+    expect(row(false).find("[data-testid=photo-import-confirm]").exists()).toBe(false);
+  });
 });
 
 describe("PhotoImportPageViewer", () => {

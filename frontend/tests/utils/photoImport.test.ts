@@ -1,16 +1,37 @@
 import { describe, expect, it } from "vitest";
 import {
-  approveBlock, boolChoice, boxStyle, choiceLabelKey, fieldLabelKey, fieldPending, groupLevelIssues, issueKey, joinMulti, oversized, pageName,
+  approveBlock, boolChoice, boxStyle, choiceLabelKey, fieldLabelKey, fieldPending, fieldUnread, groupLevelIssues, issueKey, joinMulti, oversized, pageName,
   pendingFields, splitMulti, toPatchGroups, uploadGroups, withValue,
 } from "~/utils/photoImport";
 import { makeField, makeGroup } from "./photoImportFixtures";
 
 describe("the 'emin değilim' gate", () => {
+  it("holds a field that could not be read until it is filled in or left empty; a blank one is no question", () => {
+    const unread = makeField({ unsure: true, value: "" });
+    expect([fieldPending(unread), fieldUnread(unread)]).toEqual([true, true]);
+    expect(approveBlock({ groups: [makeGroup({ fields: [unread] })], draftErrors: [], dirty: false, busy: false })).toBe("unsure");
+    for (const done of [withValue(unread, "North"), { ...unread, confirmed: true }]) expect([fieldPending(done), fieldUnread(done)]).toEqual([false, false]);
+    expect(fieldPending(makeField({ value: "" }))).toBe(false);
+    expect(fieldUnread(makeField({ unsure: true }))).toBe(false);
+  });
+
+  it("lets a field that could not be read be left empty by whoever may not see it, and sends only that", () => {
+    const unread = makeField({ unsure: true, value: "", hidden: true, unread: true });
+    const state = (field: typeof unread) => ({ groups: [makeGroup({ fields: [field] })], draftErrors: [], dirty: false, busy: false });
+    expect([fieldUnread(unread), approveBlock(state(unread))]).toEqual([true, "unsure"]);
+    expect(toPatchGroups(state(unread).groups)[0]!.fields).toEqual([]);
+    const left = { ...unread, confirmed: true };
+    expect(approveBlock(state(left))).toBeNull();
+    expect(toPatchGroups(state(left).groups)[0]!.fields).toEqual([{ key: "first_name", value: "", confirmed: true }]);
+    // One that holds a value stays closed and is never sent.
+    expect(toPatchGroups([makeGroup({ fields: [{ ...left, unread: false }] })])[0]!.fields).toEqual([]);
+  });
+
   it("holds an unsure value until it is confirmed, corrected or cleared", () => {
     expect(fieldPending(makeField({ unsure: true }))).toBe(true);
     expect(fieldPending(makeField({ unsure: true, confirmed: true }))).toBe(false);
     expect(fieldPending(makeField({ unsure: true, edited: true }))).toBe(false);
-    expect(fieldPending(makeField({ unsure: true, value: "  " }))).toBe(false);
+    expect(fieldPending(makeField({ unsure: true, value: "", confirmed: true }))).toBe(false); // left empty
     expect(fieldPending(makeField())).toBe(false);
     // A value the viewer may no longer see cannot be confirmed here: it keeps the gate closed.
     expect(fieldPending(makeField({ unsure: true, hidden: true, value: "" }))).toBe(true);

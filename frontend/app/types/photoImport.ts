@@ -100,8 +100,13 @@ export interface PhotoImportField {
   confirmed: boolean;
   edited: boolean;
   sensitive: boolean;
-  /** The viewer lacks the permission now: `value` is "" and the field is never sent back (the server keeps it). */
+  /**
+   * The viewer lacks the permission now: `value` is "" and the field is not sent back (the server keeps it), unless it is
+   * `unread` and left empty.
+   */
   hidden: boolean;
+  /** Something is written there that could not be read: the server holds no value. */
+  unread?: boolean;
 }
 
 export interface PhotoImportIssue {

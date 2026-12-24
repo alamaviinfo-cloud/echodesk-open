@@ -342,12 +342,15 @@ def _merged_fields(kind: str, sent: list[dict], old: dict | None, sight, doc_typ
     out, seen = [], set()
     for item in sent:
         key = item.get("key")
-        if key not in allowed:
+        value = reading.clean_value(item.get("value", ""))
+        # A field that could not be read holds nothing: whoever may not see it may still leave it empty, so that the
+        # draft can be approved.
+        leaves_empty = key in previous and review.unread(previous[key]) and not value and bool(item.get("confirmed"))
+        if key not in allowed and not leaves_empty:
             _refuse(UNKNOWN_FIELD, 422)
         if key in seen:
             _refuse(INVALID_GROUPS, 422)
         seen.add(key)
-        value = reading.clean_value(item.get("value", ""))
         if len(value) > reading.MAX_VALUE_LENGTH:
             _refuse(VALUE_TOO_LONG, 422)
         before = previous.get(key)
@@ -362,7 +365,7 @@ def _merged_fields(kind: str, sent: list[dict], old: dict | None, sight, doc_typ
             "edited": edited or bool(before and before.get("edited")),
         })  # fmt: skip
     # A value the person cannot see stays as it was: they could not have sent it.
-    out += [field for key, field in previous.items() if key not in allowed]
+    out += [field for key, field in previous.items() if key not in allowed and key not in seen]
     return out
 
 

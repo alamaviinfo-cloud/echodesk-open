@@ -5,6 +5,7 @@ What the model answers is untrusted input: it can fill the allowed fields of a d
 
 import json
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 from asgiref.sync import sync_to_async
@@ -229,6 +230,109 @@ async def test_a_form_becomes_one_assessment_of_its_round_and_rolls_back(
     assert rolled.status_code == 200, rolled.text
     assert (await AssessmentImport.objects.aget(id=result["import_id"])).status == "rolled_back"
     assert not await PhotoImportPage.objects.filter(draft_id=draft_id).aexists()
+
+
+async def test_a_field_that_could_not_be_read_waits_for_a_person_and_a_blank_one_does_not(
+    client, org, owner_user, round_, claude
+):
+    answer = {
+        "household": [
+            entry("head_full_name", "Head Example"), entry("region", "", unsure=True), entry("city", " ", unsure=True),
+            entry("community", ""),
+        ],
+        "members": [row(entry("member_name", "", unsure=True)), row(entry("member_name", ""))],
+    }  # fmt: skip
+    draft_id = await read_draft(client, org, owner_user, answer, claude, mode="form", round_id=str(round_.id))
+    assert "you cannot read any of it" in claude.texts and "leaves it blank" in claude.texts
+    shown = await detail(client, org, owner_user, draft_id)
+    household, *members = shown["groups"]
+    assert {f["key"]: (f["value"], f["unsure"]) for f in household["fields"]} == {
+        "head_full_name": ("Head Example", False), "region": ("", True), "city": ("", True),
+    }  # fmt: skip
+    assert len(members) == 1 and field(members[0], "member_name")["page"] == 1  # the person on the paper is not lost
+    assert shown["unsure_left"] == 3
+    assert {(e["field"], e["code"]) for e in household["validation"]["errors"]} == {
+        ("region", "unsure_unconfirmed"), ("city", "unsure_unconfirmed"),
+    }  # fmt: skip
+    refused(await act(client, org, owner_user, draft_id, "approve"), 409, "error.photo_import.unsure_left")
+
+    # Filled in, left empty, and sent back untouched.
+    written = {"head_full_name": ("Head Example", False), "region": ("North", True), "city": ("", True)}
+    fields = [{"key": key, "value": value, "confirmed": confirmed} for key, (value, confirmed) in written.items()]
+    untouched = {"key": "member_name", "value": "", "confirmed": False}
+    groups = [
+        {"id": household["id"], "kind": "household", "fields": fields},
+        {"id": members[0]["id"], "kind": "member", "fields": [untouched]},
+    ]
+
+    async def corrected():
+        body = {"groups": groups}
+        return await client.patch(url(org, f"/drafts/{draft_id}"), json=body, headers=auth_headers(owner_user))
+
+    assert (await corrected()).json()["unsure_left"] == 1
+    refused(await act(client, org, owner_user, draft_id, "approve"), 409, "error.photo_import.unsure_left")
+    untouched["value"] = "Child Example"
+    assert (await corrected()).json()["unsure_left"] == 0
+    approved = await act(client, org, owner_user, draft_id, "approve")
+    assert approved.status_code == 200, approved.text
+    assessment = await HouseholdAssessment.objects.aget(charity=org)
+    assert (assessment.region, assessment.city) == ("North", "")
+
+
+async def test_an_unread_field_whose_right_was_lost_can_be_left_empty_and_nothing_more(
+    client, org, make_user, round_, claude
+):
+    rights = (
+        *ph.LIST_PERMISSIONS, "assessments.view", "assessments.collect", "assessments.manage",
+        "assessments.view_sensitive",
+    )  # fmt: skip
+    reader = await sync_to_async(staff_with)(org, make_user, "reader@example.org", *rights, "assessments.view_health")
+    answer = {
+        "household": [
+            entry("head_full_name", "Head Example"), entry("chronic_illness", "", unsure=True),
+            entry("wg_seeing", "no_difficulty", unsure=True),
+        ],
+        "members": [],
+    }  # fmt: skip
+    draft_id = await read_draft(client, org, reader, answer, claude, mode="form", round_id=str(round_.id))
+    role = await sync_to_async(role_of)(reader, org)
+    await sync_to_async(set_permissions)(role, *rights)
+    [household] = (await detail(client, org, reader, draft_id))["groups"]
+    unread, read_ = field(household, "chronic_illness"), field(household, "wg_seeing")
+    assert (unread["hidden"], unread["unread"], unread["value"]) == (True, True, "")
+    assert (read_["hidden"], read_["unread"], read_["value"]) == (True, False, "")
+    refused(await act(client, org, reader, draft_id, "approve"), 409, "error.photo_import.unsure_left")
+
+    async def sent(key, value="", confirmed=True):
+        fields = [
+            {"key": "head_full_name", "value": "Head Example"},
+            {"key": key, "value": value, "confirmed": confirmed},
+        ]
+        body = {"groups": [{"id": household["id"], "kind": "household", "fields": fields}]}
+        return await client.patch(url(org, f"/drafts/{draft_id}"), json=body, headers=auth_headers(reader))
+
+    # No value for it, no field that holds one, no field that is not there.
+    for wrong in (("chronic_illness", "yes"), ("chronic_illness", "", False), ("wg_seeing",), ("wg_hearing",)):
+        refused(await sent(*wrong), 422, "error.photo_import.unknown_field")
+    for _again in range(2):
+        left = await sent("chronic_illness")
+        assert left.status_code == 200 and left.json()["unsure_left"] == 1, left.text
+
+    # Once nothing else is open, the draft can be approved.
+    draft = await PhotoImportDraft.objects.aget(id=draft_id)
+    draft.groups[0]["fields"] = [f for f in draft.groups[0]["fields"] if f["key"] != "wg_seeing"]
+    await draft.asave()
+    approved = await act(client, org, reader, draft_id, "approve")
+    assert approved.status_code == 200, approved.text
+
+
+def test_a_field_read_twice_keeps_the_value_and_asks():
+    sight = catalog.Sight(sensitive=True)
+    for values in (("", "North"), ("North", "")):
+        entries = [SimpleNamespace(**entry("region", value, unsure=not value)) for value in values]
+        answer = SimpleNamespace(household=entries, members=[])
+        [group] = reading.build("form", answer, sight, "", [(1200, 1600)]).groups
+        assert [(f["value"], f["unsure"]) for f in group["fields"]] == [("North", True)]
 
 
 def test_a_form_reader_is_asked_and_shown_only_their_own_sensitive_groups(org, make_user):

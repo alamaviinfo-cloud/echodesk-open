@@ -85,6 +85,8 @@ def _field_out(kind: str, field: dict, sight: catalog.Sight) -> dict:
         "edited": bool(field.get("edited")),
         "sensitive": sensitive,
         "hidden": hidden,
+        # Also for a hidden field: nothing was read, so there is no value to tell about.
+        "unread": review.unread(field),
     }
 
 

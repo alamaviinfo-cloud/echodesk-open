@@ -247,7 +247,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 ## Known limits
 
 - We have not measured how accurately the AI reads forms. We plan to publish results on synthetic forms here.
-- When the AI cannot read a field at all, the draft shows it empty, the same as a field left blank. Compare empty fields with the photo.
+- When the AI sees writing it cannot read, the draft shows an empty field marked unsure, and a person fills it in or leaves it empty before approval. It can still miss that something is written there, so compare empty fields with the photo.
 - An amount written as 6.500 or 6,500 is read as six thousand five hundred. If a spreadsheet program already turned it into 6.5 while it was typed, the import can only see 6.5.
 - While offline, a phone cannot search for a household that is already registered.
 - Forms filled in offline wait in the phone's browser, unencrypted, until they are sent. See [Forms waiting on a phone](docs/CHILD-DATA.md#forms-waiting-on-a-phone).
