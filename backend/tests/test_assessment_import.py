@@ -146,6 +146,19 @@ async def test_a_rollback_lets_go_of_scores_and_protection_drafts(client, charit
     assert str((await OrphanScore.objects.aget(orphan_id=made["id"])).assessment_id) == known["id"]
 
 
+async def test_a_rent_written_with_thousands_is_imported_whole(client, charity, staff):
+    round_ = await make_round(client, charity, staff)
+    header = ["Household code", "Head of household", "Consent", "Monthly rent"]
+    written = {"6.500": "6500.00", "6,500.50": "6500.50", "6.5": "6.50", 6.5: "6.50"}
+    rows = [[f"R-{n}", f"Head Sample{n}", "yes", rent] for n, rent in enumerate(written)]
+    # Neither thousands nor cents, as text and as a calculated number: said, never guessed.
+    unread = [["R-8", "Ruth Sample", "yes", "6500.500"], ["R-9", "Paul Trial", "yes", 412.125]]
+    done = await commit(client, charity, staff, sheet([*rows, *unread], header), round_["id"])
+    assert (done["summary"]["created"], done["summary"]["failed"]) == (4, 2)
+    saved_rents = HouseholdAssessment.objects.order_by("legacy_code").values_list("monthly_rent", flat=True)
+    assert [str(rent) async for rent in saved_rents] == list(written.values())
+
+
 async def test_rows_without_consent_are_kept_with_a_warning(client, charity, staff):
     """The paper form was filled in long ago: the row stays, marked for someone to ask. A protection concern alone
     needs no consent."""

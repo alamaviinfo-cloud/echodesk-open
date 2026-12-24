@@ -14,7 +14,7 @@ three are warnings, never a second household. Roster rows go through the same ma
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from django.db import router, transaction
 from django.db.models import ProtectedError, Q, RestrictedError
@@ -27,7 +27,15 @@ from api.table_import import reader
 from api.table_import.mapping import columns_of, resolve_mapping
 from api.table_import.preview import columns_out
 from api.table_import.template import build_template
-from api.table_import.values import fold_key, match_choice, parse_bool, parse_date, split_full_name, split_list
+from api.table_import.values import (
+    fold_key,
+    match_choice,
+    parse_amount,
+    parse_bool,
+    parse_date,
+    split_full_name,
+    split_list,
+)
 from apps.assessments.models import (
     AssessmentAccessLog,
     AssessmentImport,
@@ -88,10 +96,8 @@ def _parse(key: str, text: str):
             raise ValueError("invalid_yes_no") from None
     if key in spec.DECIMAL_FIELDS:
         try:
-            return Decimal(
-                text.replace(" ", "").replace(".", "").replace(",", ".") if "," in text else text.replace(" ", "")
-            )
-        except InvalidOperation:
+            return Decimal(text) if isinstance(text, reader.NumberCell) else parse_amount(text)
+        except ValueError:
             raise ValueError("invalid_number") from None
     if key in spec.CHOICE_SETS:
         lookup = _LOOKUPS[key]
@@ -109,7 +115,12 @@ def _drafts(table: reader.Table, mapping: list[str | None]) -> list[Draft]:
     by_ref: dict[str, Draft] = {}
     order: list[str] = []
     for number, cells in table.rows:
-        values = {key: cells[indexes[0]].strip() for key, indexes in columns.items() if cells[indexes[0]].strip()}
+        written = {key: cells[indexes[0]] for key, indexes in columns.items()}
+        values = {
+            key: cell if isinstance(cell, reader.NumberCell) else cell.strip()
+            for key, cell in written.items()
+            if cell.strip()
+        }
         ref = values.pop("household_ref", "")
         if not ref:
             orphan = Draft(ref="", rows=[number])

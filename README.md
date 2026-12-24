@@ -248,7 +248,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 
 - We have not measured how accurately the AI reads forms. We plan to publish results on synthetic forms here.
 - When the AI cannot read a field at all, the draft shows it empty, the same as a field left blank. Compare empty fields with the photo.
-- An amount written with a thousands separator, such as 6.500, can be saved as 6.5. Check amounts before you approve a draft or import a spreadsheet.
+- An amount written as 6.500 or 6,500 is read as six thousand five hundred. If a spreadsheet program already turned it into 6.5 while it was typed, the import can only see 6.5.
 - While offline, a phone cannot search for a household that is already registered.
 - Forms filled in offline wait in the phone's browser, unencrypted, until they are sent. See [Forms waiting on a phone](docs/CHILD-DATA.md#forms-waiting-on-a-phone).
 - The assessment asks its disability questions once per household, not per person.

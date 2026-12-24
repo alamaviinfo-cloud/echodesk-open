@@ -7,6 +7,7 @@ they can't read, so callers decide whether that is an error or a warning.
 import re
 import unicodedata
 from datetime import date, timedelta
+from decimal import Decimal
 
 _FOLD = str.maketrans({"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u"})
 
@@ -199,6 +200,30 @@ def parse_bool(text) -> bool | None:
     if key in _FALSE:
         return False
     raise ValueError(text)
+
+
+# 6.500 / 6,500 / 1.234.567, then maybe the other separator and the cents; or digits without grouping.
+_GROUPED = re.compile(r"(-?(?![0٠۰])\d{1,3}([.,])\d{3}(?:\2\d{3})*)(?:(?!\2)[.,](\d*))?")
+_PLAIN = re.compile(r"(-?\d+)(?:[.,](\d*))?")
+
+
+def parse_amount(text) -> Decimal | None:
+    """An amount of money as people write it, in either style: "6.500", "6,500" and "6 500" → 6500, "6.500,50" and
+    "6,500.50" → 6500.50, "6.5" → 6.5. A single separator before exactly three digits marks thousands: money has no
+    three decimals here, so this is not for measurements. Digits grouped in no known way ("65.00.0", "6500.500") are
+    refused."""
+    written = "".join(str(text or "").split())
+    if not written:
+        return None
+    if found := _GROUPED.fullmatch(written):
+        whole, cents = re.sub("[.,]", "", found[1]), found[3]
+    elif found := _PLAIN.fullmatch(written):
+        whole, cents = found[1], found[2]
+        if len(cents or "") == 3 and int(whole):
+            raise ValueError(text)
+    else:
+        raise ValueError(text)
+    return Decimal(f"{whole}.{cents or 0}")
 
 
 def split_list(text) -> list[str]:

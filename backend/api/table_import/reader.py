@@ -48,6 +48,10 @@ class TableError(Exception):
         self.status = status
 
 
+class NumberCell(str):
+    """The text of a cell that holds a number with decimals: its point is a decimal point, whatever follows it."""
+
+
 @dataclass
 class Table:
     header: list[str]
@@ -123,6 +127,8 @@ def cell_text(value) -> str:
         return value.strftime("%H:%M")
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
+    if isinstance(value, float):
+        return NumberCell(value)
     # Line breaks inside a cell can separate list items ("First aid⏎Photography"), so they stay.
     lines = (" ".join(line.split()) for line in str(value).splitlines())
     return "\n".join(line for line in lines if line)
@@ -216,7 +222,8 @@ def _spreadsheet_ml_rows(content: bytes) -> list[list[str]]:
             text = "".join(data.itertext()) if data is not None else ""
             if data is not None and data.get(f"{_SS}Type") == "DateTime":
                 text = re.sub(r"T00:00:00(\.0+)?$", "", text)
-            cells.append(cell_text(text))
+            number = data is not None and data.get(f"{_SS}Type") == "Number" and "." in text
+            cells.append(NumberCell(text.strip()) if number else cell_text(text))
         rows.append(cells)
     return rows
 

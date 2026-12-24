@@ -3,6 +3,7 @@
 import io
 import json
 from datetime import date, datetime
+from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -124,6 +125,33 @@ def test_phone_numbers_become_one_form():
     assert values.normalize_phone("+49 30 0000001") == "+49300000001"
     with pytest.raises(ValueError):
         values.normalize_phone("123")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("6.500", "6500"), ("6,500", "6500"), ("6 500", "6500"), ("6.500,50", "6500.50"), ("6,500.50", "6500.50"),
+        ("1.234.567", "1234567"), ("1,234,567.8", "1234567.8"), ("6.5", "6.5"), ("6,5", "6.5"), ("6500,50", "6500.50"),
+        ("6500.00", "6500"), ("6500", "6500"), ("0.500", "0.5"), ("-6.500", "-6500"),
+    ],
+)  # fmt: skip
+def test_amounts_are_read_with_either_separator(text, expected):
+    assert values.parse_amount(text) == Decimal(expected)
+
+
+@pytest.mark.parametrize(
+    "text", ["6500.500", "65.00.0", "6.500.50", "6,500,50", "6.500,500.1", "1.2345,6", "a lot", "NaN", "6e3", "."]
+)
+def test_an_amount_grouped_in_no_known_way_is_refused_not_guessed(text):
+    with pytest.raises(ValueError):
+        values.parse_amount(text)
+
+
+def test_a_number_cell_keeps_its_own_decimal_point():
+    """412.125 calculated in a sheet is a number, not thousands."""
+    [(_, cells)] = reader.read_table(_xlsx(["Household code", "Rent"], [["A-1", 412.125]]), "a.xlsx").rows
+    assert assessments._parse("monthly_rent", cells[1]) == Decimal("412.125")
+    assert assessments._parse("monthly_rent", "412.125") == Decimal(412125)
 
 
 def test_names_lists_and_the_id_checksum():

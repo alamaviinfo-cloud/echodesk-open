@@ -83,7 +83,8 @@ guessing who they are.
 option you had to interpret.
 - Fields with listed options: answer with exactly one option key (several keys separated by commas for multi-option \
 fields). If the paper says something that matches no option, write what it says and set "unsure": true.
-- Dates as on the paper, preferably DD.MM.YYYY. Yes/no fields: "yes" or "no". Numbers: digits only.
+- Dates as on the paper, preferably DD.MM.YYYY. Yes/no fields: "yes" or "no". Numbers: digits only. Amounts \
+(decimal): as on the paper, with their separators.
 - For every field give "page" (1 = first page) and "box": the rectangle [x0, y0, x1, y1] around the value in pixels of \
 that page image, origin at the top left (the page sizes are listed in the message), or null if you cannot locate it."""
 
