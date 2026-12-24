@@ -1680,7 +1680,7 @@
         "invalid_target": "A target is a whole number from 0 to 1,000,000.",
         "member_name_required": "Every person needs a name.",
         "member_not_found": "Person row not found.",
-        "member_not_in_household": "The chosen person is not in this household.",
+        "member_not_in_household": "Someone on the list is no longer registered in this household. Remove their row or choose someone who is.",
         "member_not_in_review": "This person was already decided.",
         "not_found": "Assessment not found.",
         "prefix_taken": "Another round uses this prefix.",
@@ -6402,6 +6402,7 @@
         "review": "Waiting for review"
       },
       "reviewText": "Someone similar is in the household, so nobody was created. Link them if they are the same person, otherwise create a new one.",
+      "reviewNobody": "It is not clear whose record this is, so nobody was created. If they are new, create them. If they are already registered, make a new version and correct the name, or choose them under “Registered person”.",
       "linkTo": "Same person as {name}",
       "createNew": "Create a new person",
       "candidateN": "Candidate {n}",

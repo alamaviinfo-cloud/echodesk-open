@@ -44,7 +44,7 @@ from apps.orphans import shield
 from . import import_fields as spec
 from . import services
 from .access import Viewer
-from .roster import ref_key
+from .names import ref_key
 from .schemas import AssessmentIn
 
 HISTORY_LABEL = "assessment_import"
@@ -338,7 +338,7 @@ def commit_sync(charity, user, viewer: Viewer, content: bytes, filename: str, ma
             if _required_missing(plan.mapping):
                 raise reader.TableError("error.import.required_fields_missing")
             for draft in plan.drafts:
-                outcomes.append(_commit_one(charity, user, round_, draft, remember))
+                outcomes.append(_commit_one(charity, user, viewer, round_, draft, remember))
             batch = None
             if dry_run:
                 transaction.set_rollback(True)
@@ -369,7 +369,7 @@ def commit_sync(charity, user, viewer: Viewer, content: bytes, filename: str, ma
     }
 
 
-def _commit_one(charity, user, round_, draft: Draft, remember) -> dict:
+def _commit_one(charity, user, viewer: Viewer, round_, draft: Draft, remember) -> dict:
     if draft.skip:
         return {"result": "skipped"}
     if draft.errors or not draft.ref:
@@ -387,7 +387,7 @@ def _commit_one(charity, user, round_, draft: Draft, remember) -> dict:
         return {"result": "failed"}
     if assessment.possible_duplicate_ids:
         draft.problem(draft.rows[0], "household_ref", "possible_duplicate_household", warning=True)
-    review = AssessmentMember.objects.filter(assessment=assessment, match_status=AssessmentMember.Match.REVIEW).count()
+    review = services.waiting_count(assessment, viewer)
     return {"result": "created", "code": assessment.code, "assessment_id": str(assessment.id), "review": review}
 
 

@@ -253,7 +253,9 @@ Tests check that one organisation cannot read another's data, and that people wi
 - Forms filled in offline wait in the phone's browser, unencrypted, until they are sent. See [Forms waiting on a phone](docs/CHILD-DATA.md#forms-waiting-on-a-phone).
 - The assessment asks its disability questions once per household, not per person.
 - The web app is complete in English, Turkish and Arabic. A child protection specialist who reads Arabic has not reviewed the Arabic texts yet. Some e-mails and exports from the server are in English and Turkish only.
-- People who may not open child files are not told which person in the register a household member is. If they change a member's name completely, the form asks whether it is still the same person, but a child with a file is not on that list. A second record of the child can appear, and someone with access has to remove it.
+- People who may not open child files are not told which person in the register a household member is. When a household is assessed again, every member keeps their record, a clearly different name makes a new person, and an unclear one waits for a decision. For these people the software cannot recognise a child with a file who was never on an assessment of the household. A second record of the child can appear, and someone with access has to remove it.
+- Household members are told apart by name and year of birth. When no year of birth is given, the software cannot tell a father and a son with the same name apart.
+- When a duplicate record that was on two or more assessments is removed, that person's row waits for a decision again on later phone visits and imports by people who may not open child files.
 - A person's general record has an ID number and a disability field. They need a permission, but opening them is not logged as it is in a child file.
 - Photo import currently supports one AI provider. When it is on, page images leave your server.
 

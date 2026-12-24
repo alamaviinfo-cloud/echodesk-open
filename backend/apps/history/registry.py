@@ -169,7 +169,7 @@ TRACKED: tuple[Tracked, ...] = (
         revertable=False,
         restorable=False,
         # Who the row was linked to may be a child whose file the reader may not see.
-        sensitive=(*ASSESSMENT_MEMBER_FIELDS, "beneficiary", "match_status", "candidate_ids", "needs"),
+        sensitive=(*ASSESSMENT_MEMBER_FIELDS, "beneficiary", "former_id", "match_status", "candidate_ids", "needs"),
     ),
     Tracked("files.FileFolder", "files"),
     Tracked("files.CharityFile", "files", restorable=False),

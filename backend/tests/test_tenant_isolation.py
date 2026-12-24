@@ -77,6 +77,7 @@ BODY_MODELS = {
     "notify_user_ids": "accounts.User",
     "orphan_id": "orphans.OrphanFile",
     "parent_id": "tasks.Task",
+    "previous_member_id": "assessments.AssessmentMember",
     "responsible_id": "accounts.User",
     "responsible_worker_id": "accounts.User",
     "role_id": "rbac.Role",
@@ -431,6 +432,8 @@ LEFT_OUT = {
         ("POST", f"{C}/surveys/sync", f"responses.{name}"): _rejected
         for name in ("survey_id", "version_id", "household_id", "beneficiary_id")
     },
+    # The earlier row is looked up among the rows of the version the new one is based on; any other id is no row.
+    ("POST", f"{C}/assessments", "members.previous_member_id"): lambda answer: answer["review_count"] == 0,
     # A form's question ids are looked up among its own questions only: an unknown one becomes a new question.
     ("POST", f"{C}/application-forms", "fields.id"): None,
     ("PATCH", f"{C}/application-forms/{{form_id}}", "fields.id"): None,

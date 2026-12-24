@@ -13,7 +13,8 @@ export interface ExistingMember {
 /**
  * One person of the household. With the household's people at hand the row can name one of them ("Registered person")
  * or say it is a new person; left on "Match automatically", the server links an exact match or asks for a review.
- * A row whose name was changed asks who it is: by name alone the server would take it for someone new.
+ * A row whose name was changed asks who it is. Left open, the server keeps the person when the name is only corrected,
+ * takes a clearly different name for someone new, and leaves anything between for a decision.
  */
 const props = defineProps<{ row: MemberRow; index: number; existing: ExistingMember[]; errors: FormErrors; thisYear: number }>();
 const emit = defineEmits<{ update: [row: MemberRow]; remove: [] }>();

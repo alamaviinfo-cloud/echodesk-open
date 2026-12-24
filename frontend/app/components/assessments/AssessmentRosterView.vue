@@ -9,8 +9,8 @@ import type { StatusFamily } from "~/utils/status";
 
 /**
  * The roster of a saved version with each row's link to a person. A row "in review" (a similar person exists, so
- * nobody was created, or its person was removed from the register) is decided here, on the newest version only: link
- * it to one of the candidates or make a new person.
+ * nobody was created; or nobody to name: its person was removed from the register, or it is unclear who it is) is
+ * decided here, on the newest version only: link it to one of the candidates or make a new person.
  */
 const props = defineProps<{ detail: AssessmentDetail }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -68,7 +68,7 @@ async function resolve(member: AssessmentMember, action: "link" | "create", bene
           {{ member.needs.map((key) => t(`assessments.choices.empowerment.${key}`)).join(", ") }}<template v-if="member.vocational_field"> ({{ member.vocational_field }})</template>
         </p>
         <div v-if="member.match_status === 'review' && canResolve" class="space-y-v2-8 rounded-v2-md bg-v2-subtle p-v2-8" :data-testid="`roster-review-${member.id}`">
-          <p class="text-sm">{{ t("assessments.roster.reviewText") }}</p>
+          <p class="text-sm">{{ t(member.candidate_ids.length ? "assessments.roster.reviewText" : "assessments.roster.reviewNobody") }}</p>
           <div class="flex flex-wrap gap-v2-8">
             <UiButton v-for="(id, index) in member.candidate_ids" :key="id" size="sm" variant="outline" :loading="busy === member.id" @click="resolve(member, 'link', id)">
               <Link2 class="size-4" aria-hidden="true" /> {{ t("assessments.roster.linkTo", { name: candidateName(member, id, index) }) }}

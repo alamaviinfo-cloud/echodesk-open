@@ -101,6 +101,9 @@ class MemberIn(BaseModel):
     # Set when the person picked an existing member of the household; `create_new` when they confirmed a new one.
     beneficiary_id: UUID | None = None
     create_new: bool = False
+    # The row of the version this one is based on (`based_on_id`) that this row was filled from, for a row whose person
+    # the saver was not told (`roster.py`).
+    previous_member_id: UUID | None = None
     given_name: str = Field(min_length=1, max_length=150)
     family_name: str = Field("", max_length=150)
     birth_year: int | None = Field(None, ge=1900, le=2100)

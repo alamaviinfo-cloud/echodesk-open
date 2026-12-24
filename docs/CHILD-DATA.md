@@ -20,7 +20,9 @@ This software can hold some of the most sensitive information an organisation ha
 | Health | Chronic illness, medication, functional difficulties | Its own permission, and each opening is logged |
 | Protection | A concern about a child's safety | Its own permission, and each opening is logged |
 
-Someone who may not open child files is not told which person in the register a household member on an assessment is. The names on the form stay visible to people with the permission for household members, but no row shows whether it belongs to a child with a file.
+Someone who may not open child files is not told which person in the register a household member on an assessment is. The names on the form stay visible to people with the permission for household members, but no row shows whether it belongs to a child with a file. When they assess the household again, every row keeps its person. A row that is unclear waits for a decision, whether it is about a child with a file, a sibling or someone who has left the household.
+
+This protects against finding out by accident or in daily work. Someone who may edit assessments and tries many variations on purpose may still learn that a person has a hidden record. Give that permission only to people you would trust with this.
 
 This table describes assessments and child files. Two other places need attention:
 

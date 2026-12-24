@@ -213,12 +213,18 @@ describe("a new version from a saved one (formFromDetail)", () => {
     expect(state.signature).toBeNull();
   });
 
-  it("names no person for a row whose link is not told: the server matches it by name again", () => {
+  it("names the saved row for a row whose person is not told, also from the phone's queue", () => {
     const told = DETAIL.members[0]!;
-    const payload = buildPayload(formFromDetail({ ...DETAIL, links_hidden: true, members: [{ ...told, beneficiary_id: null, match_status: null }] }));
-    expect(payload.members[0]).toMatchObject({ given_name: told.given_name, birth_year: told.birth_year });
+    const state = formFromDetail({ ...DETAIL, links_hidden: true, members: [{ ...told, beneficiary_id: null, match_status: null }] });
+    const payload = buildPayload(state);
+    expect(payload.members[0]).toMatchObject({ given_name: told.given_name, birth_year: told.birth_year, previous_member_id: "m-1" });
     expect(payload.members[0]).not.toHaveProperty("beneficiary_id");
     expect(payload.members[0]).not.toHaveProperty("create_new");
+    expect(buildPayload(formFromPayload(payload)).members[0]).toMatchObject({ previous_member_id: "m-1" });
+    // A person chosen by hand, and a row that told its person, need no saved row.
+    state.members[0]!.create_new = true;
+    expect(buildPayload(state).members[0]).not.toHaveProperty("previous_member_id");
+    expect(buildPayload(formFromDetail(DETAIL)).members[0]).not.toHaveProperty("previous_member_id");
   });
 
   it("notices a changed name on such a row, and never sends the earlier one", () => {

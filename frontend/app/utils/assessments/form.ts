@@ -18,6 +18,8 @@ export interface MemberRow {
   key: string;
   beneficiary_id: string | null;
   create_new: boolean;
+  /** The saved row this one was filled from, when it named no person: the server keeps the link it did not show. */
+  previous_member_id: string | null;
   given_name: string;
   family_name: string;
   birth_year: string;
@@ -71,8 +73,8 @@ export function emptyData(): AnswerData {
 
 export function emptyMember(): MemberRow {
   return {
-    key: newRowKey(), beneficiary_id: null, create_new: false, given_name: "", family_name: "", birth_year: "", gender: "",
-    relation: "", school_work: "", needs: [], vocational_field: "",
+    key: newRowKey(), beneficiary_id: null, create_new: false, previous_member_id: null, given_name: "", family_name: "",
+    birth_year: "", gender: "", relation: "", school_work: "", needs: [], vocational_field: "",
   };
 }
 
@@ -132,6 +134,7 @@ export function memberIn(row: MemberRow): MemberIn {
   };
   if (row.beneficiary_id) out.beneficiary_id = row.beneficiary_id;
   else if (row.create_new) out.create_new = true;
+  else if (row.previous_member_id) out.previous_member_id = row.previous_member_id;
   return out;
 }
 
@@ -244,6 +247,7 @@ export function rowFrom(member: Partial<MemberIn> & { given_name: string }): Mem
     ...emptyMember(),
     beneficiary_id: member.beneficiary_id ?? null,
     create_new: !!member.create_new,
+    previous_member_id: member.previous_member_id ?? null,
     given_name: member.given_name,
     family_name: member.family_name ?? "",
     birth_year: asText(member.birth_year),
@@ -257,11 +261,12 @@ export function rowFrom(member: Partial<MemberIn> & { given_name: string }): Mem
 
 const fullName = (person: { given_name: string; family_name: string }) => `${person.given_name.trim()} ${person.family_name.trim()}`;
 
-/** Whether a row of an earlier version now carries another name: the server would not find its person by name. */
+/** Whether a row of an earlier version now carries another name: it may be a correction or somebody else. */
 export const renamed = (row: MemberRow) => row.earlier_name !== undefined && fold(fullName(row)) !== fold(row.earlier_name);
 
 /**
- * A new version of a saved assessment: its answers and roster (rows keep their person, so nobody is matched again),
+ * A new version of a saved assessment: its answers and roster (rows keep their person, so nobody is matched again; a
+ * row that names none, as with `links_hidden`, names the saved row instead and the server keeps what it knows of it),
  * the same household, `based_on_id` = this version. GPS and the signature belong to a visit and start empty.
  */
 export function formFromDetail(detail: AssessmentDetail): AssessmentFormState {
@@ -271,7 +276,11 @@ export function formFromDetail(detail: AssessmentDetail): AssessmentFormState {
     household: { mode: "existing", id: detail.household.id, label: householdLabel(detail.household), new: emptyHousehold() },
     based_on_id: detail.id,
     data: dataFrom(detail),
-    members: detail.members.map((m) => (detail.links_hidden ? { ...rowFrom(m), earlier_name: fullName(m) } : rowFrom(m))),
+    members: detail.members.map((m) => ({
+      ...rowFrom(m),
+      previous_member_id: m.beneficiary_id ? null : m.id,
+      ...(detail.links_hidden ? { earlier_name: fullName(m) } : {}),
+    })),
   };
 }
 

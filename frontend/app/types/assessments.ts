@@ -128,6 +128,8 @@ export interface NewHousehold {
 export interface MemberIn {
   beneficiary_id?: string | null;
   create_new?: boolean;
+  /** The row of the version this one replaces that this row was filled from; for a row that names no person. */
+  previous_member_id?: string | null;
   given_name: string;
   family_name: string;
   birth_year: number | null;

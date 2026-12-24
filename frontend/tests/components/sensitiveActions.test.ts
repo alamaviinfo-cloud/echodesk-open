@@ -69,8 +69,8 @@ describe("which person a roster row is", () => {
     id, position: 0, beneficiary_id: null, match_status, candidate_ids: [], needs: [], given_name: "Example", family_name: "Person",
     birth_year: 2015, gender: "", relation: "", school_work: "", vocational_field: "",
   });
-  const roster = (detail: object) => {
-    g.useCharity = () => ({ current: ref({ id: "c-1" }), hasPermission: () => false });
+  const roster = (detail: object, decides = false) => {
+    g.useCharity = () => ({ current: ref({ id: "c-1" }), hasPermission: () => decides });
     g.useModules = () => ({ hasModule: () => false });
     return mount(AssessmentRosterView, {
       props: { detail: { id: "a-1", household: { id: "h-1" }, hidden: [], is_latest: true, ...detail } as any },
@@ -82,6 +82,14 @@ describe("which person a roster row is", () => {
     const wrapper = roster({ links_hidden: true, members: [member("m-1", null), member("m-2", "review")] });
     expect(wrapper.findAll("[data-testid=roster-links-hidden]")).toHaveLength(1);
     expect(wrapper.findAll("i").map((badge) => badge.text())).toEqual(["assessments.roster.match.review"]);
+    expect(wrapper.find("[data-testid=roster-review-m-2]").exists()).toBe(false); // may not decide
     expect(roster({ links_hidden: false, members: [member("m-1", "linked")] }).find("[data-testid=roster-links-hidden]").exists()).toBe(false);
+  });
+
+  it("says of a waiting row without a candidate that it is unclear who it is, not that someone is similar", () => {
+    const waiting = { ...member("m-1", "review"), candidate_ids: ["b-1"] };
+    const text = (row: object) => roster({ members: [row] }, true).get("[data-testid=roster-review-m-1] p").text();
+    expect(text(waiting)).toBe("assessments.roster.reviewText");
+    expect(text(member("m-1", "review"))).toBe("assessments.roster.reviewNobody");
   });
 });

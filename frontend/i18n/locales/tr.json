@@ -1680,7 +1680,7 @@
         "invalid_target": "Hedef 0 ile 1.000.000 arasında bir tam sayı olmalı.",
         "member_name_required": "Her kişinin adı gerekli.",
         "member_not_found": "Kişi satırı bulunamadı.",
-        "member_not_in_household": "Seçilen kişi bu hanede değil.",
+        "member_not_in_household": "Listedeki bir kişi artık bu hanede kayıtlı değil. Satırını çıkarın ya da hanede kayıtlı birini seçin.",
         "member_not_in_review": "Bu kişi için karar zaten verilmiş.",
         "not_found": "Değerlendirme bulunamadı.",
         "prefix_taken": "Bu ön ek başka bir çalışmada kullanılıyor.",
@@ -6402,6 +6402,7 @@
         "review": "İnceleme bekliyor"
       },
       "reviewText": "Hanede benzer biri var, kimse açılmadı. Aynı kişiyse bağlayın, değilse yeni kayıt açın.",
+      "reviewNobody": "Bu kişinin hangi kayda ait olduğu belli değil, kimse açılmadı. Yeni biriyse kayıt açın. Zaten kayıtlıysa yeni sürümde adını düzeltin ya da “Kayıtlı kişi” alanından seçin.",
       "linkTo": "{name} ile aynı kişi",
       "createNew": "Yeni kişi aç",
       "candidateN": "Aday {n}",

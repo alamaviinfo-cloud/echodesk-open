@@ -208,12 +208,14 @@ class HouseholdAssessment(models.Model):
 
 class AssessmentMember(models.Model):
     """One person on an assessment's roster. Linked to (or, when nobody matches, made into) a `Beneficiary` of the
-    household; a possible duplicate waits for a person's decision (`match_status=review`)."""
+    household; a possible duplicate (`match_status=review`) or a row of a new version that may be the earlier person or
+    another one (`unclear`) waits for a person's decision."""
 
     class Match(models.TextChoices):
         LINKED = "linked", "Linked to an existing person"
         CREATED = "created", "Created"
         REVIEW = "review", "Possible duplicate, waiting"
+        UNCLEAR = "unclear", "Unclear who it is, waiting"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     assessment = models.ForeignKey(HouseholdAssessment, on_delete=models.CASCADE, related_name="members")
@@ -232,9 +234,11 @@ class AssessmentMember(models.Model):
     needs = models.JSONField(default=list, blank=True)
     vocational_field = models.CharField(max_length=200, blank=True, default="")
     match_status = models.CharField(max_length=10, choices=Match.choices, default=Match.CREATED)
-    # People the row may be: those a review waits on and, whatever the status, a child with an orphan file the saver
+    # People the row may be: those a decision waits on and, whatever the status, a child with an orphan file the saver
     # may not see (shown only to people who may, `api/assessments/roster.py`).
     candidate_ids = models.JSONField(default=list, blank=True)
+    # The person the row was linked to, once they left the register or the household. An id alone, nothing about them.
+    former_id = models.UUIDField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["position"]

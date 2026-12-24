@@ -252,9 +252,9 @@ def build(mode: str, answer, sight: catalog.Sight, doc_type: str, sizes: list[tu
 
 def _household_key(mode: str):
     """The importer's own key of a household code: the list import compares `strip().upper()`
-    (`api/orphans/importing.py` `_attach_existing_households`), the form import `roster.ref_key`."""
+    (`api/orphans/importing.py` `_attach_existing_households`), the form import `names.ref_key`."""
     if mode == "form":
-        from api.assessments.roster import ref_key
+        from api.assessments.names import ref_key
 
         return ref_key
     return lambda code: code.strip().upper()

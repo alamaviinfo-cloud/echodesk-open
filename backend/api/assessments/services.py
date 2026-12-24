@@ -29,6 +29,7 @@ from apps.orphans import shield
 
 from . import roster
 from .access import Viewer
+from .names import person_key, text_key
 from .schemas import AssessmentData
 
 logger = logging.getLogger(__name__)
@@ -152,7 +153,7 @@ def _household_for(charity, user, data: dict) -> tuple[BeneficiaryHousehold, boo
 
 def _household_key(head_name: str, phone: str) -> tuple[str, str] | None:
     digits = phone_digits(phone)[-10:]
-    name = roster.person_key(head_name)
+    name = person_key(head_name)
     return (name, digits) if digits and name else None
 
 
@@ -179,15 +180,13 @@ def possible_duplicates(rows: list[tuple], new: dict) -> list[str]:
     visit offline can only make a new household, so this is how a second visit spelled another way is not silent."""
     digits = phone_digits(new.get("phone", ""))[-10:]
     digits = digits if len(digits) >= _MIN_PHONE_DIGITS else ""
-    head = roster.person_key(new.get("head_name", ""))
-    community = roster.text_key(new.get("community", ""))
+    head = person_key(new.get("head_name", ""))
+    community = text_key(new.get("community", ""))
     found = []
     for household_id, head_name, phone, other_community in rows:
         same_phone = bool(digits) and phone_digits(phone)[-10:] == digits
-        other = roster.text_key(other_community)
-        same_head = (
-            bool(head) and roster.person_key(head_name) == head and (not community or not other or community == other)
-        )
+        other = text_key(other_community)
+        same_head = bool(head) and person_key(head_name) == head and (not community or not other or community == other)
         if same_phone or same_head:
             found.append(str(household_id))
     return found[:_MAX_POSSIBLE_DUPLICATES]
@@ -290,7 +289,9 @@ def save_assessment_sync(
         assessment.save()
         if on_created:
             on_created("assessment", assessment.id)
-        _save_roster(charity, user, assessment, household, data.get("members") or [], on_created)
+        sees_children = shield.sees_orphan_children(user, charity)
+        matcher = roster.Matcher(household, data.get("members") or [], sees_children=sees_children, based_on=based_on)
+        _save_roster(charity, user, assessment, matcher, on_created)
         if signature:
             written.append(_store_signature(assessment, signature))
     return assessment
@@ -321,12 +322,12 @@ def _store_signature(assessment: HouseholdAssessment, signature: dict) -> tuple:
     return stored.storage, stored.name
 
 
-def _save_roster(charity, user, assessment, household, rows: list[dict], on_created) -> None:
-    matcher = roster.Matcher(household, sees_children=shield.sees_orphan_children(user, charity))
-    for position, row in enumerate(rows):
-        status, beneficiary, candidates = matcher.match(row)
-        if status == "create":
-            beneficiary = roster.beneficiary_from_row(charity, user, household, row)
+def _save_roster(charity, user, assessment, matcher: roster.Matcher, on_created) -> None:
+    for position, row in enumerate(matcher.rows):
+        found = matcher.match(position)
+        status, beneficiary = found.status, found.person
+        if status == roster.CREATE:
+            beneficiary = roster.beneficiary_from_row(charity, user, matcher.household, row)
             status = AssessmentMember.Match.CREATED
             matcher.remember(beneficiary, row)
             if on_created:
@@ -344,7 +345,8 @@ def _save_roster(charity, user, assessment, household, rows: list[dict], on_crea
             needs=row.get("needs") or [],
             vocational_field=row.get("vocational_field", ""),
             match_status=status,
-            candidate_ids=candidates,
+            candidate_ids=found.candidates,
+            former_id=found.former_id,
         )
 
 
@@ -390,7 +392,8 @@ def resolve_member_sync(charity, user, assessment_id, member_id, action: str, be
             member.match_status = AssessmentMember.Match.CREATED
         # What this person may not see stays on the row for those who may.
         member.candidate_ids = [value for value in dict.fromkeys(ids) if value in hidden]
-        member.save(update_fields=["beneficiary", "match_status", "candidate_ids"])
+        member.former_id = None
+        member.save(update_fields=["beneficiary", "match_status", "candidate_ids", "former_id"])
     return {"id": member.id, "beneficiary_id": member.beneficiary_id, "match_status": member.match_status}
 
 
@@ -449,9 +452,15 @@ def _waits(m: AssessmentMember, viewer: Viewer, hidden: set[str]) -> bool:
     return bool(viewer.children and m.candidate_ids) or roster.under_review(m, viewer.links, hidden)
 
 
+def waiting_count(assessment: HouseholdAssessment, viewer: Viewer) -> int:
+    members = list(assessment.members.all())
+    hidden = roster.hidden_children([c for m in members for c in m.candidate_ids or []], viewer.children)
+    return sum(1 for m in members if _waits(m, viewer, hidden))
+
+
 def _waiting_rows(charity, viewer: Viewer) -> Count:
     """`_waits`, counted per assessment in the database."""
-    waits = Q(members__match_status=AssessmentMember.Match.REVIEW)
+    waits = Q(members__match_status__in=roster.WAITING)
     if viewer.children:
         waits |= Q(members__candidate_ids__0__isnull=False)
     elif not viewer.links:
@@ -462,14 +471,14 @@ def _waiting_rows(charity, viewer: Viewer) -> Count:
             ).only("match_status", "candidate_ids")
         )
         hidden = roster.hidden_children([c for m in rows for c in m.candidate_ids], viewer.children)
-        waits = Q(members__in=[m.id for m in rows if roster.under_review(m, viewer.links, hidden)])
+        shown = [m.id for m in rows if roster.under_review(m, viewer.links, hidden)]
+        waits = Q(members__match_status=AssessmentMember.Match.UNCLEAR) | Q(members__in=shown)
     return Count("members", filter=waits)
 
 
 def _member_out(m: AssessmentMember, viewer: Viewer, candidates: dict, hidden: set[str]) -> dict:
-    # On a settled row a candidate is kept only for people who see the children: it is, or once was, a child with a file.
-    open_row = viewer.children or roster.under_review(m, viewer.links, hidden)
-    shown = [c for c in (m.candidate_ids or []) if c not in hidden] if open_row else []
+    # `candidates` holds the people still in the household.
+    shown = [c for c in roster.shown_candidates(m, viewer.links, hidden, viewer.children) if c in candidates]
     beneficiary_id, match_status = roster.shown_link(m, viewer.links, hidden)
     out = {
         "id": m.id,
@@ -477,7 +486,7 @@ def _member_out(m: AssessmentMember, viewer: Viewer, candidates: dict, hidden: s
         "beneficiary_id": beneficiary_id,
         "match_status": match_status,
         "candidate_ids": shown,
-        "candidates": [candidates[c] for c in shown if c in candidates],
+        "candidates": [candidates[c] for c in shown],
         "needs": m.needs or [],
         **{name: getattr(m, name) for name in MEMBER_SENSITIVE_FIELDS},
     }
@@ -495,10 +504,7 @@ def _review_candidates(assessment: HouseholdAssessment, members: list[Assessment
     if not viewer.sensitive:
         return {}
     wanted = {
-        c
-        for m in members
-        if viewer.children or m.match_status == AssessmentMember.Match.REVIEW
-        for c in (m.candidate_ids or [])
+        c for m in members if viewer.children or m.match_status in roster.WAITING for c in (m.candidate_ids or [])
     }
     if not wanted:
         return {}
