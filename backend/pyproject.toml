@@ -1,0 +1,64 @@
+[project]
+name = "echodesk-open"
+version = "0.1.0"
+description = "Case management for organisations that support vulnerable children and their families"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    # Major versions are capped where a new one would need its own round of testing.
+    "django>=6.0,<6.1",
+    "django-redis>=6.0,<7",
+    "django-storages[s3]>=1.14.6",
+    "django-tasks-db>=0.13.0",
+    "fastapi",
+    "pydantic[email]",
+    "pydantic-settings",
+    "psycopg[binary,pool]",
+    "pyjwt",
+    "python-multipart",
+    "uvicorn[standard]",
+    "cryptography>=44.0.0",
+    # Photos and scans: re-encoding, HEIC from phones, PDF pages.
+    "pillow>=12.2.0,<13",
+    "pillow-heif>=1.8.1",
+    "pypdf>=6.19.0,<7",
+    "pypdfium2>=5.14.0",
+    # Spreadsheet import and export. openpyxl uses defusedxml when it is there.
+    "openpyxl>=3.1.5",
+    "defusedxml>=0.7.1",
+    # Cleans HTML that people type into e-mail templates and descriptions.
+    "nh3>=0.3.7",
+    # Photo import, only used when it is switched on.
+    "anthropic>=1.17.0,<2",
+    # Error reporting, only used when SENTRY__DSN is set.
+    "sentry-sdk>=2.70.0,<3",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.3.0",
+    "pytest-django>=4.12.0",
+    "pytest-timeout>=2.4.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.16",
+    "time-machine>=3.6.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = ["**/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["api", "apps", "core", "config"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings"
+asyncio_mode = "auto"
+python_files = ["tests/test_*.py"]
