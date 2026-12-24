@@ -1,8 +1,11 @@
 """The application: FastAPI under `/api/v1`, Django (the admin site) for everything else."""
 
+import logging
 import os
+import warnings
 
 import django
+from jwt.warnings import InsecureKeyLengthWarning
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
 django.setup()
@@ -43,7 +46,14 @@ from api.teams import router as teams_router  # noqa: E402
 from api.tenants import router as tenants_router  # noqa: E402
 from api.uploads.routes import public_router as private_files_public_router  # noqa: E402
 from api.volunteers import router as volunteers_router  # noqa: E402
-from config import settings  # noqa: E402
+from config import is_weak_secret_key, settings  # noqa: E402
+
+if is_weak_secret_key(settings.secret_key.get_secret_value()):  # only possible with DEBUG=true
+    # Said once, here: the signing library would repeat it at every token.
+    warnings.filterwarnings("ignore", category=InsecureKeyLengthWarning)
+    logging.getLogger(__name__).warning(
+        "The signing key is the public development key or too short. Set SECRET_KEY before this server holds real data."
+    )
 
 fastapi_app = FastAPI(
     title="EchoDesk Open API",

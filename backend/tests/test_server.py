@@ -1,7 +1,10 @@
 """The installation itself: the secret key, the health check, request ids and error reporting."""
 
 import logging
+import os
 import secrets
+import subprocess
+import sys
 import time
 
 import pytest
@@ -28,6 +31,23 @@ def test_production_does_not_start_with_a_weak_secret_key(key):
     with pytest.raises(ValidationError, match="SECRET_KEY"):
         Settings(_env_file=None, debug=False, secret_key=key)
     assert Settings(_env_file=None, debug=False, secret_key=STRONG_KEY)
+
+
+@pytest.mark.parametrize("key", ["", "short"], ids=["default", "short"])
+def test_a_development_key_is_warned_about_once(key):
+    """In a server process of its own: once at the start, and not again at each token."""
+    code = (
+        "import api.main, jwt\n"
+        "from api.auth.services import JWT_SECRET_KEY\n"
+        "for _ in range(3): jwt.decode(jwt.encode({}, JWT_SECRET_KEY), JWT_SECRET_KEY, algorithms=['HS256'])\n"
+    )
+    env = {**os.environ, "DEBUG": "true"}
+    env.pop("SECRET_KEY", None)
+    if key:
+        env["SECRET_KEY"] = key
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True)
+    assert done.stderr.count("SECRET_KEY") == 1 and "InsecureKeyLengthWarning" not in done.stderr
+    assert not key or key not in done.stderr.replace("too short", "")
 
 
 @pytest.mark.django_db(transaction=True)

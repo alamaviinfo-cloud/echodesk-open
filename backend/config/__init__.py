@@ -20,6 +20,11 @@ MIN_SECRET_KEY_LENGTH = 50
 MIN_SECRET_KEY_UNIQUE_CHARACTERS = 5
 
 
+# For development only, and refused without DEBUG. Long enough for the libraries that sign with it, which would otherwise
+# warn at every request.
+DEVELOPMENT_SECRET_KEY = "django-insecure-development-key-that-everyone-knows"
+
+
 def is_weak_secret_key(key: str) -> bool:
     return (
         len(key) < MIN_SECRET_KEY_LENGTH
@@ -31,7 +36,7 @@ def is_weak_secret_key(key: str) -> bool:
 class Settings(BaseSettings):
     # Off unless switched on: a server set up without a .env refuses to start instead of running open.
     debug: bool = False
-    secret_key: SecretStr = "secret"
+    secret_key: SecretStr = SecretStr(DEVELOPMENT_SECRET_KEY)
     version: str = "0.1.0"
     # The name shown in e-mails, exports and calendar files.
     brand_name: str = "EchoDesk Open"
