@@ -1,0 +1,17 @@
+{% extends "mailer/base.txt" %}
+{% block content %}{% if test %}[This is a test send; the details in it are examples.]
+
+{% endif %}{{ org_name }}
+
+{{ title }}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+{% endfor %}{% if details %}
+{% for line in details %}{{ line.label }}: {{ line.value }}
+{% endfor %}{% endif %}{% if button_url %}
+{{ button_label }}: {{ button_url }}
+{% endif %}{% if secondary_url %}
+{{ secondary_label }}: {{ secondary_url }}
+{% endif %}{% if not transactional %}
+You received this e-mail because you are registered with {{ org_name }}. To stop automatic reminders and news from this organization: {{ unsubscribe_url }}{% endif %}{% endblock %}
+{% block sent_by %}This e-mail was sent automatically by {{ brand_name }} on behalf of {{ org_name }}.{% if not replyable %} Please do not reply to it.{% endif %}{% endblock %}

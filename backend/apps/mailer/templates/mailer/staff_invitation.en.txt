@@ -1,0 +1,9 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Hello,
+
+{% if inviter_name %}{{ inviter_name }} has invited you{% else %}You have been invited{% endif %} to join the {{ charity_name }} team{% if role_name %} as {{ role_name }}{% endif %}.
+
+Open this link to accept the invitation:
+{{ invite_url }}
+
+The link is valid until {{ expires_on }}. If you were not expecting this invitation, you can ignore this e-mail.{% endblock %}

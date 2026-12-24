@@ -1,0 +1,17 @@
+{% extends "mailer/base.txt" %}
+{% block content %}{% if test %}[Bu bir deneme gönderimidir; metindeki bilgiler örnektir.]
+
+{% endif %}{{ org_name }}
+
+{{ title }}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+{% endfor %}{% if details %}
+{% for line in details %}{{ line.label }}: {{ line.value }}
+{% endfor %}{% endif %}{% if button_url %}
+{{ button_label }}: {{ button_url }}
+{% endif %}{% if secondary_url %}
+{{ secondary_label }}: {{ secondary_url }}
+{% endif %}{% if not transactional %}
+Bu e-postayı {{ org_name }} ile kaydınız olduğu için aldınız. Bu kuruluştan otomatik hatırlatma ve duyuru almak istemiyorsanız: {{ unsubscribe_url }}{% endif %}{% endblock %}
+{% block sent_by %}Bu e-posta {{ org_name }} adına {{ brand_name }} tarafından otomatik olarak gönderildi.{% if not replyable %} Lütfen yanıtlamayın.{% endif %}{% endblock %}

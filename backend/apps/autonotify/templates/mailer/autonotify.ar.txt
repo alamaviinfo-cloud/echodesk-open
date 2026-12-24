@@ -1,0 +1,17 @@
+{% extends "mailer/base.txt" %}
+{% block content %}{% if test %}[هذه رسالة تجريبية؛ المعلومات الواردة فيها أمثلة.]
+
+{% endif %}{{ org_name }}
+
+{{ title }}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+{% endfor %}{% if details %}
+{% for line in details %}{{ line.label }}: {{ line.value }}
+{% endfor %}{% endif %}{% if button_url %}
+{{ button_label }}: {{ button_url }}
+{% endif %}{% if secondary_url %}
+{{ secondary_label }}: {{ secondary_url }}
+{% endif %}{% if not transactional %}
+تلقيت هذا البريد لأنك مسجّل لدى {{ org_name }}. إذا كنت لا ترغب في تلقي التذكيرات والإعلانات التلقائية من هذه المنظمة: {{ unsubscribe_url }}{% endif %}{% endblock %}
+{% block sent_by %}أُرسل هذا البريد تلقائيًا عبر {{ brand_name }} نيابةً عن {{ org_name }}.{% if not replyable %} يُرجى عدم الرد عليه.{% endif %}{% endblock %}

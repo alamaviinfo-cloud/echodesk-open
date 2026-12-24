@@ -1,0 +1,9 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Merhaba,
+
+{% if inviter_name %}{{ inviter_name }}, sizi{% else %}Sizi{% endif %} {{ charity_name }} ekibine davet etti{% if role_name %} ({{ role_name }} rolüyle){% endif %}.
+
+Daveti kabul etmek için bu bağlantıyı açın:
+{{ invite_url }}
+
+Bağlantı {{ expires_on }} tarihine kadar geçerlidir. Bu daveti beklemiyorsanız bu e-postayı yok sayabilirsiniz.{% endblock %}

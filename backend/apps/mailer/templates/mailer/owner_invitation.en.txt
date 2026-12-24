@@ -1,0 +1,9 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Hello,
+
+An account for {{ charity_name }} has been opened on {{ brand_name }} and you have been added as its owner.
+
+Open this link to create your login and get started:
+{{ invite_url }}
+
+The link is valid until {{ expires_on }}.{% endblock %}

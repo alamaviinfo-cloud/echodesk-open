@@ -1,0 +1,7 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Hello{% if user_name %} {{ user_name }}{% endif %},
+
+Open this link to confirm the e-mail address of your {{ brand_name }} account:
+{{ verify_url }}
+
+The link is valid for {{ valid_hours }} hours. If you did not ask for this, you can ignore this e-mail.{% endblock %}

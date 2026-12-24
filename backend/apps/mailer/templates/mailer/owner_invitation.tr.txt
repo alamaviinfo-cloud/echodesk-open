@@ -1,0 +1,9 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Merhaba,
+
+{{ brand_name }} üzerinde {{ charity_name }} için bir hesap açıldı ve siz yetkili (sahip) olarak eklendiniz.
+
+Hesabınızı oluşturmak ve başlamak için bu bağlantıyı açın:
+{{ invite_url }}
+
+Bağlantı {{ expires_on }} tarihine kadar geçerlidir.{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "mailer/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% if test %}<p style="margin:0 0 14px;padding:8px 12px;background:#fef3c7;border-radius:6px;font-size:13px;color:#92400e;">هذه رسالة تجريبية؛ المعلومات الواردة فيها أمثلة.</p>
+{% endif %}<p style="margin:0 0 6px;font-size:13px;color:#64748b;">{{ org_name }}</p>
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">{{ title }}</h1>
+{% for paragraph in paragraphs %}<p style="margin:0 0 14px;white-space:pre-line;">{{ paragraph }}</p>
+{% endfor %}{% if details %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 14px;border-collapse:collapse;">
+{% for line in details %}<tr><td style="padding:4px 12px;color:#64748b;font-size:14px;vertical-align:top;">{{ line.label }}</td><td style="padding:4px 12px;font-size:14px;vertical-align:top;">{{ line.value }}</td></tr>
+{% endfor %}</table>
+{% endif %}{% if button_url %}{% include "mailer/_button.html" with url=button_url label=button_label %}{% endif %}{% if secondary_url %}<p style="margin:0 0 14px;font-size:14px;"><a href="{{ secondary_url }}" style="color:#0f766e;">{{ secondary_label }}</a></p>
+{% endif %}{% endblock %}
+{% block sent_by %}أُرسل هذا البريد تلقائيًا عبر {{ brand_name }} نيابةً عن {{ org_name }}.{% if not replyable %} يُرجى عدم الرد عليه.{% endif %}{% endblock %}
+{% block footer_note %}{% if not transactional %}<br>تلقيت هذا البريد لأنك مسجّل لدى {{ org_name }}. إذا كنت لا ترغب في تلقي التذكيرات والإعلانات التلقائية من هذه المنظمة: <a href="{{ unsubscribe_url }}" style="color:#475569;">إلغاء الاشتراك</a>.{% endif %}{% endblock %}

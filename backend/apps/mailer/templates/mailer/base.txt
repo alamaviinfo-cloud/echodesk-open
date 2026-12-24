@@ -1,0 +1,6 @@
+{% autoescape off %}{% block top %}{% endblock %}{{ brand_name }}
+
+{% block content %}{% endblock %}
+
+--
+{% block sent_by %}{% if locale == "tr" %}Bu e-posta {{ brand_name }} tarafından otomatik olarak gönderildi. Lütfen yanıtlamayın.{% elif locale == "ar" %}أُرسل هذا البريد تلقائيًا من {{ brand_name }}. يُرجى عدم الرد عليه.{% else %}This e-mail was sent automatically by {{ brand_name }}. Please do not reply to it.{% endif %}{% endblock %}{% endautoescape %}

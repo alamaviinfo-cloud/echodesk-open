@@ -1,0 +1,7 @@
+{% extends "mailer/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">{{ charity_name }} ekibine davetlisiniz</h1>
+<p style="margin:0 0 14px;">{% if inviter_name %}{{ inviter_name }}, sizi{% else %}Sizi{% endif %} <strong>{{ charity_name }}</strong> ekibine davet etti{% if role_name %} ({{ role_name }} rolüyle){% endif %}.</p>
+{% include "mailer/_button.html" with url=invite_url label="Daveti aç" %}
+<p style="margin:16px 0 0;font-size:13px;color:#475569;">Bağlantı {{ expires_on }} tarihine kadar geçerlidir. Bu daveti beklemiyorsanız bu e-postayı yok sayabilirsiniz.</p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Notifications waiting for you
+
+In {{ charity_name }} since your last digest:
+{% for line in bell_lines %}- {{ line }}
+{% endfor %}
+For your security the notifications themselves are never put in an e-mail. Open them in the panel: {{ panel_link }}
+
+You can turn this digest off or change it under Account › Notifications: {{ settings_link }}{% endblock %}

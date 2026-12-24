@@ -1,0 +1,7 @@
+{% extends "mailer/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">You are invited to {{ charity_name }}</h1>
+<p style="margin:0 0 14px;">{% if inviter_name %}{{ inviter_name }} has invited you{% else %}You have been invited{% endif %} to join the <strong>{{ charity_name }}</strong> team{% if role_name %} as {{ role_name }}{% endif %}.</p>
+{% include "mailer/_button.html" with url=invite_url label="Open the invitation" %}
+<p style="margin:16px 0 0;font-size:13px;color:#475569;">The link is valid until {{ expires_on }}. If you were not expecting this invitation, you can ignore this e-mail.</p>
+{% endblock %}

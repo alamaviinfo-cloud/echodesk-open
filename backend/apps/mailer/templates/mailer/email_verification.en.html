@@ -1,0 +1,7 @@
+{% extends "mailer/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">Confirm your e-mail address</h1>
+<p style="margin:0 0 14px;">Hello{% if user_name %} {{ user_name }}{% endif %}, click the button below to confirm the e-mail address of your {{ brand_name }} account.</p>
+{% include "mailer/_button.html" with url=verify_url label="Confirm my e-mail" %}
+<p style="margin:16px 0 0;font-size:13px;color:#475569;">The link is valid for {{ valid_hours }} hours. If you did not ask for this, you can ignore this e-mail.</p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Sizi bekleyen bildirimler
+
+{{ charity_name }} kurumunda son özetten beri:
+{% for line in bell_lines %}- {{ line }}
+{% endfor %}
+Bildirimlerin kendisi güvenliğiniz için e-postaya konmaz. Panelde açın: {{ panel_link }}
+
+Bu özeti Hesabım › Bildirimler'den kapatabilir ya da değiştirebilirsiniz: {{ settings_link }}{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "mailer/base.txt" %}
+{% block content %}Merhaba{% if user_name %} {{ user_name }}{% endif %},
+
+{{ brand_name }} hesabınızdaki e-posta adresini doğrulamak için bu bağlantıyı açın:
+{{ verify_url }}
+
+Bağlantı {{ valid_hours }} saat geçerlidir. Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.{% endblock %}

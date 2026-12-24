@@ -1,0 +1,1 @@
+{% autoescape off %}{{ charity_name }}: sizi bekleyen bildirimler{% endautoescape %}

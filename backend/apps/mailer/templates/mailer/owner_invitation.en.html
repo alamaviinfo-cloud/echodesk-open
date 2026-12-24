@@ -1,0 +1,7 @@
+{% extends "mailer/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">Your {{ charity_name }} account is ready</h1>
+<p style="margin:0 0 14px;">An account for <strong>{{ charity_name }}</strong> has been opened on {{ brand_name }} and you have been added as its owner.</p>
+{% include "mailer/_button.html" with url=invite_url label="Create my login" %}
+<p style="margin:16px 0 0;font-size:13px;color:#475569;">The link is valid until {{ expires_on }}.</p>
+{% endblock %}
