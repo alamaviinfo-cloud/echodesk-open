@@ -10,19 +10,20 @@ Install it on your own server. The data stays with your organisation.
 
 [Why](#why) · [What it does](#what-it-does) · [How the AI works](#how-the-ai-works) · [Child safety](#child-safety-by-design) · [Quick start](#quick-start) · [Türkçe](#türkçe)
 
-MIT licensed · Django + FastAPI · English, Turkish, Arabic
+MIT licensed · Django, FastAPI and Nuxt · English, Turkish, Arabic
 
 </div>
 
 > [!NOTE]
-> **Status: early stage.** EchoDesk Open is being separated from a larger private codebase, and it arrives here part by part. This page describes the first release. The table shows what is already in this repository. The backend runs on its own; until the web app arrives you use it through its API.
+> **Status: early stage.** EchoDesk Open was separated from a larger private codebase. The backend and the web app are here and work together. The table shows what is still missing.
 
 | Part | Status |
 |---|---|
 | Documentation | Available, may still change |
 | Backend | Available, first version |
-| Web app | Planned next |
-| Demo data and screenshots | Planned |
+| Web app | Available, first version |
+| Demo data | Available, invented people and places |
+| Screenshots and sample paper forms | Planned |
 | Reading accuracy on synthetic forms | Not measured yet |
 
 The larger product is in an internal trial. We have not published field results, and this page will say so until we do.
@@ -102,13 +103,35 @@ Read [`docs/CHILD-DATA.md`](docs/CHILD-DATA.md) before you store real data.
 
 ## Quick start
 
-EchoDesk Open runs on your own server, for your own organisation. These steps start it on your computer for development and for trying things out, not for real data. The web app is not here yet, so you will use the API and its interactive page.
+EchoDesk Open runs on your own server, for your own organisation. These steps start it on your computer for trying things out, not for real data.
 
-You need Git and [uv](https://docs.astral.sh/uv/), which installs the right Python version for you.
+### With Docker
+
+You need Git and [Docker](https://docs.docker.com/get-docker/) with Compose. The first build takes several minutes and needs about 8 GB of memory.
 
 ```bash
 git clone <this repository> echodesk-open
-cd echodesk-open/backend
+cd echodesk-open
+docker compose up -d --build
+docker compose exec api uv run python manage.py create_organization --name "Example Aid" --owner-email owner@example.org
+```
+
+The last command creates your organisation and prints an invitation link for its first owner. Open the link, choose a password and you are in, at `http://localhost:8080`. The command never asks for a password or prints one.
+
+### Load the demo data
+
+An empty system says little. This script fills your new organisation with invented households, children's files, surveys, applications, tasks and volunteers. It asks for the password you just chose. It needs Python 3.9 or later.
+
+```bash
+python3 demo/create_demo_data.py --api http://localhost:8080/api/v1 --email owner@example.org
+```
+
+### Without Docker, for development
+
+You need [uv](https://docs.astral.sh/uv/) and [Bun](https://bun.sh). Start the backend; it keeps its data in a local SQLite file:
+
+```bash
+cd backend
 cp .env.example .env
 uv sync
 uv run python manage.py migrate
@@ -118,25 +141,23 @@ uv run python manage.py create_organization --name "Example Aid" --owner-email o
 uv run uvicorn api.main:app --reload
 ```
 
-`create_organization` creates your organisation and invites its first owner. It never asks for a password or prints one. While no mail server is set up, it prints the invitation link instead. Copy the last part of the link, open `http://localhost:8000/api/v1/docs`, and use it as the `token` in `POST /charities/invitations/{token}/register` to choose a password. Then sign in with **Authorize** on the same page.
-
-Without other settings the server keeps its data in a local SQLite file. The repository also has files for PostgreSQL with Docker. **We have not tested this path yet.** It replaces the steps after `cp`:
+Then start the web app in a second terminal and open the invitation link at `http://localhost:3000`:
 
 ```bash
-docker compose up -d
-docker compose exec web uv run python manage.py migrate
-docker compose exec web uv run python manage.py seed_currencies
-docker compose exec web uv run python manage.py seed_permissions
-docker compose exec web uv run python manage.py create_organization --name "Example Aid" --owner-email owner@example.org
+cd frontend
+bun install
+bun run dev
 ```
 
-Child files, applications and volunteers are switched off in a new organisation. The owner switches them on with `PUT /charities/{charity_id}/modules/{module_key}`. Everyone else joins by invitation; there is no public sign-up.
+The API describes itself at `http://localhost:8000/api/v1/docs`.
+
+### Good to know
+
+Child files, applications and volunteers are switched off in a new organisation. The owner switches them on in the settings; the demo script does it for you. Everyone else joins by invitation; there is no public sign-up.
 
 **One server, one organisation.** The server refuses to create a second organisation. An umbrella organisation that wants to host several on one server can set `MULTIPLE_ORGANIZATIONS=true`. Each one then sees only its own data.
 
 **Running it for real** needs more than this. Read [`docs/RUNNING.md`](docs/RUNNING.md) first.
-
-The first release will also include an invented organisation with households, children and sample paper forms, so you can try everything without real data.
 
 ## Architecture
 
@@ -160,13 +181,16 @@ flowchart TB
 | `backend/api` | HTTP routes and business rules |
 | `backend/apps` | Data models and background jobs |
 | `backend/tests` | Behaviour, permission and tenant-isolation tests |
-| `frontend/app` | Screens and components (planned next) |
+| `frontend/app` | Screens and components |
+| `frontend/i18n` | Texts in English, Turkish and Arabic |
+| `demo` | A script that creates the invented organisation |
 | `docs` | Working with children's data, running a server |
 
 ## Tests
 
 ```bash
 cd backend && uv run pytest -n auto
+cd frontend && bun run test
 ```
 
 Tests check that one organisation cannot read another's data, and that people without permission cannot read a child's record. Pull requests that touch these areas need a test.
@@ -176,13 +200,14 @@ Tests check that one organisation cannot read another's data, and that people wi
 - We have not measured how accurately the AI reads forms. We plan to publish results on synthetic forms with the first release.
 - While offline, a phone cannot search for a household that is already registered.
 - The assessment asks its disability questions once per household, not per person.
-- The backend speaks English and Turkish to staff. Arabic covers public forms, surveys and notices to families.
+- The web app is complete in English, Turkish and Arabic. A child protection specialist who reads Arabic has not reviewed the Arabic texts yet. Some e-mails and exports from the server are in English and Turkish only.
 - A person's general record has an ID number and a disability field. They need a permission, but opening them is not logged as it is in a child file.
 - Photo import currently supports one AI provider. When it is on, page images leave your server.
 
 ## Roadmap
 
-- [ ] First public release with demo data
+- [x] Backend, web app and demo data in one repository
+- [ ] First public release
 - [ ] Reading accuracy on synthetic forms, with the test set published
 - [ ] Projects, events and partner modules
 - [ ] A self-hosted model option for photo import
@@ -207,8 +232,10 @@ EchoDesk Open, ihtiyaç sahibi çocukları ve ailelerini destekleyen kurumlar i�
 - Kurum yazılımı kendi sunucusuna kurar, veriler kurumda kalır. Fotoğraf okuma açılırsa sayfa görüntüleri yapay zekâ sağlayıcısına gider; bu özellik kapalı gelir.
 - Çocuğun kimlik, sağlık ve koruma bilgilerinin her biri ayrı izin ister.
 
-Sunucu tarafı (backend) burada ve kendi başına çalışır. Web arayüzü sırada; hangi kısmın hazır olduğunu sayfanın başındaki tabloda görebilirsiniz.
+Sunucu ve web arayüzü burada, birlikte çalışır. Neyin eksik olduğunu sayfanın başındaki tabloda görebilirsiniz. Denemek için [Quick start](#quick-start) adımlarını izleyin.
 
 ## Licence
 
 [MIT](LICENSE). Third-party packages keep their own licences.
+
+The licence covers the code. It does not cover the EchoDesk name and logo: if you publish your own version, give it your own name and icons. `NUXT_PUBLIC_APP_NAME` changes the name in the app.
