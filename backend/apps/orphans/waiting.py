@@ -41,6 +41,7 @@ def _ranked(charity, today: date) -> list[tuple[OrphanFile, int | None]]:
 
 def waiting_list(charity, *, today: date | None = None, limit: int | None = None) -> list[dict]:
     """The files on the list with their rank and score."""
+    from api.orphans.files import know_ages
     from api.orphans.serialize import View, row_full
 
     today = today or charity_today(charity)
@@ -48,6 +49,7 @@ def waiting_list(charity, *, today: date | None = None, limit: int | None = None
     if limit is not None:
         rows = rows[: max(0, min(limit, MAX_LIMIT))]
     view = View(today=today, settings=settings_for(charity), access=None)
+    know_ages(view, [orphan.child for orphan, _ in rows])
     return [
         {**row_full(orphan, view), "rank": rank, "score": total, "scored": total is not None}
         for rank, (orphan, total) in enumerate(rows, start=1)

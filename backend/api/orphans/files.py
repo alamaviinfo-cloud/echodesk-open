@@ -14,6 +14,7 @@ from django.db.models import ProtectedError, Q, RestrictedError
 from django.utils import timezone
 from fastapi import HTTPException
 
+from api.beneficiaries.services import birth_years
 from api.scoping import INVALID_REFERENCE, ensure_member_users_sync
 from apps.beneficiaries.models import Beneficiary, BeneficiaryHousehold
 from apps.orphans import checklist, classify, codes, duplicates, stepup
@@ -49,6 +50,11 @@ def view_for(charity, access: OrphanAccess) -> View:
     return View(today=charity_today(charity), settings=codes.settings_for(charity), access=access)
 
 
+def know_ages(view: View, children) -> None:
+    """Gives the view the birth years of the children without a date of birth (one query, or none)."""
+    view.birth_years = birth_years([child for child in children if child.date_of_birth is None])
+
+
 def _refuse(code: str, status: int = 400):
     raise HTTPException(status_code=status, detail=code)
 
@@ -78,11 +84,18 @@ def _filtered(charity, access: OrphanAccess, filters: dict, today: date):
         qs = qs.filter(waiting_since__isnull=not filters["waiting"])
     if filters.get("gender"):
         qs = qs.filter(child__gender=filters["gender"])
-    if filters.get("age_min") is not None:
-        qs = qs.filter(child__date_of_birth__lte=classify.birthday(today, -filters["age_min"]))
-    if filters.get("age_max") is not None:
-        oldest = classify.birthday(today, -(filters["age_max"] + 1)) + timedelta(days=1)
-        qs = qs.filter(child__date_of_birth__gte=oldest)
+    low, high = filters.get("age_min"), filters.get("age_max")
+    if low is not None or high is not None:
+        born = Q(child__date_of_birth__isnull=False)
+        if low is not None:
+            born &= Q(child__date_of_birth__lte=classify.birthday(today, -low))
+        if high is not None:
+            born &= Q(child__date_of_birth__gte=classify.birthday(today, -(high + 1)) + timedelta(days=1))
+        # A child without a date of birth is found by the estimated age the list shows (`View.age`).
+        undated = Beneficiary.objects.filter(charity=charity, orphan_file__isnull=False, date_of_birth__isnull=True)
+        ages = {pk: today.year - year for pk, year in birth_years(undated).items()}
+        fits = [pk for pk, age in ages.items() if (low is None or age >= low) and (high is None or age <= high)]
+        qs = qs.filter(born | Q(child_id__in=fits))
     term = (filters.get("q") or "").strip()
     if filters.get("orphan_class"):
         # A group finds every child in it, also those whose class label is another of their groups.
@@ -174,6 +187,7 @@ def list_sync(charity, access: OrphanAccess, filters: dict) -> dict:
     else:
         total = qs.count()
         rows = [(o, _problems(o, view.today)) for o in _with_books(qs)[(page - 1) * size : page * size]]
+    know_ages(view, [o.child for o, _ in rows])
     items = [serialize.row_full(o, view, problems=len(p["documents"]) + len(p["consents"])) for o, p in rows]
     return {"items": items, "total": total, "page": page, "sources": _sources(charity)}
 
@@ -200,7 +214,9 @@ def detail_sync(charity, access: OrphanAccess, orphan_id) -> dict:
     view = view_for(charity, access)
     orphan = get_file(charity, orphan_id)
     _log_access(charity, access, orphan, OrphanAccessLog.Action.VIEW)
-    siblings = [serialize.sibling_out(s, view) for s in _siblings(orphan)]
+    others = list(_siblings(orphan))
+    know_ages(view, [orphan.child, *(s.child for s in others)])
+    siblings = [serialize.sibling_out(s, view) for s in others]
     data = serialize.detail_full(orphan, view, siblings=siblings, problems=_problems(orphan, view.today))
     custom = cf.values_out(orphan, sensitive=False)
     data["custom"], data["household_custom"] = custom["file"], custom["household"]

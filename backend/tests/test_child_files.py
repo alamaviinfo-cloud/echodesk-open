@@ -9,9 +9,11 @@ import pytest
 from asgiref.sync import sync_to_async
 from openpyxl import load_workbook
 
+from apps.assessments.models import AssessmentMember, AssessmentRound, HouseholdAssessment
 from apps.beneficiaries.models import Beneficiary, BeneficiaryHousehold
 from apps.orphans import classify
 from apps.orphans.models import OrphanAccessLog, OrphanCareChange, OrphanChange, OrphanFile, OrphanSettings
+from apps.orphans.waiting import waiting_list
 from apps.rbac.models import Role, RoleAssignment
 from apps.tenants.models import Membership
 from tests.child_files import (
@@ -362,6 +364,34 @@ async def test_the_list_filters_and_finds_by_number_and_name(client, charity, st
     assert await found(gender="female") == await found(source_partner="example partner") == [sara["id"]]
     assert await found(worker="me") == []
     assert (await send(client, "GET", charity, staff, "", params={"worker": "somebody"})).status_code == 400
+
+
+async def test_a_child_with_only_a_birth_year_has_an_estimated_age(client, charity, staff, household):
+    year = date.today().year - 9
+    child = await Beneficiary.objects.acreate(charity=charity, household=household, first_name="Lina", code="B-1")
+    round_ = await AssessmentRound.objects.acreate(charity=charity, name="Visits", code_prefix="HHA")
+    visit = await HouseholdAssessment.objects.acreate(
+        charity=charity, household=household, round=round_, code="HHA-1", number=1
+    )
+    await AssessmentMember.objects.acreate(assessment=visit, beneficiary=child, given_name="Lina", birth_year=year)
+    body = payload(household, beneficiary_id=str(child.id))
+    body.pop("child")
+    made = (await send(client, "POST", charity, staff, "", body)).json()
+    await make_file(client, charity, staff, household, child=BROTHER)
+
+    async def found(**params):
+        rows = (await send(client, "GET", charity, staff, "", params=params)).json()["items"]
+        return {row["first_name"]: (row["age"], row["age_estimated"]) for row in rows}
+
+    everyone = await found()
+    assert everyone["Lina"] == (9, True) and everyone["Adam"][1] is False
+    assert set(await found(age_min=9, age_max=9)) == {"Lina"}
+    assert "Lina" not in await found(age_min=10)
+    detail = (await send(client, "GET", charity, staff, f"/{made['id']}")).json()
+    assert (detail["age"], detail["age_estimated"], detail["age_in_intake_range"]) == (9, True, None)
+    await OrphanFile.objects.filter(id=made["id"]).aupdate(status="active", waiting_since=date.today())
+    waiting = await sync_to_async(waiting_list)(charity)
+    assert [(row["age"], row["age_estimated"]) for row in waiting] == [(9, True)]
 
 
 async def test_the_export_leaves_identity_out_unless_asked_for_with_a_reason(

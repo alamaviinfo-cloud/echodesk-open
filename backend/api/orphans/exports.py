@@ -11,13 +11,13 @@ import io
 from openpyxl import Workbook
 
 from apps.common.spreadsheet import save_workbook
-from apps.orphans import classify, stepup
 from apps.orphans import custom_fields as cf
+from apps.orphans import stepup
 from apps.orphans.models import OrphanAccessLog
 
 from .access import OrphanAccess
 from .common import file_qs
-from .files import _log_access, _refuse, view_for
+from .files import _log_access, _refuse, know_ages, view_for
 
 HEADERS = (
     "System file number",
@@ -26,6 +26,7 @@ HEADERS = (
     "Last name",
     "Gender",
     "Age",
+    "Age estimated",
     "Category",
     "Program status",
     "Waiting list since",
@@ -62,15 +63,19 @@ def export_sync(charity, access: OrphanAccess, *, include_identity: bool, reason
     qs = file_qs(charity).order_by("file_number")
     if include_identity:
         qs = qs.select_related("identity")
-    for orphan in qs:
+    rows = list(qs)
+    know_ages(view, [orphan.child for orphan in rows])
+    for orphan in rows:
         child = orphan.child
+        age = view.age(child)
         row = [
             orphan.file_number,
             orphan.legacy_code,
             child.first_name,
             child.last_name,
             child.gender,
-            classify.age_on(child.date_of_birth, view.today),
+            age["age"],
+            "yes" if age["age_estimated"] else "",
             orphan.orphan_class,
             orphan.status,
             orphan.waiting_since,

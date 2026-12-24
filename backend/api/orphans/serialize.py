@@ -2,7 +2,7 @@
 own routes (`identity_out`, `health_out`), each read in the access log.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from apps.orphans import checklist, classify
@@ -83,6 +83,16 @@ class View:
     today: date
     settings: OrphanSettings
     access: object
+    # {child id: birth year} of the children whose date of birth is missing (`files.know_ages`).
+    birth_years: dict = field(default_factory=dict)
+
+    def age(self, child) -> dict:
+        """A child's age for reading: by the date of birth, else about right from the year their household's roster
+        gives. The rules (intake range, exit, assent) never use an estimated age."""
+        if child.date_of_birth:
+            return {"age": classify.age_on(child.date_of_birth, self.today), "age_estimated": False}
+        year = self.birth_years.get(child.id)
+        return {"age": max(self.today.year - year, 0) if year else None, "age_estimated": year is not None}
 
 
 def waiting_days(orphan: OrphanFile, today: date) -> int | None:
@@ -97,7 +107,6 @@ def _person(user) -> dict | None:
 
 def row_full(orphan: OrphanFile, view: View, *, problems: int | None = None) -> dict:
     child, household = orphan.child, orphan.household
-    age = classify.age_on(child.date_of_birth, view.today)
     return {
         "id": orphan.id,
         "file_number": orphan.file_number,
@@ -111,7 +120,7 @@ def row_full(orphan: OrphanFile, view: View, *, problems: int | None = None) -> 
         "gender": child.gender,
         "birth_date": child.date_of_birth,
         "birth_date_estimated": orphan.birth_date_estimated,
-        "age": age,
+        **view.age(child),
         "community": household.community,
         "country": household.country,
         "city": household.city,
@@ -212,7 +221,7 @@ def sibling_out(sibling: OrphanFile, view: View) -> dict:
         "id": sibling.id,
         "file_number": sibling.file_number,
         "full_name": sibling.child.full_name,
-        "age": classify.age_on(sibling.child.date_of_birth, view.today),
+        **view.age(sibling.child),
         "status": sibling.status,
     }
 
