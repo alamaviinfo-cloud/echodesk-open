@@ -1,0 +1,100 @@
+# The whole system on this computer, to try it out: http://localhost:8080
+#
+#   docker compose up -d --build
+#   docker compose exec api uv run python manage.py create_organization --name "Example Aid" --owner-email owner@example.org
+#
+# Not for real data: development mode is on, the database password is a default and there is no HTTPS or virus scanner.
+# Only this computer can reach it. For a real server read docs/RUNNING.md.
+name: echodesk-open
+
+x-api: &api
+  image: echodesk-open-api
+  build:
+    context: ./backend
+    target: prod
+  environment:
+    DEBUG: "true"
+    DATABASE__TYPE: postgres
+    DATABASE__HOST: db
+    DATABASE__NAME: echodesk
+    DATABASE__USER: echodesk
+    DATABASE__PASSWORD: echodesk
+    EMAIL__BACKEND: console
+    EMAIL__FRONTEND_URL: http://localhost:8080
+    MEDIA_BASE_URL: http://localhost:8080
+    # Photo import stays off without a key. With one, page images go to an external AI provider.
+    AI__API_KEY: ${AI__API_KEY:-}
+  volumes:
+    - media:/app/media
+    - private_media:/app/private_media
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  web:
+    image: echodesk-open-web
+    build: ./frontend
+
+  api:
+    <<: *api
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  # Brings the database up to date on each start, then stops.
+  setup:
+    <<: *api
+    command:
+      - sh
+      - -c
+      - >-
+        uv run python manage.py migrate --noinput
+        && uv run python manage.py seed_currencies
+        && uv run python manage.py seed_permissions
+        && uv run python manage.py sync_role_permissions
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Reminders, waiting e-mails, photo reading and clean-up after the retention period.
+  scheduler:
+    <<: *api
+    command: ["uv", "run", "python", "manage.py", "run_scheduler"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: echodesk
+      POSTGRES_USER: echodesk
+      POSTGRES_PASSWORD: echodesk
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echodesk"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db:
+  media:
+  private_media:

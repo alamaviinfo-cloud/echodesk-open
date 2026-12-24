@@ -1,0 +1,69 @@
+name: Install
+
+# Installs the whole system the way the README says, fills it with the demo data and opens it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - docker-compose.yml
+      - docker/**
+      - demo/**
+      - "**/Dockerfile"
+      - backend/uv.lock
+      - backend/apps/**/migrations/**
+      - frontend/bun.lock
+      - frontend/nuxt.config.ts
+      - .github/workflows/install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    name: Docker install and demo data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start everything
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: Create the organisation, accept the invitation, load the demo data
+        run: |
+          set -euo pipefail
+          api=http://localhost:8080/api/v1
+          link=$(docker compose exec -T api uv run python manage.py create_organization \
+            --name "Example Aid" --owner-email owner@example.org | grep -oE 'http://localhost:8080/invite/[^[:space:]]+' | tail -1)
+          test -n "$link"
+          # A password for this run only. The database disappears with the runner.
+          DEMO_PASSWORD=$(openssl rand -hex 16); export DEMO_PASSWORD
+          echo "::add-mask::$DEMO_PASSWORD"
+          curl -fsS -X POST "$api/charities/invitations/${link##*/}/register" -H 'Content-Type: application/json' \
+            -d "{\"first_name\":\"Demo\",\"last_name\":\"Owner\",\"password\":\"$DEMO_PASSWORD\"}" -o /dev/null
+          python3 demo/create_demo_data.py --api "$api" --email owner@example.org
+
+      - name: Open the web app and check that the API asks who you are
+        run: |
+          set -euo pipefail
+          curl -fsS http://localhost:8080/auth/login | grep -q '<div id="__nuxt"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/charities)" = 401
+
+      - name: A second start keeps the data
+        run: |
+          docker compose down
+          docker compose up -d --wait --wait-timeout 300
+          docker compose exec -T api uv run python manage.py shell -c \
+            "from apps.assessments.models import HouseholdAssessment as A; assert A.objects.exists()"
+
+      - name: Logs
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color --tail 150

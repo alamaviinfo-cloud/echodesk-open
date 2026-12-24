@@ -24,7 +24,7 @@ Settings come from environment variables or a `.env` file. [`backend/.env.exampl
 | `DJANGO_ADMIN` | Leave it off. It opens a technical admin site that has no two-factor step and no limit on sign-in attempts. An account made with `createsuperuser` can see and change everything there, and it can create other accounts. |
 | `LOG__LEVEL` | `INFO`. `DEBUG` writes more about each request than a server with real data should keep. |
 
-`docker-compose.yml` is for development only. For a real server, build the `prod` target of the `Dockerfile` and put it behind a web server with HTTPS.
+`docker-compose.yml` is for trying things out on one computer. For a real server, build the `prod` target of `backend/Dockerfile` and `frontend/Dockerfile`, and put both behind one web server with HTTPS: `/api/*` goes to the backend, everything else to the web app. With `DEBUG=false` the backend does not serve public pictures such as the organisation's logo itself: let the web server serve the `media` folder under `/media/`, never `private_media`. [`docker/Caddyfile`](../docker/Caddyfile) shows the split for the trial setup.
 
 ## First setup
 
