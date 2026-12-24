@@ -62,13 +62,14 @@ EchoDesk Open closes both gaps. It gets paper into structured records quickly, a
 </tr>
 </table>
 
-<table>
-<tr>
-<td width="33%" valign="top"><img src="docs/images/assessment-phone-offline.png" alt="The assessment form on a phone without a connection"><br><sub><b>Collect.</b> No signal: the answers wait on the phone.</sub></td>
-<td width="33%" valign="top"><img src="docs/images/child-file-phone.png" alt="A child's file on a phone"><br><sub>The child's file on the same phone.</sub></td>
-<td valign="top"><sub>All pictures show invented people and places. Apart from the paper form at the top, they come from the demo data in this repository, so you can open most of these screens yourself.</sub></td>
-</tr>
-</table>
+<div align="center">
+<img src="docs/images/assessment-phone-offline.png" width="270" alt="The assessment form on a phone without a connection">&nbsp;&nbsp;&nbsp;&nbsp;
+<img src="docs/images/child-file-phone.png" width="270" alt="A child's file on a phone">
+
+<sub><b>Collect.</b> Without a signal the answers wait on the phone. On the right, a child's file on a phone.</sub>
+</div>
+
+All pictures show invented people and places. Apart from the paper form at the top, they come from the demo data in this repository, so you can open most of these screens yourself.
 
 <details>
 <summary><b>More screens</b></summary>
