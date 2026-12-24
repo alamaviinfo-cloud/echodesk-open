@@ -1,0 +1,69 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: echodesk
+          POSTGRES_PASSWORD: throwaway-test-value
+          POSTGRES_DB: echodesk
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U echodesk"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Values for this run only. The database disappears with the runner.
+    env:
+      DEBUG: "true"
+      DATABASE__TYPE: postgres
+      DATABASE__HOST: localhost
+      DATABASE__PORT: "5432"
+      DATABASE__NAME: echodesk
+      DATABASE__USER: echodesk
+      DATABASE__PASSWORD: throwaway-test-value
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install from the lock file
+        run: uv sync --locked
+
+      - name: Check the project
+        run: uv run --no-sync python manage.py check
+
+      - name: Check that no migration is missing
+        run: uv run --no-sync python manage.py makemigrations --check --dry-run
+
+      - name: Run the tests
+        run: uv run --no-sync pytest -q -n auto --timeout 300 --durations 15
