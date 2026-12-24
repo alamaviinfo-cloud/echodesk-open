@@ -19,8 +19,7 @@ Security problems go through [`SECURITY.md`](SECURITY.md), not through issues.
 3. Run the checks:
 
    ```bash
-   cd backend && uv run ruff check apps/ api/ && uv run pytest -n auto
-   cd frontend && bunx vitest run && bun run lint
+   cd backend && uv run ruff check . && uv run pytest -n auto
    ```
 
 4. Open a pull request that says what changes for the user and how you tested it.
