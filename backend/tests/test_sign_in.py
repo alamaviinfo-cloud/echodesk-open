@@ -9,6 +9,7 @@ from asgiref.sync import sync_to_async
 
 from api.auth.services import JWT_ALGORITHM, JWT_SECRET_KEY, create_access_token, create_refresh_token
 from apps.accounts.models import RefreshTokenFamily
+from apps.mailer import messages, services
 from tests.auth_helpers import AUTH, FROM_THE_APP, PASSWORD, bearer, cookie_of, refresh, sign_in
 from tests.conftest import auth_headers
 
@@ -38,6 +39,21 @@ async def test_a_wrong_password_and_an_unknown_address_answer_the_same(client, m
     assert wrong.status_code == unknown.status_code == 401
     assert wrong.json() == unknown.json() == {"detail": "error.auth.invalid_credentials"}
     assert "set-cookie" not in wrong.headers
+
+
+async def test_a_person_may_choose_arabic_and_reads_english_where_the_server_has_no_arabic(client, member_user):
+    chosen = await client.patch(f"{AUTH}/me", json={"locale": "ar"}, headers=auth_headers(member_user))
+    assert (chosen.status_code, chosen.json()["locale"]) == (200, "ar")
+    refused = await client.patch(f"{AUTH}/me", json={"locale": "xx"}, headers=auth_headers(member_user))
+    assert refused.status_code == 422
+
+    def reset_mail():
+        member_user.refresh_from_db()
+        return messages.queue_password_reset(member_user, "one-time-token", valid_minutes=60)
+
+    mail = await sync_to_async(reset_mail)()
+    english = await sync_to_async(services.render_email)("password_reset", {"valid_minutes": 60}, "en")
+    assert mail.subject == english.subject
 
 
 async def test_a_deactivated_account_is_shut_out(client, member_user):

@@ -5,8 +5,9 @@ from django.db import models
 
 from .managers import UserManager
 
-# The languages the staff app is fully translated into.
-UI_LOCALES = ("en", "tr")
+# The languages the staff app is fully translated into. What the server itself has in English and Turkish only (e-mails
+# to staff, among others) reaches someone who chose another one in English.
+UI_LOCALES = ("en", "tr", "ar")
 
 
 class User(AbstractBaseUser, PermissionsMixin):

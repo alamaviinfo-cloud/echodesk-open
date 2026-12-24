@@ -57,7 +57,7 @@ class MeUpdate(BaseModel):
     first_name: Optional[str] = Field(default=None, max_length=150)
     last_name: Optional[str] = Field(default=None, max_length=150)
     phone: Optional[str] = Field(default=None, max_length=20)
-    locale: Optional[Literal["", "en", "tr"]] = None
+    locale: Optional[Literal["", "en", "tr", "ar"]] = None
 
 
 class PasswordChange(BaseModel):
