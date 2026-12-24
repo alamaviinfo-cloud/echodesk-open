@@ -40,7 +40,7 @@ async function load() {
 }
 // Tenant: a switch drops the previous charity's queue and closes the score
 // panel in the same tick and voids the read still out; the queue is keyed by the charity, so a decider's form open on
-// a card goes with it (before, a form left open could be sent to the new charity's address).
+// a card goes with it.
 watch(charityId, (id, before) => {
   if (!before || id === before) return;
   seq++;

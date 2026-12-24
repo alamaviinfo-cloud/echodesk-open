@@ -10,9 +10,9 @@
 A field the person may not see is never asked of the model, never shown and never sent back (minimal schemas).
 
 The program status column of the list template is not read from photos (`PHOTO_EXCLUDED`): every file a photographed
-list makes enters as a candidate and is decided on its own screen, whoever approves the draft. Fields that change a
-file's standing (a parent's death, the child's date of birth or ID number) are always marked "unsure" when read
-(`ALWAYS_CONFIRM`), whatever the model said, so a person confirms each one before approval.
+list makes enters as a candidate and is decided on its own screen, whoever approves the draft. In document
+mode, fields that change a file's standing (a parent's death, the child's date of birth or ID number) are always marked
+"unsure" when read (`ALWAYS_CONFIRM`), whatever the model said, so a person confirms each one before approval.
 """
 
 from dataclasses import dataclass

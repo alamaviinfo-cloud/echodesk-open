@@ -7,7 +7,7 @@ import { addDaysIso, parseIsoDate, toIsoDate } from "~/utils/date";
 
 /**
  * One record on a day of the Cam calendar: brand = planned, problem = late (shape + colour), done = struck, waiting =
- * not decided yet (dashed, `/hr/calendar`'s pending leave), muted = a day mark such as a public holiday.
+ * not decided yet (dashed), muted = a day mark such as a public holiday.
  */
 export interface CalendarItem {
   id: string;

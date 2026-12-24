@@ -8,7 +8,7 @@ export interface PanelRecordOptions<T> {
   load: (id: string) => Promise<T>;
   /**
    * The copy already in the loaded list, if it is enough to show (no request then). Only rows loaded in the current
-   * charity: a page list must be emptied on a switch (as `useLibraryList` is). After a switch it is not asked until
+   * charity: a page list must be emptied on a switch. After a switch it is not asked until
    * one record has been read in the new charity.
    */
   listed?: (id: string) => T | null | undefined;

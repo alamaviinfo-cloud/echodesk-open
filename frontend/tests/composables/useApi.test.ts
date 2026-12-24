@@ -35,9 +35,9 @@ function header(call: number, name: string): string | null {
 
 describe("useApi", () => {
   it("keeps the counts a refusal carries next to its code (a 409 asking to confirm)", async () => {
-    fetchMock.mockResolvedValueOnce(json(409, { detail: "error.chat.widen_unconfirmed", added: 37, audience: { staff: 40, volunteers: 0, externals: 2 } }));
-    await expect(useApi().patch("/charities/c/chat/conversations/x", { visibility: "public" })).rejects.toEqual({
-      detail: "error.chat.widen_unconfirmed", status: 409, added: 37, audience: { staff: 40, volunteers: 0, externals: 2 },
+    fetchMock.mockResolvedValueOnce(json(409, { detail: "error.example.unconfirmed", added: 37, audience: { staff: 40, volunteers: 0, externals: 2 } }));
+    await expect(useApi().patch("/charities/c/examples/x", { visibility: "public" })).rejects.toEqual({
+      detail: "error.example.unconfirmed", status: 409, added: 37, audience: { staff: 40, volunteers: 0, externals: 2 },
     });
     fetchMock.mockResolvedValueOnce(json(400, ["not", "an object"]));
     await expect(useApi().get("/x")).rejects.toEqual({ detail: "errors.generic", status: 400 });

@@ -51,8 +51,8 @@ export default defineNuxtConfig({
   ],
 
   runtimeConfig: {
-    // Content-Security-Policy of the pages (server/plugins/csp.ts). NUXT_CSP_MODE: "report-only" (default,
-    // while staging collects reports), "enforce" or "off"; NUXT_CSP_REPORT_URI: where browsers send reports;
+    // Content-Security-Policy of the pages (server/plugins/csp.ts). NUXT_CSP_MODE: "report-only" (default:
+    // violations are reported, nothing is blocked), "enforce" or "off"; NUXT_CSP_REPORT_URI: where browsers send reports;
     // NUXT_CSP_MEDIA_ORIGINS: comma-separated origins serving uploaded images and files (MEDIA_BASE_URL, S3).
     csp: {
       mode: "report-only",

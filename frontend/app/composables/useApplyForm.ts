@@ -11,7 +11,7 @@ const FIELD_ERRORS: Record<string, string> = {
   "error.applications.file_too_large": "apply.errors.fileTooLarge",
   "error.applications.file_type": "apply.errors.fileType",
   "error.applications.too_many_files": "apply.errors.tooManyFiles",
-  // Decision 6 (int4): a volunteer form's date of birth under 18 (the question comes back as `field_id`).
+  // A volunteer form's date of birth under 18 (the question comes back as `field_id`).
   "error.volunteers.under_minimum_age": "apply.errors.underMinimumAge",
 };
 

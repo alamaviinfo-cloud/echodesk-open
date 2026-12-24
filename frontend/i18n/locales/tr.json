@@ -2888,7 +2888,7 @@
     },
     "consent": {
       "title": "Kişisel veri onayı",
-      "text": "Kişi, kişisel verilerinin derneğimiz tarafından kaydedilmesine ve yardım süreçlerinde kullanılmasına onay verdi.",
+      "text": "Kişi, kişisel verilerinin kurumumuz tarafından kaydedilmesine ve yardım süreçlerinde kullanılmasına onay verdi.",
       "policy": "Aydınlatma metnini aç",
       "required": "Kaydetmek için kişinin onayı gerekli."
     },
@@ -5882,9 +5882,6 @@
       "savedInOther": "Kayıt, işleme başladığınız kurumda tamamlandı.",
       "overdueCount": "{n} geciken",
       "concernLoadError": "Koruma kaydı açılamadı, yeniden deneyin."
-    },
-    "photoAttach": {
-      "title": "Toplu fotoğraf"
     },
     "sectionLock": {
       "title": "Çocuk dosyaları kilitli",

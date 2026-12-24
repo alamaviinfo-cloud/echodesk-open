@@ -120,7 +120,7 @@ export function useFormat() {
     const d = toDate(value);
     if (!d) return "—";
     const rtf = new Intl.RelativeTimeFormat(tag.value, { numeric: "auto" });
-    // A calendar date (deadline, trial end) counts whole days, not hours to its midnight.
+    // A calendar date (a deadline) counts whole days, not hours to its midnight.
     if (typeof value === "string" && DATE_ONLY.test(value)) {
       // "Today" is the organization's day: at 01:00 in Nairobi it can still be yesterday at the office.
       const days = daysBetween(zone.value ? dayInZone(now, zone.value) : toIsoDate(now), value);

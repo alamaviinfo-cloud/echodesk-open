@@ -113,7 +113,7 @@ function startAgain() {
 <template>
   <div ref="field" :class="rootClass">
     <PublicShell :color="info?.charity_color" locale-switch>
-    <!-- kanit C-20: with the shell, as wide as the other public forms (registration, application). -->
+    <!-- With the shell, as wide as the other public forms (registration, application). -->
     <main class="mx-auto max-w-xl">
       <div v-if="state === 'loading'" class="space-y-4" aria-busy="true">
         <span class="sr-only" role="status">{{ t("common.loading") }}</span>

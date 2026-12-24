@@ -30,7 +30,6 @@ watch(charityId, () => flow.drop(), { flush: "sync" });
   <div>
     <PageHeader :title="t('orphans.import.title')" :description="t('orphans.import.subtitle')" :icon="FileSpreadsheet" back-to="/orphans" :back-label="t('orphans.title')">
       <template #actions>
-        <UiButton variant="outline" size="sm" data-testid="photo-attach-link" @click="navigateTo('/orphans/photo-attach')">{{ t("orphans.photoAttach.title") }}</UiButton>
         <PhotoImportEntry mode="list" />
       </template>
     </PageHeader>

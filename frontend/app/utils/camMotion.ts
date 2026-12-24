@@ -74,7 +74,7 @@ export function camLand(el: Element | null | undefined, delay = 0) {
 }
 
 /**
- * The success echo (catalog 12, the product's signature): a soft wash over the element and one ring that leaves it
+ * The success echo (the product's signature): a soft wash over the element and one ring that leaves it
  * and fades. Both live in one temporary layer on `document.body` (pointer-events none), so the element's own layout,
  * overflow and background are never touched. Reduced motion: the wash only, held about a second, no ring.
  */

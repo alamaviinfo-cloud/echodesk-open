@@ -62,7 +62,7 @@ html.cam .sheet-leave-active .sheet-panel { transition: transform var(--dur-exit
 html.cam .action-menu-enter-active .action-menu-panel { transition: transform var(--cam-dur-spring) var(--cam-ease-spring), opacity var(--dur-fast) var(--ease-out); }
 html.cam .action-menu-enter-from .action-menu-panel { transform: scale(0.82); }
 
-/* A finished line's tick draws once when the line arrives (catalog 6: a ticked task folds where it stands). */
+/* A finished line's tick draws once when the line arrives (a ticked task folds where it stands). */
 @keyframes cam-tick-draw { from { stroke-dashoffset: 1; } }
 html.cam .cam-tick path { stroke-dasharray: 1; animation: cam-tick-draw 240ms var(--ease-out) 80ms backwards; }
 

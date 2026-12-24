@@ -81,7 +81,7 @@ const cardFacts = computed<DetailFact[]>(() => {
 // Tenant: a switch drops the previous charity's record, history and distributions and closes the edit
 // and status forms in the same tick, and invalidates every read still out (`ticket`); the new charity's read runs in
 // the normal flush (`useCharity` sets the permissions after `current`), where an id of another charity is a 404 shown
-// in place (`switchedRead`). Before, the old record stayed on screen and its buttons wrote to the new charity's address.
+// in place (`switchedRead`).
 let ticket = 0;
 // A read a switch started never navigates (the switch may be a `?charity=` link leaving this page): its 404 stays here.
 let switchedRead = false;

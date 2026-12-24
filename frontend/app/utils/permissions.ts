@@ -57,7 +57,7 @@ export function permissionLabels(t: Translate, te: HasKey) {
   const lookup = (key: string, fallback: string) => (te(key) ? t(key) : fallback);
   return {
     module: (key: string) => lookup(`permissions.modules.${key}`, key),
-    // vue-i18n keys can't contain "." — "budget.view" is stored as "budget_view".
+    // vue-i18n keys can't contain "." — "tasks.view" is stored as "tasks_view".
     action: (action: string) => lookup(`permissions.actions.${action.replace(/\./g, "_")}`, action),
   };
 }

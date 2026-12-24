@@ -4,7 +4,7 @@ import type { PhotoImportStatus } from "~/types/photoImport";
 import { usePhotoImport } from "~/composables/usePhotoImport";
 
 /**
- * The organization's switch (off by default): only for holders of both `orphans.settings` and `ai.manage_keys`
+ * The organization's switch (off by default): only for people the server lets change it
  * (`can_toggle`). Turning it on is confirmed, because from then on photos of children's papers go to Claude.
  * `inline` (Cam's one status line): no box; the hint stays the switch's description for assistive technology and the
  * confirm still says what turning it on means.

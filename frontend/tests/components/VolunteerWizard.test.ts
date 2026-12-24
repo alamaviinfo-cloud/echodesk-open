@@ -205,7 +205,7 @@ describe("VolunteerWizard", () => {
     expect(body).toMatchObject({ national_id_number: "12345678901", allergies: "Fıstık", notes_internal: "Güncel not" });
   });
 
-  it("refuses an under-18 date of birth on the first step (decision 6), its picker capped at 18 years ago", async () => {
+  it("refuses an under-18 date of birth on the first step, its picker capped at 18 years ago", async () => {
     const wrapper = await mountOpen();
     const dob = wrapper.find('[data-testid="wizard-dob"]');
     expect(dob.attributes("max")).toBe(latestAdultBirthDate());
@@ -268,7 +268,7 @@ describe("VolunteerWizard", () => {
   });
 });
 
-describe("VolunteerWizard stale save (HG9)", () => {
+describe("VolunteerWizard stale save", () => {
   it("sends the opened version and keeps the wizard open when the stale-save question is closed", async () => {
     const choose = vi.fn(() => null);
     (globalThis as Record<string, unknown>).__choose = choose;

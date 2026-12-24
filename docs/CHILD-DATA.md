@@ -59,6 +59,15 @@ The household assessment also has one question about a protection concern. It is
 
 **The software does not contact the authorities.** Reporting stays with your protection officer. Closing a concern requires recording whether it was reported and why.
 
+## Forms waiting on a phone
+
+A form filled in without a connection waits in the phone's browser until it is sent. It holds what was typed, including names and health answers, and the app does not encrypt it.
+
+- Protect each phone with a screen lock and disk encryption.
+- On a phone that several people use, switch on **Shared device** in the profile. Forms are then kept only in the open tab and never stored on the phone. Send them before closing it.
+- Signing out deletes waiting forms, so send them first. If a session only expires, they stay until the same person signs in again. If someone else signs in first, they are deleted.
+- If a phone is lost, treat the forms on it as lost data.
+
 ## If you switch on photo import
 
 Page images go to an external AI provider. The software removes location data from photos and stores a fingerprint of each page it sends. It cannot remove a name written on the paper, and it sends whatever is on the page.

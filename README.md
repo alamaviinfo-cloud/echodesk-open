@@ -113,8 +113,8 @@ flowchart LR
 The AI has one job here: read a page and fill in a draft. These rules are enforced in code, not left to a policy document:
 
 - **Nothing is saved without a person's approval.** Every value marked unsure must be confirmed or cleared first.
-- **Each value points to its source.** The reviewer sees the exact area of the page it came from.
-- **Critical values are always confirmed by a person**, however sure the model is. In a child's documents these include the date of birth, the ID number and a parent's date of death.
+- **Values point to their source.** The reviewer sees the area of the page a value came from, or the whole page when the model names no area.
+- **Critical values in a child's document are always confirmed one by one**, however sure the model is: the date of birth, the ID number, a parent's date of death. In household forms and lists, a person approves the draft as a whole and confirms each value marked unsure.
 - **The model never decides who a person is.** Ordinary rules look for duplicates and matching households.
 - **The model sees only the page.** The prompt contains nothing from the database, and the call has no tools.
 - **Text on a page is data.** The model is told to ignore instructions written on a form. If it followed one anyway, it could only change the draft: other output is discarded, it has no tools, and a person checks the result.
@@ -157,7 +157,7 @@ EchoDesk Open runs on your own server, for your own organisation. These steps st
 You need Git and [Docker](https://docs.docker.com/get-docker/) with Compose. The first build takes several minutes and needs about 8 GB of memory.
 
 ```bash
-git clone <this repository> echodesk-open
+git clone https://github.com/alamaviinfo-cloud/echodesk-open.git
 cd echodesk-open
 docker compose up -d --build
 docker compose exec api uv run python manage.py create_organization --name "Example Aid" --owner-email owner@example.org
@@ -246,8 +246,11 @@ Tests check that one organisation cannot read another's data, and that people wi
 
 ## Known limits
 
-- We have not measured how accurately the AI reads forms. We plan to publish results on synthetic forms with the first release.
+- We have not measured how accurately the AI reads forms. We plan to publish results on synthetic forms here.
+- When the AI cannot read a field at all, the draft shows it empty, the same as a field left blank. Compare empty fields with the photo.
+- An amount written with a thousands separator, such as 6.500, can be saved as 6.5. Check amounts before you approve a draft or import a spreadsheet.
 - While offline, a phone cannot search for a household that is already registered.
+- Forms filled in offline wait in the phone's browser, unencrypted, until they are sent. See [Forms waiting on a phone](docs/CHILD-DATA.md#forms-waiting-on-a-phone).
 - The assessment asks its disability questions once per household, not per person.
 - The web app is complete in English, Turkish and Arabic. A child protection specialist who reads Arabic has not reviewed the Arabic texts yet. Some e-mails and exports from the server are in English and Turkish only.
 - People who may not open child files are not told which person in the register a household member is. If they change a member's name completely, the form asks whether it is still the same person, but a child with a file is not on that list. A second record of the child can appear, and someone with access has to remove it.
@@ -257,7 +260,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 ## Roadmap
 
 - [x] Backend, web app and demo data in one repository
-- [ ] First public release
+- [ ] First tagged release
 - [ ] Reading accuracy on synthetic forms, with the test set published
 - [ ] Projects, events and partner modules
 - [ ] A self-hosted model option for photo import
@@ -271,7 +274,7 @@ Found a security problem? Please do not open an issue. See [`SECURITY.md`](SECUR
 
 ## Open source and the hosted service
 
-The first release will be complete and usable on its own under the MIT licence. We also sell EchoDesk, a hosted service with more modules, such as accounting and donations. Income from it pays for work on this project.
+What is published here is usable on its own under the MIT licence. We also offer EchoDesk as a hosted service with more modules, such as accounting and donations. It is in an internal trial now. Income from it is meant to pay for work on this project.
 
 ## Türkçe
 

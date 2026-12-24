@@ -18,7 +18,7 @@ function findEchoTarget(id: string): HTMLElement | null {
 }
 
 /**
- * The success echo for a record that was just saved (catalog 12, the product's signature). Whatever
+ * The success echo for a record that was just saved (the product's signature). Whatever
  * shows the record marks itself with `data-echo-id` (every `UiDataList` row and card, `DetailShell`'s header). A record
  * already on screen echoes at once; a new one is waited for, so it works whether the list reloads or the record's own
  * page opens: it lands (`camLand`) and then echoes (`camEcho`). One record at a time; nothing happens if it never shows.

@@ -31,7 +31,7 @@ export function importFieldLabelKey(key: string): string | null {
 export const importCodeKey = (code: string) =>
   `assessments.import.codes.${(IMPORT_ROW_CODES as readonly string[]).includes(code) ? code : "invalid"}`;
 
-/** Rollback blockers come as Django model labels ("beneficiaries.BeneficiaryEnrollment"): a word when we have one. */
+/** Rollback blockers come as Django model labels ("beneficiaries.Distribution"): a word when we have one. */
 export const BLOCKER_KINDS = [
   "beneficiaryenrollment", "distribution", "beneficiaryfeedback", "beneficiarynote", "householdassessment", "assessmentmember",
   "beneficiary", "beneficiaryhousehold", "surveyresponse", "assessmentaccesslog", "beneficiarystatuslog",

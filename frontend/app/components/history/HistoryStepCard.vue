@@ -2,7 +2,7 @@
 import { Undo2 } from "lucide-vue-next";
 import type { ChangeEntry, HistoryStep } from "~/types/history";
 
-// One request's changes (a save, an AI action, an import) as one card.
+// One request's changes (a save, an import) as one card.
 // Several changes share a header with who/when and "undo all of it".
 const props = defineProps<{ step: HistoryStep; showRoot?: boolean; busyKey: string | null }>();
 

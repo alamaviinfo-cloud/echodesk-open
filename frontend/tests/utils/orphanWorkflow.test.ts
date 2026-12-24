@@ -35,7 +35,7 @@ describe("workflow actions of a file", () => {
   });
 });
 
-describe("file header: one primary, the rest behind ⋯ (UX2-YETİM-AKIŞ)", () => {
+describe("file header: one primary, the rest behind ⋯", () => {
   it("makes the next step the primary: a candidate's home visit, then 'Send for decision'", () => {
     expect(fileHeaderActions(file("candidate"))).toEqual({ primary: "visit", menu: [] });
     expect(fileHeaderActions(file("in_verification"))).toEqual({ primary: "submit", menu: [] });

@@ -8,7 +8,7 @@ export interface PanelFact {
 }
 
 /**
- * The label · value rows under a record panel's headline (the pattern of `ProjectPanelBody`), flat on the sheet
+ * The label · value rows under a record panel's headline, flat on the sheet
  * between two hairlines. Logical alignment only (right to left).
  */
 defineProps<{ facts: PanelFact[] }>();
