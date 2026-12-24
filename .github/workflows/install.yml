@@ -42,7 +42,8 @@ jobs:
           set -euo pipefail
           api=http://localhost:8080/api/v1
           link=$(docker compose exec -T api uv run python manage.py create_organization \
-            --name "Example Aid" --owner-email owner@example.org | grep -oE 'http://localhost:8080/invite/[^[:space:]]+' | tail -1)
+            --name "Example Aid" --owner-email owner@example.org \
+            | sed -nE 's#^.*this link: (http://localhost:8080/invite/[A-Za-z0-9_-]+)$#\1#p')
           test -n "$link"
           # A password for this run only. The database disappears with the runner.
           DEMO_PASSWORD=$(openssl rand -hex 16); export DEMO_PASSWORD
