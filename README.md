@@ -270,7 +270,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 
 ## Contributing
 
-Translations, field experience and code are all welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md). **Never put real personal data in an issue, a test or a screenshot.**
+Translations, field experience and code are all welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md) and our [code of conduct](CODE_OF_CONDUCT.md). **Never put real personal data in an issue, a test or a screenshot.**
 
 Found a security problem? Please do not open an issue. See [`SECURITY.md`](SECURITY.md).
 

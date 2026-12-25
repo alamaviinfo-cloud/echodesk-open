@@ -10,7 +10,7 @@ Thank you for helping. You do not need to write code: translations, clearer text
 
 Tell us what you were trying to do, what happened and what you expected. For an idea, describe the situation in the field first and the solution second.
 
-Security problems go through [`SECURITY.md`](SECURITY.md), not through issues.
+Security problems go through [`SECURITY.md`](SECURITY.md), not through issues. Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Sending a change
 
