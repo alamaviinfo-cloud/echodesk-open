@@ -1,0 +1,63 @@
+{
+  "version": "v1.0.0",
+  "entity": {
+    "type": "organisation",
+    "role": "owner",
+    "name": "ECHO LAB SOLUTIONS LLC",
+    "email": "bavdun@echongolab.com",
+    "description": "ECHO LAB SOLUTIONS LLC develops EchoDesk Open Core, an MIT-licensed, self-hostable operations platform for grassroots nonprofits and foundations replacing fragmented proprietary SaaS tools with one unified, privacy-respecting stack.",
+    "webpageUrl": {
+      "url": "https://echongolab.com"
+    }
+  },
+  "projects": [
+    {
+      "guid": "echodesk-open",
+      "name": "EchoDesk Open Core",
+      "description": "Free, MIT-licensed, self-hostable multi-tenant operations platform for nonprofits (donor CRM, beneficiary and volunteer workflows, document management, compliance, and multilingual UI across EN/TR/AR). Built with Django, FastAPI, Nuxt/Vue, PostgreSQL, Redis, Centrifugo, ClamAV, and Docker.",
+      "webpageUrl": {
+        "url": "https://echongolab.com"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/alamaviinfo-cloud/echodesk-open"
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "python",
+        "django",
+        "vue",
+        "docker",
+        "web",
+        "crm",
+        "nonprofit",
+        "self-hosted"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "us-bank-ach",
+        "type": "bank",
+        "address": "US Business Bank Account (ACH/Wire details provided upon grant approval via bavdun@echongolab.com)",
+        "description": "ECHO LAB SOLUTIONS LLC (Wyoming, USA) accepts ACH and wire transfers for open-source grants and sponsorships."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "oss-sustainability-2027",
+        "status": "active",
+        "name": "EchoDesk Open Core Sustainability & NGO Onboarding Fund",
+        "description": "Non-dilutive open-source funding to harden one-click Docker self-hosting, build open CSV/spreadsheet migration importers, complete security/WCAG 2.1 AA audits, and onboard 30+ underserved grassroots nonprofits.",
+        "amount": 25000,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "us-bank-ach"
+        ]
+      }
+    ]
+  }
+}
