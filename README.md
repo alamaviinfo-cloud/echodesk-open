@@ -28,7 +28,7 @@ MIT licensed · Django, FastAPI and Nuxt · English, Turkish, Arabic
 | Web app | Available, first version |
 | Demo data | Available, invented people and places |
 | Sample paper forms | Planned |
-| Reading accuracy on synthetic forms | Not measured yet |
+| Reading accuracy on synthetic forms | First test done, [see below](#first-reading-test) |
 
 The larger product is in an internal trial. We have not published field results, and this page will say so until we do.
 
@@ -123,6 +123,23 @@ The AI has one job here: read a page and fill in a draft. These rules are enforc
 > [!IMPORTANT]
 > Photo import sends page images to an external AI provider (Anthropic's Claude API). Those pages can contain names and health data. Decide whether this is right for your organisation before you switch it on.
 
+### First reading test
+
+On 26 December 2026 we read 31 invented household forms with `claude-opus-5-5` and compared the drafts with the known answers. The set includes tilted, shadowed, blurred, faint and crossed-out pages. The test used the code from just before the first public release.
+
+| Language | Values | Read correctly |
+|---|---|---|
+| English, 11 forms | 447 | 445 (99.6%) |
+| Turkish, 10 forms | 456 | 451 (98.9%) |
+| Arabic, 10 forms | 435 | 427 (98.2%) |
+| **All** | **1,338** | **1,323 (98.9%)** |
+
+- Of the 15 wrong values, 9 were marked unsure. **Six were not marked**, which is why a person compares the whole draft with the page.
+- On the hardest pages, with several problems at once, 124 of 136 values were right (91.2%). Most mistakes were in family names.
+- No value was missed and none was invented.
+
+The set is small, and the forms were drawn with fonts that look like handwriting. Do not expect the same result on real paper without your own test.
+
 ### What the AI does not do
 
 It does not score children, accept or refuse them, recognise faces, or read protection records. The waiting list has a priority score, but no AI is involved: it is a fixed list of criteria ([`scoring.py`](backend/apps/orphans/scoring.py)), and each organisation sets the weights. It suggests an order. It cannot accept or refuse a child.
@@ -146,7 +163,7 @@ It does not score children, accept or refuse them, recognise faces, or read prot
 </tr>
 </table>
 
-Read [`docs/CHILD-DATA.md`](docs/CHILD-DATA.md) before you store real data.
+Read [`docs/CHILD-DATA.md`](docs/CHILD-DATA.md) before you store real data. [`PRIVACY.md`](PRIVACY.md) explains what the software stores and where it goes, and [`docs/CONTENT.md`](docs/CONTENT.md) covers harmful or illegal content.
 
 ## Quick start
 
@@ -233,7 +250,7 @@ flowchart TB
 | `frontend/app` | Screens and components |
 | `frontend/i18n` | Texts in English, Turkish and Arabic |
 | `demo` | A script that creates the invented organisation |
-| `docs` | Working with children's data, running a server |
+| `docs` | Working with children's data, [getting data in and out](docs/DATA.md), [standards](docs/STANDARDS.md), content rules, running a server |
 
 ## Tests
 
@@ -246,7 +263,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 
 ## Known limits
 
-- We have not measured how accurately the AI reads forms. We plan to publish results on synthetic forms here.
+- We have tested how accurately the AI reads forms only on invented ones, drawn with fonts that look like handwriting. Real handwriting may give lower results.
 - When the AI sees writing it cannot read, the draft shows an empty field marked unsure, and a person fills it in or leaves it empty before approval. It can still miss that something is written there, so compare empty fields with the photo.
 - An amount written as 6.500 or 6,500 is read as six thousand five hundred. If a spreadsheet program already turned it into 6.5 while it was typed, the import can only see 6.5.
 - While offline, a phone cannot search for a household that is already registered.
@@ -263,7 +280,8 @@ Tests check that one organisation cannot read another's data, and that people wi
 
 - [x] Backend, web app and demo data in one repository
 - [ ] First tagged release
-- [ ] Reading accuracy on synthetic forms, with the test set published
+- [x] First reading test on synthetic forms
+- [ ] The test set published, and a test on real handwriting with consent
 - [ ] Projects, events and partner modules
 - [ ] A self-hosted model option for photo import
 - [ ] Application to the [Digital Public Goods registry](https://digitalpublicgoods.net/standard)
@@ -291,6 +309,6 @@ Sunucu ve web arayüzü burada, birlikte çalışır. Neyin eksik olduğunu sayf
 
 ## Licence
 
-[MIT](LICENSE). Third-party packages keep their own licences.
+[MIT](LICENSE). The code is owned by ECHO LAB SOLUTIONS LLC, the company behind EchoDesk. Third-party packages keep their own licences.
 
 The licence covers the code. It does not cover the EchoDesk name and logo: if you publish your own version, give it your own name and icons. `NUXT_PUBLIC_APP_NAME` changes the name in the app.
