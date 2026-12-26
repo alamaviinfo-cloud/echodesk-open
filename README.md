@@ -279,7 +279,7 @@ Tests check that one organisation cannot read another's data, and that people wi
 ## Roadmap
 
 - [x] Backend, web app and demo data in one repository
-- [ ] First tagged release
+- [x] First tagged release, 0.1.0
 - [x] First reading test on synthetic forms
 - [ ] The test set published, and a test on real handwriting with consent
 - [ ] Projects, events and partner modules
