@@ -1,6 +1,6 @@
 [project]
 name = "echodesk-open"
-version = "0.1.0"
+version = "0.1.1"
 description = "Case management for organisations that support vulnerable children and their families"
 license = "MIT"
 requires-python = ">=3.14"

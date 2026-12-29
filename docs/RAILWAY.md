@@ -4,6 +4,8 @@
 
 Your records and files are then stored by Railway, not on a server in your office. Decide whether this is right for your organisation before you store data about children, and choose the region in the project settings.
 
+The template is not in Railway's marketplace yet. We will link it here once a trial installation has passed.
+
 ## Install
 
 1. Open the template and enter the name of your organisation and the e-mail address of its first owner.

@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     # Off unless switched on: a server set up without a .env refuses to start instead of running open.
     debug: bool = False
     secret_key: SecretStr = SecretStr(DEVELOPMENT_SECRET_KEY)
-    version: str = "0.1.0"
+    version: str = "0.1.1"
     # The name shown in e-mails, exports and calendar files.
     brand_name: str = "EchoDesk Open"
     # One server, one organization. An umbrella organization that runs the server for several others switches this on;
