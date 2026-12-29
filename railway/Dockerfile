@@ -7,7 +7,7 @@
 
 ARG API_IMAGE=echodesk-open-api
 
-FROM caddy:2-alpine AS caddy
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS caddy
 
 FROM ${API_IMAGE}
 # The start script needs root to hand the mounted disk to the app user. The programs themselves never run as root.
@@ -20,6 +20,9 @@ COPY --chmod=755 start.sh /usr/local/bin/start-server
 RUN rm -rf media private_media \
  && ln -s /data/media media \
  && ln -s /data/private_media private_media
-ENV PORT=8080
+# Names this version of the code: the start script resets the built-in roles only when it changes.
+RUN find api apps config core -name '*.py' -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64 >/etc/echodesk-build
+# The settings of the database and of e-mail also read a plain PORT, so their own ports are named here.
+ENV PORT=8080 DATABASE__PORT=5432 EMAIL__PORT=587
 EXPOSE 8080
 CMD ["start-server"]

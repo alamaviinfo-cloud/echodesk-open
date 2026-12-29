@@ -1,9 +1,18 @@
-# One address for the browser: the API, public pictures such as the logo, and the web app for everything else.
-# The platform in front of this server ends HTTPS and names the visitor in X-Real-IP.
+# One address for the browser: the API, public pictures (logos, volunteer photos), and the web app for everything else.
+# The platform in front of this server ends HTTPS and names the visitor in X-Real-IP. It must overwrite what a visitor
+# writes there: sign-in limits depend on it.
 {
 	admin off
 	auto_https off
 	persist_config off
+	grace_period 10s
+	# Addresses can hold a file link or an invitation, and the Referer header repeats them.
+	log {
+		format filter {
+			request>uri delete
+			request>headers delete
+		}
+	}
 }
 
 :{$PORT:8080} {

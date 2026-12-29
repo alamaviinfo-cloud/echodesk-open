@@ -54,17 +54,21 @@ echo "The server is up."
 
 test "$(status "$base/api/v1/charities")" = 401
 wait_for 60 curl -fsS "$base/auth/login"
-curl -fsS "$base/auth/login" | grep -q '<div id="__nuxt"'
+page=$(curl -fsS "$base/auth/login")
+[[ "$page" == *'<div id="__nuxt"'* ]]
 echo "The API and the web app answer at one address."
 
-# The three programs run without root rights.
-test -z "$(docker exec "$run-server" sh -c 'for p in /proc/[0-9]*; do n=$(tr "\0" " " <"$p/cmdline"); case "$n" in *uvicorn*|*run_scheduler*|caddy*) awk -v n="$n" "/^Uid:/ && \$2 == 0 {print n}" "$p/status";; esac; done')"
-echo "No program runs as root."
+docker top "$run-server" -eo pid,uid,args |
+  awk '/uvicorn|run_scheduler|caddy run/ {n++; if ($2 == 0) root = 1} END {exit !(n == 3 && !root)}'
+docker exec "$run-server" /app/.venv/bin/python -c \
+  "from config import settings as s; assert (s.database.port, s.email.port) == (5432, 587)"
+echo "Three programs run, none as root, with the right ports."
 
 # Public pictures are served, private files and folder lists are not.
 docker exec "$run-server" sh -c 'echo public >/data/media/logo.txt; echo private >/data/private_media/paper.txt'
 test "$(curl -fsS "$base/media/logo.txt")" = public
-for path in /media/ /media/paper.txt /media/../private_media/paper.txt /media/..%2fprivate_media/paper.txt /private_media/paper.txt; do
+test "$(status "$base/media/")" = 404
+for path in /media/paper.txt /media/../private_media/paper.txt /media/..%2fprivate_media/paper.txt /private_media/paper.txt; do
   if curl -s --path-as-is "$base$path" | grep -q '^private$'; then echo "Private file served at $path" >&2; exit 1; fi
 done
 echo "Private files stay private."
@@ -75,9 +79,11 @@ sign_in() { # <X-Real-IP> <X-Forwarded-For> <name>
     -d "username=$3@example.org" -d password=wrong-password
 }
 export -f sign_in status; export base
-test "$(sign_in 203.0.113.7 198.51.100.200 first)" = 401
-seq 1 30 | xargs -P 6 -I{} bash -c 'sign_in 203.0.113.7 198.51.100.{} "nobody{}"' >/dev/null
-test "$(sign_in 203.0.113.7 198.51.100.201 last)" = 429
+limited() { # <address>: the limit counts in fixed ten-minute windows, so a run across a border may need a second go
+  seq 1 31 | xargs -P 6 -I{} bash -c "sign_in $1 198.51.100.{} $RANDOM-{}" >/dev/null
+  [ "$(sign_in "$1" 198.51.100.200 "$RANDOM-last")" = 429 ]
+}
+limited 203.0.113.7 || limited 203.0.113.9
 test "$(sign_in 203.0.113.8 203.0.113.7 other)" = 401
 echo "Sign-in limits count each visitor."
 
@@ -102,11 +108,20 @@ test "$(docker inspect -f '{{.State.ExitCode}}' "$run-server")" = 0
 docker rm "$run-server" >/dev/null
 start_server
 test -z "$(links)"
+test "$(docker logs "$run-server" 2>&1 | grep -c '^Synced')" = 0
 test "$(curl -fsS "$base/media/logo.txt")" = public
-echo "A restart keeps the data and creates nothing twice."
+echo "A restart keeps the data and the roles, and creates nothing twice."
 
-# When one program stops, the container stops, so the platform can start it again.
-docker exec "$run-server" sh -c 'for p in /proc/[0-9]*; do case "$(tr "\0" " " <"$p/cmdline")" in *run_scheduler*) kill -KILL "${p#/proc/}";; esac; done'
+# A failed request is logged without its address.
+docker stop -t 10 "$run-web" >/dev/null
+test "$(status -H 'Referer: https://app.example.org/invite/secret-word' "$base/invite/secret-word")" = 502
+log=$(docker logs "$run-server" 2>&1)
+[[ "$log" == *'"status":502'* && "$log" != *secret-word* ]]
+echo "Links stay out of the log."
+
+# When one program stops, the container stops, so the platform can start it again. ("[r]un": not this shell itself.)
+docker exec "$run-server" sh -c 'for p in /proc/[0-9]*; do case "$(tr "\0" " " <"$p/cmdline")" in *[r]un_scheduler*) kill -KILL "${p#/proc/}"; exit 0;; esac; done; exit 1' || true
 stopped() { [ "$(docker inspect -f '{{.State.Running}}' "$run-server")" = false ]; }
-wait_for 60 stopped
+wait_for 45 stopped
+test "$(docker inspect -f '{{.State.ExitCode}}' "$run-server")" = 1
 echo "All checks passed."

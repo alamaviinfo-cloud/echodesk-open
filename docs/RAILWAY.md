@@ -11,13 +11,15 @@ Your records and files are then stored by Railway, not on a server in your offic
 3. Open the **EchoDesk** service, then its latest deployment and the deploy log. Find the link that contains `/invite/` and open it. Choose a password, and you are in.
 4. Switch on two-factor sign-in for your account.
 
-The invitation link opens the owner's account. Do not share the log before you have used it.
+The invitation link opens the owner's account. Do not share the log before you have used it. If you set up a mail server before the first start, the link arrives by e-mail and is not in the log.
 
 ## Before you store real data
 
 - **E-mail.** Without a mail server, invitations and password links are written to the log, and anyone who can open the Railway project can use them. Set `EMAIL__BACKEND` to `smtp` and fill in the other `EMAIL__*` variables. Railway allows this from its Pro plan.
 - **Backups.** Switch on backups for the disks of **Postgres** and **EchoDesk**, and keep a copy outside Railway. You need both: one holds the records, the other the files.
-- **People.** Everyone in your Railway project can reach the database and the files. Invite only those who run the server.
+- **People.** Everyone in your Railway project can reach the database and the files. Railway's own request log can also show them the addresses of invitations and files. Invite only those who run the server.
+- **Roles.** An update puts the built-in roles back to their standard permissions. If a role should be allowed less, make your own role.
+- **Pictures.** Anyone who has the link to a logo or a volunteer's photo can open it without signing in. All other files need permission.
 - **The rest.** [`RUNNING.md`](RUNNING.md) explains every setting.
 
 ## Good to know

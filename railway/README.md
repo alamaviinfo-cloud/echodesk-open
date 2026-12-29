@@ -11,7 +11,7 @@ A Railway disk belongs to one service, but the API, the scheduler and the web se
 | `start.sh` | Prepares the disk and the database, creates the organisation on the first start, runs the three programs |
 | `smoke-test.sh` | Starts everything with Docker and checks a new installation |
 
-`.github/workflows/images.yml` builds and checks both images, and publishes them for a version tag.
+`.github/workflows/images.yml` builds and checks both images, and publishes them for a version tag on `main`.
 
 ## Services
 
@@ -21,6 +21,10 @@ A Railway disk belongs to one service, but the API, the scheduler and the web se
 | Web | `echodesk-open-web`, from this repository's packages | none | `/manifest.webmanifest` | no |
 | Postgres | Railway's PostgreSQL | set by Railway | none | no |
 | ClamAV | `clamav/clamav:stable` | `/var/lib/clamav` | none | no |
+
+Set the restart policy of EchoDesk to "Always" where the plan allows it.
+
+Do not run the server image without a proxy that overwrites `X-Real-IP`, as Railway's does. Otherwise each visitor chooses the address that sign-in limits count.
 
 EchoDesk runs as one replica. A second one could not share its disk.
 
@@ -50,6 +54,7 @@ EchoDesk runs as one replica. A second one could not share its disk.
 | `MEDIA_BASE_URL` | `https://${{APP_DOMAIN}}` | Start of the links to files. |
 | `UPLOADS__CLAMD_URL` | `tcp://${{ClamAV.RAILWAY_PRIVATE_DOMAIN}}:3310` | Virus scanner. Uploads are refused without it. |
 | `EMAIL__BACKEND` | `console` | `smtp` sends e-mail (Railway allows it from the Pro plan). `console` writes messages to the log. |
+| `EMAIL__PORT` | `587` | Port of your mail server. |
 | `EMAIL__HOST`, `EMAIL__USERNAME`, `EMAIL__PASSWORD`, `EMAIL__FROM_ADDRESS` | optional | Your mail server, when `EMAIL__BACKEND` is `smtp`. |
 | `AI__API_KEY` | optional | A Claude API key switches photo import on. Page images then go to that provider. |
 

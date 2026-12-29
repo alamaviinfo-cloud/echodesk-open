@@ -26,7 +26,8 @@ for attempt in $(seq 1 30); do
   fi
   if [ "$attempt" = 30 ]; then
     echo "The settings are wrong or the database does not answer (see DATABASE__*):" >&2
-    tail -n 5 <<<"$problem" >&2
+    # The driver names the cause (refused, wrong password) before the general error at the end.
+    { grep 'psycopg.pool' <<<"$problem" | tail -n 1; tail -n 3 <<<"$problem"; } >&2 || true
     exit 1
   fi
   sleep 2
@@ -35,7 +36,13 @@ done
 as_app "${manage[@]}" migrate --noinput
 as_app "${manage[@]}" seed_currencies
 as_app "${manage[@]}" seed_permissions
-as_app "${manage[@]}" sync_role_permissions
+# This puts the built-in roles back to their standard permissions, so only a new version may do it. At every start it
+# would quietly undo what an owner has taken away.
+build=$(cat /etc/echodesk-build)
+if [ "$(cat /data/.build 2>/dev/null || true)" != "$build" ]; then
+  as_app "${manage[@]}" sync_role_permissions
+  echo "$build" >/data/.build
+fi
 
 # The first start creates the organisation. Later starts leave it, and the invitation link, alone.
 if [ -n "${ORGANIZATION_NAME:-}" ] && [ -n "${OWNER_EMAIL:-}" ]; then
@@ -50,7 +57,9 @@ pids=()
 stop() {
   trap - TERM INT
   kill -TERM "${pids[@]}" 2>/dev/null || true
-  wait || true
+  # A slow request must not hold the container open: the platform would see a running server that answers nobody.
+  ( sleep 20; kill -KILL "${pids[@]}" 2>/dev/null ) &
+  wait "${pids[@]}" 2>/dev/null || true
 }
 trap 'stop; exit 0' TERM INT
 
