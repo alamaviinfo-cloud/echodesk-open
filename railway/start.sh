@@ -27,7 +27,7 @@ for attempt in $(seq 1 30); do
   if [ "$attempt" = 30 ]; then
     echo "The settings are wrong or the database does not answer (see DATABASE__*):" >&2
     # The driver names the cause (refused, wrong password) before the general error at the end.
-    { grep 'psycopg.pool' <<<"$problem" | tail -n 1; tail -n 3 <<<"$problem"; } >&2 || true
+    { grep -F ' psycopg.pool ' <<<"$problem" | tail -n 1; tail -n 3 <<<"$problem"; } >&2 || true
     exit 1
   fi
   sleep 2

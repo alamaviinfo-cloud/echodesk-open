@@ -41,6 +41,7 @@ EchoDesk runs as one replica. A second one could not share its disk.
 | `SECRET_KEY` | `${{secret(64)}}` | Signs sessions and links. Keep it secret and do not change it. |
 | `DEBUG` | `false` | Never `true` on a server that others can reach. |
 | `PORT` | `8080` | Port of the web server. |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `30` | Time for running jobs to finish when a new version takes over. |
 | `WEB_UPSTREAM` | `${{Web.RAILWAY_PRIVATE_DOMAIN}}:3000` | Private address of the web app. |
 | `DATABASE__TYPE` | `postgres` | Kind of database. |
 | `DATABASE__HOST` | `${{Postgres.PGHOST}}` | Private address of the database. |

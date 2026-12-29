@@ -16,7 +16,7 @@ The invitation link opens the owner's account. Do not share the log before you h
 ## Before you store real data
 
 - **E-mail.** Without a mail server, invitations and password links are written to the log, and anyone who can open the Railway project can use them. Set `EMAIL__BACKEND` to `smtp` and fill in the other `EMAIL__*` variables. Railway allows this from its Pro plan.
-- **Backups.** Switch on backups for the disks of **Postgres** and **EchoDesk**, and keep a copy outside Railway. You need both: one holds the records, the other the files.
+- **Backups.** Switch on backups for the disks of **Postgres** and **EchoDesk**, and keep a copy outside Railway. You need both: one holds the records, the other the files. After you restore an older database, delete the file `/data/.build` in EchoDesk and restart it, so that the roles are brought up to date.
 - **People.** Everyone in your Railway project can reach the database and the files. Railway's own request log can also show them the addresses of invitations and files. Invite only those who run the server.
 - **Roles.** An update puts the built-in roles back to their standard permissions. If a role should be allowed less, make your own role.
 - **Pictures.** Anyone who has the link to a logo or a volunteer's photo can open it without signing in. All other files need permission.

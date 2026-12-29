@@ -115,6 +115,7 @@ echo "A restart keeps the data and the roles, and creates nothing twice."
 # A failed request is logged without its address.
 docker stop -t 10 "$run-web" >/dev/null
 test "$(status -H 'Referer: https://app.example.org/invite/secret-word' "$base/invite/secret-word")" = 502
+sleep 2 # Docker writes the log a moment later.
 log=$(docker logs "$run-server" 2>&1)
 [[ "$log" == *'"status":502'* && "$log" != *secret-word* ]]
 echo "Links stay out of the log."
