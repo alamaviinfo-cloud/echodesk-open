@@ -2,6 +2,8 @@
 
 The quick start in the [README](../README.md) is for trying things out. This page lists what a server with real data needs. It assumes you know how to run a web service. If you do not, ask someone who does before you store data about children.
 
+On Railway most of this is set up for you: see [`RAILWAY.md`](RAILWAY.md).
+
 EchoDesk Open is made for one organisation on its own server. The records and files stay on the server and storage you choose. If you switch on photo import, page images also go to the AI provider.
 
 ## Settings

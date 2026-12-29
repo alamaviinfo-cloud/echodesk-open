@@ -1,0 +1,29 @@
+# One address for the browser: the API, public pictures such as the logo, and the web app for everything else.
+# The platform in front of this server ends HTTPS and names the visitor in X-Real-IP.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:8080} {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000 {
+			# Sign-in limits count visitors by this address. What a visitor writes into X-Forwarded-For is dropped.
+			header_up X-Forwarded-For {http.request.header.X-Real-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	# Only the public folder. Private files leave through the API's short-lived links.
+	handle_path /media/* {
+		root * /data/media
+		header X-Content-Type-Options nosniff
+		header Content-Security-Policy "default-src 'none'; sandbox"
+		file_server
+	}
+
+	handle {
+		reverse_proxy {$WEB_UPSTREAM:web.railway.internal:3000}
+	}
+}

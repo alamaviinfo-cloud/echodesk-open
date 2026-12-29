@@ -1,0 +1,85 @@
+name: Images
+
+# Builds the two images of the Railway template, starts them together and checks a new installation. Only a version tag,
+# or a run by hand with a version, publishes them.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - railway/**
+      - "**/Dockerfile"
+      - .github/workflows/images.yml
+  pull_request:
+    paths:
+      - railway/**
+      - "**/Dockerfile"
+      - .github/workflows/images.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Publish as this version, such as 0.1.1 (empty only tests)
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, check and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SERVER: ghcr.io/${{ github.repository_owner }}/echodesk-open-server
+      WEB: ghcr.io/${{ github.repository_owner }}/echodesk-open-web
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Three things that do not wait for each other: the server images, the web image, and the pictures the check needs.
+      - name: Build
+        run: |
+          set -euo pipefail
+          source="org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}"
+          build_server() {
+            docker build --target prod -t echodesk-open-api backend
+            docker build --label "$source" -t "$SERVER:test" railway
+          }
+          build_server >server.log 2>&1 & server=$!
+          docker build --label "$source" -t "$WEB:test" frontend >web.log 2>&1 & web=$!
+          { docker pull -q postgres:17-alpine && docker pull -q clamav/clamav:stable; } >pull.log 2>&1 & pull=$!
+          failed=0
+          wait "$server" || { failed=1; tail -n 80 server.log; }
+          wait "$web" || { failed=1; tail -n 80 web.log; }
+          wait "$pull" || { failed=1; cat pull.log; }
+          exit "$failed"
+
+      - name: Check a new installation
+        run: railway/smoke-test.sh "$SERVER:test" "$WEB:test"
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.version != '')
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=${VERSION#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a version: $version"; exit 1; }
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for image in "$SERVER" "$WEB"; do
+            for tag in "$version" latest; do
+              docker tag "$image:test" "$image:$tag"
+              docker push "$image:$tag"
+            done
+          done
+          docker logout ghcr.io
