@@ -223,7 +223,7 @@ Child files, applications and volunteers are switched off in a new organisation.
 
 **One server, one organisation.** The server refuses to create a second organisation. An umbrella organisation that wants to host several on one server can set `MULTIPLE_ORGANIZATIONS=true`. Each one then sees only its own data.
 
-**Running it for real** needs more than this. Read [`docs/RUNNING.md`](docs/RUNNING.md) first.
+**Running it for real** needs more than this. Read [`docs/RUNNING.md`](docs/RUNNING.md) first. To install it in your own Railway account, see [`docs/RAILWAY.md`](docs/RAILWAY.md).
 
 ## Architecture
 

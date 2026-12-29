@@ -4,14 +4,15 @@
 
 Your records and files are then stored by Railway, not on a server in your office. Decide whether this is right for your organisation before you store data about children, and choose the region in the project settings.
 
-The template is not in Railway's marketplace yet. We will link it here once a trial installation has passed.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/echodesk-open)
 
 ## Install
 
-1. Open the template and enter the name of your organisation and the e-mail address of its first owner.
-2. Wait until all four services run. The virus scanner needs a few minutes on its first start.
-3. Open the **EchoDesk** service, then its latest deployment and the deploy log. Find the link that contains `/invite/` and open it. Choose a password, and you are in.
-4. Switch on two-factor sign-in for your account.
+1. Choose Railway's Hobby plan or higher. The virus scanner does not fit into the free trial, and uploads are refused without it.
+2. Open [the template](https://railway.com/deploy/echodesk-open) and enter the name of your organisation and the e-mail address of its first owner.
+3. Wait until all four services run. The virus scanner needs a few minutes on its first start.
+4. Open the **EchoDesk** service, then its latest deployment and the deploy log. Find the link that contains `/invite/` and open it. Choose a password, and you are in.
+5. Switch on two-factor sign-in for your account.
 
 The invitation link opens the owner's account. Do not share the log before you have used it. If you set up a mail server before the first start, the link arrives by e-mail and is not in the log.
 
