@@ -4,7 +4,7 @@
     "type": "organisation",
     "role": "owner",
     "name": "ECHO LAB SOLUTIONS LLC",
-    "email": "bavdun@echongolab.com",
+    "email": "info@echongolab.com",
     "description": "ECHO LAB SOLUTIONS LLC develops EchoDesk Open Core, an MIT-licensed, self-hostable operations platform for grassroots nonprofits and foundations replacing fragmented proprietary SaaS tools with one unified, privacy-respecting stack.",
     "webpageUrl": {
       "url": "https://echongolab.com"
@@ -41,7 +41,7 @@
       {
         "guid": "us-bank-ach",
         "type": "bank",
-        "address": "US Business Bank Account (ACH/Wire details provided upon grant approval via bavdun@echongolab.com)",
+        "address": "US Business Bank Account (ACH/Wire details provided upon grant approval via info@echongolab.com)",
         "description": "ECHO LAB SOLUTIONS LLC (Wyoming, USA) accepts ACH and wire transfers for open-source grants and sponsorships."
       }
     ],
